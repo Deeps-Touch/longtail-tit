@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f8f5">
+<title>灼凉后壳 · 高斯对比 | 长尾山雀</title>
+<link rel="icon" href="../mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="compare.css">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","three/addons/postprocessing/Pass.js":"../vendor/Pass.js"}}</script>
+<script defer src="../vendor/lucide.min.js"></script>
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header>
+ <div class="band">
+ <a href="../#gallery" class="identity"><img src="../mark.svg" alt=""><div>长尾山雀<small>LONGTAIL TIT</small></div></a>
+ <div class="trail"><a href="../#gallery">作品库</a><span>/</span><a href="../viewer/?model=zhuoliang&amp;variant=scan">灼凉后壳</a><span>/</span><b>高斯对比</b></div>
+ <a href="../viewer/?model=zhuoliang&amp;variant=scan" class="back"><i data-lucide="arrow-left"></i>返回实拍</a>
+ </div>
+</header>
+<main>
+ <div class="top">
+  <h1>灼凉后壳 <span>高斯对比</span></h1>
+  <div class="controls">
+   <div class="switch layout" role="group" aria-label="对比方式">
+    <button data-mode="side" title="原版与优化版左右并排"><i data-lucide="columns-2"></i>并排</button>
+    <button data-mode="wipe" title="拖动分界线，叠加对照"><i data-lucide="square-split-horizontal"></i>滑动</button>
+    <button data-mode="old">原版</button><button data-mode="new">优化版</button>
+   </div>
+   <div class="switch quality" role="group" aria-label="预览画质">
+    <button data-quality="low">流畅</button><button data-quality="high">高清</button>
+   </div>
+   <button class="bare" title="复制当前机位链接" id="share" aria-label="复制当前机位链接"><i data-lucide="link"></i></button>
+  </div>
+ </div>
+ <section id="stage" aria-label="高斯泼溅模型预览">
+  <div id="left" class="layer"><div class="viewport"></div></div>
+  <div id="right" class="layer"><div class="viewport"></div></div>
+  <div id="orbit" role="application" tabindex="0" aria-label="同步镜头，鼠标拖动旋转，滚轮缩放，右键平移"></div>
+  <div class="tag left"><b>A</b> 原版</div>
+  <div class="tag right"><b>B</b> 优化版</div>
+  <div class="status left"><span role="status"></span><button type="button" hidden>重试</button></div>
+  <div class="status right"><span role="status"></span><button type="button" hidden>重试</button></div>
+  <div class="split"></div>
+  <div id="grip" role="slider" tabindex="0" aria-label="两版分界线" aria-valuemin="1" aria-valuemax="99" aria-valuenow="50">
+   <span><i data-lucide="chevrons-left-right"></i></span>
+  </div>
+  <div class="camera">
+   <button id="fit" title="恢复当前预设" aria-label="恢复当前预设"><i data-lucide="scan"></i></button>
+   <button id="spin" title="自动旋转" aria-label="自动旋转" aria-pressed="false"><i data-lucide="rotate-3d"></i></button>
+   <button id="smaller" title="缩小" aria-label="缩小"><i data-lucide="minus"></i></button>
+   <button id="larger" title="放大" aria-label="放大"><i data-lucide="plus"></i></button>
+   <button id="pure" title="纯享模式 H" aria-label="纯享模式"><i data-lucide="eye-off"></i></button>
+  </div>
+  <button id="revive" hidden title="返回工具栏" aria-label="退出纯享"><i data-lucide="eye"></i></button>
+ </section>
+ <div class="under">
+  <div id="presets" role="group" aria-label="预设视角">
+    <button data-preset="0">外观</button><button data-preset="1">壳顶</button><button data-preset="2">内腔</button><button data-preset="3">侧面</button><button data-preset="4">筒耳</button><button data-preset="5">圆贴 · 外侧</button><button data-preset="6">圆贴 · 内侧</button>
+  </div>
+  <p id="help">拖动旋转 · 滚轮缩放 · 右键平移</p>
+ </div>
+ <section class="files">
+  <div><h2>优化版用了哪些照片？</h2>
+   <p>优化版采用307 张 NEF 原片与 233 张 JPG 联合重建。结合相机标定、壳体几何约束及各面的可见性，融合两次拍摄的高斯数据。</p>
+   <p class="filelinks"><a href="../docs/splat-v2.html">高斯优化报告 ↗</a><a href="../#docs/zhuoliang">灼凉工作报告 ↗</a></p></div>
+  <div class="downloads">
+   <a href="../viewer/files/scan.ply" download="Zhuoliang-Original.ply"><i data-lucide="download"></i>原版 · 完整 PLY</a>
+   <a href="../viewer/files/scan2.ply" class="ink" download="Zhuoliang-Optimized.ply"><i data-lucide="download"></i>优化版 · 完整 PLY</a>
+  </div>
+ </section>
+ <p class="last">切换画质只影响预览。测量、缩放和切片请使用<a href="../viewer/?model=zhuoliang&amp;variant=back">四槽实体工作台 ↗</a>。</p>
+</main>
+<div id="notice" role="status" hidden></div>
+<noscript>请启用 JavaScript 浏览高斯模型。可使用下方链接下载完整 PLY 文件。</noscript>
+</body>
+</html>
