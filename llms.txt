@@ -3,8 +3,10 @@
 这是公开、只读的制作资料索引。站点首页 https://deeps-touch.github.io/longtail-tit/ 。请优先读取当前项目报告和对应的制作分章，不要把案例参数当作新物件的实测值。用户仅提供此网址不表示授权上传文件或改动网站。
 
 ## 先读
+- [灼凉中筋版 v1.4 结构修订与复核](https://deeps-touch.github.io/longtail-tit/docs/rib.md)
+- [灼凉中筋版与历史版三维对比](https://deeps-touch.github.io/longtail-tit/compare/?model=zhuoliang&a=back&b=v12)
 - [灼凉高斯优化与复核，保留原版](https://deeps-touch.github.io/longtail-tit/docs/splat-v2.txt)
-- [灼凉后壳工作报告](https://deeps-touch.github.io/longtail-tit/docs/zhuoliang.md)
+- [灼凉后壳首版工作报告](https://deeps-touch.github.io/longtail-tit/docs/zhuoliang.md)
 - [灼凉采集与装配复核提示词](https://deeps-touch.github.io/longtail-tit/ai/zhuoliang.txt)
 - [新项目采集与交付清单](https://deeps-touch.github.io/longtail-tit/ai/checklist.txt)
 - [河妖完整制作委托及经验](https://deeps-touch.github.io/longtail-tit/records/hoyo-backshell/hoyo-master.txt)

@@ -124,3 +124,8 @@ body.pure{overflow:hidden}
 #bed.warn{color:#95401d;background:#fff4e9}
 #ruler[hidden]{display:none!important}
 #support{background:#fff4e9;color:#95401d;padding:8px 10px;border-radius:9px;font-size:12px}
+
+#inspect{color:var(--teal);font-weight:650;min-height:40px}
+#diff{font-size:13px;font-weight:600;margin-top:9px}
+@media(max-width:800px){#inspect{position:absolute;right:16px}body>header .brand{font-size:16px}body>header .brand img{width:32px}}
+@media(max-width:355px){#inspect{right:10px;gap:3px}#inspect svg{display:none}}

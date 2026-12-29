@@ -21,8 +21,8 @@ export function meshView(host,onTouch,onPick,onRender) {
     color:0xe87f40,depthTest:false,transparent:true,opacity:.91
   }));
   wire.renderOrder=20;wire.visible=false;
-  const rod=new T.Group(),shadow=new T.Mesh(new T.PlaneGeometry(1,1));
-  scene.add(shell,wire,rod,shadow,camera);
+  const shadow=new T.Mesh(new T.PlaneGeometry(1,1));
+  scene.add(shell,wire,shadow,camera);
   // Lighting follows the camera, keeping the inside legible when flipped over.
   const light=(rgb,intensity,p)=>{
     const l=new T.DirectionalLight(rgb,intensity);
@@ -38,19 +38,6 @@ export function meshView(host,onTouch,onPick,onRender) {
   ctx.fillStyle=gra;ctx.fillRect(0,0,256,256);
   const shade=new T.CanvasTexture(occlusion);
   shadow.material.dispose();shadow.material=new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false,side:T.BackSide});
-  // The rod is display-only. Each 26 mm threaded end is represented by a
-  // ridged surface of revolution, not printable helical thread geometry.
-  const steel=new T.MeshStandardMaterial({color:0x8f999d,metalness:.43,roughness:.42});
-  const profile=[new T.Vector2(0,-37.5)];
-  for (const start of [-37.5,11.5]) {
-    for (let j=0;j<52;++j) {
-      profile.push(new T.Vector2(1.28,start+.5*j),new T.Vector2(1.5,start+.5*j+.22),new T.Vector2(1.5,start+.5*j+.34));
-    }
-    profile.push(new T.Vector2(1.5,start+26));
-  }
-  profile.push(new T.Vector2(0,37.5));
-  const spindle=new T.Mesh(new T.LatheGeometry(profile,36),steel);
-  spindle.rotation.z=Math.PI/2;rod.add(spindle);
   const cut=new T.Plane(vec(0,0,-1),0);
   let frame=0,stopped=false,data,high,lastView=0,prevW=0,prevH=0;
   function refresh(){if(!frame&&!stopped)frame=requestAnimationFrame(tick)}
@@ -88,7 +75,7 @@ export function meshView(host,onTouch,onPick,onRender) {
     const narrow=host.clientWidth<620;
     const pure=!!host.closest('.pure');
     const maxX=tan*camera.aspect*(pure ? .87 : narrow ? .68 : .80);
-    const maxY=tan*(pure ? .84 : Math.min(.74,1-197/host.clientHeight));
+    const maxY=tan*(pure ? .84 : Math.max(.32,Math.min(.74,1-197/host.clientHeight)));
     if(index===4)distance=Math.max(48/maxX,26/maxY);
     else for(let i=0;i<p.length;i+=3){
       const x=p[i]-target.x,y=p[i+1]-target.y,z=p[i+2]-target.z;
@@ -102,13 +89,12 @@ export function meshView(host,onTouch,onPick,onRender) {
     data=next;high=isHigh;
     const g=displayGeometry(data.p,data.faces);g.computeBoundingSphere();
     shell.geometry.dispose();shell.geometry=g;
-    rod.position.fromArray(data.ear);
+
     shadow.scale.set(data.size[0]*1.6,data.size[1]*1.36,1);shadow.position.z=data.size[2]+3;
     resize();
     if(reset)view(0);else if(lastView===4)view(4);else refresh();
   }
-  function section(result,showHardware){
-    rod.visible=!result&&showHardware;
+  function section(result){
     shadow.visible=!result;
     wire.visible=!!result;
     shell.material.clippingPlanes=result?[cut]:[];
@@ -182,4 +168,3 @@ function displayGeometry(p,f){
   g.setAttribute('normal',new T.BufferAttribute(normal,3));
   return g;
 }
-

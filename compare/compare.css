@@ -72,3 +72,25 @@ article{background:white;border-radius:12px;padding:18px 20px;border:1px solid v
  #thermo>div,#thermo select,#stage #thermo button{font-size:10px}
  #thermo .toolsRow{padding-top:3px;margin-top:4px}#thermo .nums{font-size:10px}
 }
+#family{appearance:auto;padding:6px 12px;border:1px solid var(--line);background:#f7f9f7;border-radius:10px;font-size:14px;min-height:34px;color:var(--accent)}
+#blendBar{display:none}
+#stage[data-mode=blend] #panel1{opacity:var(--mix,.5)}
+#stage[data-mode=blend] #blendBar{display:flex;align-items:center;gap:10px;position:absolute;left:50%;transform:translateX(-50%);top:17px;background:#112023db;color:white;padding:9px 14px;border-radius:25px;z-index:5;font-size:12px;font-weight:600}
+#blendBar span{white-space:nowrap;min-width:42px}
+#blend{width:clamp(110px,19vw,290px);margin:0;accent-color:#97dccd;cursor:ew-resize}
+#change .more{color:var(--accent);margin-top:15px}
+@media(max-width:1040px){
+ .choices .group button{padding-inline:8px}
+ header{gap:11px}#project{display:none}
+}
+@media(max-width:800px){
+ header{padding:env(safe-area-inset-top) 10px 0 calc(67px + env(safe-area-inset-left));height:calc(61px + env(safe-area-inset-top));gap:6px}
+ #return,.sep,header #print span,header #share span{display:none}
+ header #print,header #share,header #lighting{padding:8px;min-width:32px}
+ #family{font-size:13px;padding:5px 6px}
+ #stage[data-mode=blend] #blendBar{top:48px;gap:7px;padding:6px 11px}
+ #stage[data-mode=blend] .flag.right{right:8px;left:auto}
+ #sync span{display:none}
+ .choices .group button{padding-inline:8px}
+}
+@media(max-width:370px){header{gap:3px;padding-right:5px}header h1{font-size:13px}header #print,header #share,header #lighting{padding:5px;min-width:28px}#family{padding-inline:2px}.choices .group button{padding-inline:6px}}

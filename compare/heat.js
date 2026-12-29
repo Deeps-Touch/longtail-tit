@@ -154,21 +154,21 @@ function child(parent,tag,css){
   return node;
 }
 
-export async function heat(host,{positions,indices,values,max=1,onSample,onManual,signal}){
+export async function heat(host,{positions,indices,values,max=1,onSample,onManual,signal,zhuoliang=false}){
   if(signal?.aborted)throw signal.reason||new DOMException('已取消','AbortError');
   if(!Number.isFinite(max)||max<=0)throw Error('偏差量程必须大于零');
   const geometry=geometryOf(positions,indices,values);
   const material=heatMaterial(max);
   const mesh=new THREE.Mesh(geometry,material);
   // Keep input coordinates in millimetres; map into the gallery GLB frame.
-  mesh.scale.set(-.001,-.001,.001);
-  mesh.position.z=.048;
+  if(zhuoliang)mesh.scale.setScalar(.001);
+  else {mesh.scale.set(-.001,-.001,.001);mesh.position.z=.048}
   mesh.updateMatrixWorld();
   const scene=new THREE.Scene();
   scene.background=new THREE.Color('#223034');
   scene.add(mesh);
   const camera=new THREE.PerspectiveCamera(40,1,.003,3000);
-  camera.up.set(0,1,0);
+  if(zhuoliang)camera.up.set(0,0,-1);else camera.up.set(0,1,0);
   camera.position.fromArray(eye);
   let sample=makeSampler(geometry,mesh,camera);
   const renderer=new THREE.WebGLRenderer({alpha:false,antialias:true,powerPreference:'high-performance'});

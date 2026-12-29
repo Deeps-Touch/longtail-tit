@@ -3,10 +3,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>版本对比 · 长尾山雀</title>
 <meta name="theme-color" content="#f7f7f3"><link rel="icon" href="../mark.svg">
-<link rel="stylesheet" href="compare.css?v=50">
+<link rel="stylesheet" href="compare.css?v=69">
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","three/addons/postprocessing/Pass.js":"../vendor/Pass.js"}}</script>
-<script defer src="../vendor/lucide.min.js"></script><script type="module" src="compare.js?v=64"></script></head>
-<body><header><a id="return" href="../#gallery"><i data-lucide="arrow-left"></i><img src="../mark.svg" alt=""><strong>长尾山雀</strong></a><span class="sep">/</span><h1>版本对比</h1><span id="project"></span>
+<script defer src="../vendor/lucide.min.js"></script><script type="module" src="compare.js?v=69"></script></head>
+<body><header><a id="return" href="../#gallery"><i data-lucide="arrow-left"></i><img src="../mark.svg" alt=""><strong>长尾山雀</strong></a><span class="sep">/</span><h1>版本对比</h1><label id="project" for="family">项目</label><select id="family" aria-label="切换作品"><option value="zhuoliang">灼凉</option><option value="hoyo">河妖</option></select>
 <div class="spacer"></div><button id="share" title="复制当前对比链接"><i data-lucide="link"></i><span>分享</span></button><a id="print" class="primary" href="../print/"><i data-lucide="printer"></i><span>打印工作台</span></a></header>
 <main>
 <div class="choices">
@@ -16,6 +16,7 @@
 <div class="group" role="group" aria-label="显示方式">
 <button data-mode="split" aria-pressed="true"><i data-lucide="columns-2"></i>并排</button>
 <button data-mode="wipe"><i data-lucide="split-square-horizontal"></i>滑动</button>
+<button data-mode="blend"><i data-lucide="layers"></i>叠加</button>
 <button data-mode="heat"><i data-lucide="thermometer"></i>差异热图</button>
 </div>
 <button id="sync" aria-pressed="true" title="两侧使用相同的视角、缩放与平移"><i data-lucide="link-2"></i><span>同步视角</span></button>
@@ -26,6 +27,7 @@
  <div class="panel" id="panel2"><div class="host" id="host2"></div><output></output></div>
  <div class="flag left"><span class="tag a">A</span><span id="nameA"></span></div>
  <div class="flag right"><span class="tag b">B</span><span id="nameB"></span></div>
+ <label id="blendBar">A <input id="blend" type="range" min="0" max="100" value="50" aria-label="B 版本不透明度"><span>B 50%</span></label>
  <div id="curtain" role="slider" aria-label="左右拖动查看重合处" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0"><span><i data-lucide="chevrons-left-right"></i></span></div>
  <div id="thermo"><div><b>表面距离</b><strong id="sample">B → A</strong></div>
   <div id="spectrum"></div><div class="nums" id="marks"></div>
@@ -43,4 +45,4 @@
 </section>
 <div class="note" id="compareNote"></div>
 </main><div id="toast" role="status" hidden></div>
-</body></html>
+<script defer src="../mobile-nav.js" data-active="compare"></script></body></html>

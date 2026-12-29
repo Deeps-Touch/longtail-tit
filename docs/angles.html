@@ -61,4 +61,5 @@ $('dial').onclick=e=>{const b=$('dial').getBoundingClientRect(),a=Math.atan2(e.c
 $('chart').onclick=e=>{const b=$('chart').getBoundingClientRect();stop();go(Math.min(rows.length-1,Math.floor((e.clientX-b.left)*rows.length/b.width)))};
 $('export').onclick=()=>{const head='组号,照片序号,相机时间,累计角度deg,与上张角差deg,完整盘标,壳标,回投中位px,留出中位px,状态';let csv=[head,...rows.map((z,j)=>[g,j+1,z[6],z[0],j?fmt(getStep(j),5):'',z[1],z[2],z[3]??'',z[4]??'',z[5]||'候选机位'].join(','))].join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.download='灼凉_实测角度_'+g+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)};
 const init=new URLSearchParams(location.search).get('group');setGroup(groups.includes(init)?init:'240',groups.includes(init)?0:13);
-</script></html>
+</script><script defer src="../mobile-nav.js" data-active="angles"></script>
+</html>

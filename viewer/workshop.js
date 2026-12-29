@@ -1,11 +1,13 @@
-import {loadMesh,fit,squareBed} from './geometry.js';
-import {meshView} from './viewport.js';
+import {loadMesh,fit,squareBed} from './geometry.js?v=14';
+import {meshView} from './viewport.js?v=14';
 import {slice,svg,draw} from '../print/slicer.js';
 import {stl,threeMF} from '../print/export.js';
 
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
 const params=new URLSearchParams(location.search);
-const labels={back:'四槽版',solid:'无槽版',strip:'装配带',scan:'实拍高斯'};
+const labels={back:'v1.4中筋四槽',solid:'v1.3中筋无槽',strip:'v1.4b装配带',v12:'v1.2原版四槽',v11:'v1.1原版无槽',v10b:'v1.0b原版装配带',scan:'原版实拍高斯',scan2:'优化实拍高斯'};
+const file={back:'rib',solid:'plain',strip:'band',v12:'back',v11:'solid',v10b:'strip',scan:'scan',scan2:'scan2'};
+const other={back:'v12',solid:'v11',strip:'v10b',v12:'back',v11:'solid',v10b:'strip'};
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 let variant=Object.hasOwn(labels,params.get('variant'))?params.get('variant'):'back';
 let tool=['fit','measure','slice','save'].includes(params.get('tool'))?params.get('tool'):'fit';
@@ -13,7 +15,7 @@ let high=params.get('quality')==='high',pure=params.get('pure')==='1';
 let head=clamp(Math.round((Number(params.get('head'))||59)*10)/10,52,66);
 let meta,base,data,view,viewKind,epoch=0,scanAbort,spinning=false,points=[],noticeTimer;
 let activeVariant='',currentView=0,layerRatio=.5,result,settings,exporting=false;
-const scan=()=>variant==='scan';
+const scan=()=>variant.startsWith('scan');
 if(!scan()&&['measure','slice'].includes(tool))high=true;
 function say(message) {
   clearTimeout(noticeTimer);$('toast').hidden=false;$('toast').textContent=message;
@@ -26,13 +28,18 @@ function saveURL(){
   const q=new URLSearchParams({model:'zhuoliang',variant,quality:high?'high':'low'});
   if(pure)q.set('pure','1');
   if(head!==59&&!scan())q.set('head',String(head));
-  if(tool!=='fit'&&!scan())q.set('tool',tool);
+  q.set('tool',scan()?'fit':tool);
   if(location.search!=='?'+q)history.replaceState(null,'','?'+q);
 }
 function updateUI(){
   $('variant').value=variant;
+  $('inspect').href='../inspect/?model=zhuoliang&variant='+variant+'&quality='+(high?'high':'low')+(scan()?'':'&head='+head);
+  $('diff').href=scan()?'../gscompare/':'../compare/?model=zhuoliang&a='+variant+'&b='+other[variant];
+  $('scanFile').href='./files/'+file[variant]+'.ply';
+  $('scanFile').textContent='下载'+labels[variant]+' PLY';
+  $('thickness').textContent=['back','solid'].includes(variant)?'59厘米基准版普通区域约3毫米，中筋宽约10毫米、高约2毫米。当前头围的常规壳面约'+(3*head/59).toFixed(2)+'毫米。':['strip','v10b'].includes(variant)?'试条取自筒耳与两侧锁扣区，仅用于核对装配。':'历史版本为未补中筋的早期模型。';
   $('meshPanel').hidden=scan(); $('scanPanel').hidden=!scan();
-  $('support').hidden=variant==='strip';
+  $('support').hidden=['strip','v10b'].includes(variant);
   $('tag').textContent=scan()?'高斯泼溅':'FDM / 光固化';
   document.body.classList.toggle('pure',pure);
   document.body.classList.toggle('scan',scan());
@@ -46,7 +53,7 @@ function updateUI(){
   if(!scan()){
     all('#originals a').forEach(a=>{
       const fmt=a.textContent.toLowerCase();
-      a.href='./files/'+variant+'.'+fmt;a.download='灼凉_'+labels[variant]+'_59cm.'+fmt;
+      a.href='./files/'+file[variant]+'.'+fmt;a.download='灼凉_'+labels[variant]+'_59cm.'+fmt;
     });
     $('saveTitle').textContent=labels[variant]+' · '+head+' cm';
     $('saveInfo').textContent=head===59?'标准头围，直接下载原精度模型。':'从高清网格导出，筒耳与锁扣保留安装尺寸。请先用装配带验证。';
@@ -73,7 +80,7 @@ function orient(n){
 }
 async function getMeta(){
   if(!meta){
-    const res=await fetch('./files/meta.json');
+    const res=await fetch('./files/meta.json?v=14');
     if(!res.ok)throw Error('未能读取装配尺寸');
     meta=await res.json();
   }
@@ -85,7 +92,7 @@ async function buildScan(id) {
   const ctl=new AbortController();
   scanAbort=ctl;
   const item={
-    id:'zhuoliang-scan',type:'splat',src:'./files/scan.ply',lite:'./files/scan_lite.ply',
+    id:'zhuoliang-scan',type:'splat',src:'./files/'+variant+'.ply',lite:'./files/'+variant+'_lite.ply',
     target:[0,15,163],up:[0,0,-1],bg:'#1b2826',fov:42,
     views:[{eye:[310,-376,-174]},{eye:[0,14,-380]},{eye:[0,14,710]},{eye:[544,15,163]},{eye:[45,-330,165],target:[0,-128,214]}]
   };
@@ -132,7 +139,7 @@ async function load(){
     if(scan())await buildScan(id);
     else{
       const m=await getMeta();if(id!==epoch)return;
-      const src=await loadMesh(variant,!high,m[variant]);if(id!==epoch)return;
+      const src=await loadMesh(file[variant],!high,m[file[variant]]);if(id!==epoch)return;
       base=src;
       if(!view){
         view=meshView($('host'),touch,pick,projectPoints);
@@ -162,7 +169,7 @@ function updateModel(reset){
 }
 // Full-resolution checks for the delivered 59 cm meshes. Keep the initial
 // low-quality route small, and load the full mesh once the size is changed.
-const bed59={back:{angle:45.44,w:288.52,d:288.52},solid:{angle:45.44,w:288.52,d:288.52},strip:{angle:45.04,w:243.33,d:243.33}};
+const bed59={"back":{"angle":45.44,"w":288.5179051190738,"d":288.5210869151494,"side":288.5210869151494},"solid":{"angle":45.44,"w":288.5179051190738,"d":288.52108147908325,"side":288.52108147908325},"strip":{"angle":45.04,"w":243.32615509571727,"d":243.32625277367123,"side":243.32625277367123},"rib":{"angle":45.45,"w":288.52657467565734,"d":288.5176699191196,"side":288.52657467565734},"plain":{"angle":45.45,"w":288.52658002791736,"d":288.51767535612004,"side":288.52658002791736},"band":{"angle":45.04,"w":243.32566794875208,"d":243.32967325907526,"side":243.32967325907526}};
 let bedTimer,bedID=0;
 async function bedAdvice(){
   clearTimeout(bedTimer);
@@ -172,11 +179,11 @@ async function bedAdvice(){
   bedTimer=setTimeout(async()=>{
     try{
       const fromMeta=h===59&&!high;
-      const full=fromMeta?meta[v]:fit(await loadMesh(v,false,meta[v]),h);
+      const full=fromMeta?meta[file[v]]:fit(await loadMesh(file[v],false,meta[file[v]]),h);
       if(id!==bedID||v!==variant||h!==head)return;
       all('#dimensions b').forEach((b,i)=>b.textContent=full.size[i].toFixed(2));
       $('spec').textContent=h+' cm · '+(data.faces.length/3).toLocaleString('zh-CN')+' 面';
-      const {angle,w,d}=fromMeta?bed59[v]:squareBed(full.p),side=Math.max(w,d);
+      const {angle,w,d}=fromMeta?bed59[file[v]]:squareBed(full.p),side=Math.max(w,d);
       el.classList.toggle('warn',side>300);
       const first=Math.max(...full.size.slice(0,2))>300?'平放超 300 mm。':'';
       const turn=angle?'绕 Z 轴旋转 '+angle.toFixed(2)+'°':'保持当前方向';
@@ -200,7 +207,7 @@ function setTool(next){
 function syncTools(){
   if(!data)return;
   if(tool==='slice')cutAt();
-  else view?.section(null,$('hardware').checked);
+  else view?.section(null);
 }
 function pureMode(on){
   pure=on;updateUI();
@@ -273,7 +280,7 @@ async function generate(fmt){
   exporting=true;all('[data-download]').forEach(b=>b.disabled=true);
   say('正在生成 '+name+'…');
   try{
-    const source=await loadMesh(v,false,(await getMeta())[v]);
+    const source=await loadMesh(file[v],false,(await getMeta())[file[v]]);
     const full=fit(source,h);
     const blob=fmt==='stl'?stl(full.p,full.faces):await threeMF(full.p,full.faces,name,{head_cm:h,variant:v,hardware:false});
     download(name+'.'+fmt,blob);say(name+' 已生成');
@@ -299,7 +306,7 @@ for(const b of all('[data-t]'))b.onclick=()=>setTool(b.dataset.t);
 $('headSlider').oninput=e=>setHead(e.target.value);
 $('head').onchange=e=>setHead(e.target.value);
 $('standard').onclick=()=>setHead(59);
-$('hardware').onchange=syncTools;
+
 $('toSave').onclick=()=>setTool('save');
 $('clear').onclick=resetPoints;
 $('undo').onclick=()=>{points.pop();updateReadout();view?.refresh()};
@@ -318,5 +325,5 @@ $('saveSvg').onclick=()=>{
 };
 for(const b of all('[data-download]'))b.onclick=()=>generate(b.dataset.download);
 for(const b of all('button[title]'))b.setAttribute('aria-label',b.title);
-window.addEventListener('DOMContentLoaded',()=>window.lucide?.createIcons());
+if(document.readyState==='loading')window.addEventListener('DOMContentLoaded',()=>window.lucide?.createIcons());else window.lucide?.createIcons();
 load();

@@ -6,17 +6,24 @@
 <meta name="theme-color" content="#f8f8f5">
 <title>灼凉后壳 · 打印工作台 | 长尾山雀</title>
 <link rel="icon" href="../mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="workshop.css">
+<link rel="stylesheet" href="workshop.css?v=14">
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","three/addons/postprocessing/Pass.js":"../vendor/Pass.js"}}</script>
 <script defer src="../vendor/lucide.min.js"></script>
-<script type="module" src="workshop.js"></script>
+<script>
+  const route=new URLSearchParams(location.search);
+  if(!route.has('tool')&&!route.has('workshop')) {
+    document.documentElement.style.visibility='hidden';
+    location.replace('../inspect/'+location.search);
+  }
+</script>
+<script type="module">if(!document.documentElement.style.visibility)import('./workshop.js?v=14');</script>
 </head>
 <body>
 <header>
   <a class="brand" href="../#gallery"><img src="../mark.svg" alt=""><div>长尾山雀<small>LONGTAIL TIT</small></div></a>
-  <a class="back" href="../#gallery"><i data-lucide="chevron-left"></i>作品库</a>
-  <span class="crumb">/</span><b>灼凉后壳</b>
-  <nav><a class="wide" href="../#capture"><i data-lucide="camera"></i>拍摄助手</a><a href="../#docs/zhuoliang"><i data-lucide="book-open"></i>制作报告</a></nav>
+  <a id="inspect" href="../inspect/?model=zhuoliang&amp;variant=back"><i data-lucide="box"></i>看模</a>
+  <span class="crumb">/</span><b>打印工作台</b>
+  <nav><a class="wide" href="../#capture"><i data-lucide="camera"></i>拍摄助手</a><a href="../docs/rib.html"><i data-lucide="book-open"></i>制作报告</a></nav>
 </header>
 <main>
   <section id="stage" aria-label="三维展示区">
@@ -42,11 +49,22 @@
       <div class="row"><h1>灼凉后壳</h1><span class="badge" id="tag">FDM / 光固化</span></div>
       <label for="variant" class="sr">查看版本</label>
       <select id="variant">
-        <option value="back">★ 四槽版 · 左右各两槽</option>
-        <option value="solid">无槽版 · 未开锁扣孔</option>
-        <option value="strip">装配带 · 试装用</option>
-        <option value="scan">实拍高斯 · 外观参照</option>
+        <optgroup label="加强筋修订">
+          <option value="back">★ v1.4 中筋四槽 · 左右各两槽</option>
+          <option value="solid">v1.3 中筋无槽 · 侧扣留实</option>
+          <option value="strip">v1.4b 新装配带 · 试装用</option>
+        </optgroup>
+        <optgroup label="历史实体">
+          <option value="v12">v1.2 原版四槽</option>
+          <option value="v11">v1.1 原版无槽</option>
+          <option value="v10b">v1.0b 原版装配带</option>
+        </optgroup>
+        <optgroup label="实拍高斯">
+          <option value="scan2">v1.0c 优化高斯</option>
+          <option value="scan">v1.0 原版高斯</option>
+        </optgroup>
       </select>
+      <a id="diff" href="../compare/?model=zhuoliang&amp;a=back&amp;b=v12" class="kit"><i data-lucide="columns-2"></i>同机位版本对比</a>
     </section>
     <section id="meshPanel">
       <div id="tabs" class="seg">
@@ -66,18 +84,11 @@
         <div class="row ticks"><span>52</span><button id="standard">59 标准</button><span>66</span></div>
         <p>壳体按头围缩放，筒耳和锁扣区域保留原尺寸。建议先打印装配带核对贴合度。</p>
         <section class="assembly">
-          <div class="row"><h2>304 双头螺杆</h2><label class="toggle"><input type="checkbox" id="hardware" checked><span></span>显示</label></div>
-          <svg viewBox="0 0 300 59" role="img" aria-label="螺杆两端各26毫米螺纹，中间光杆23毫米">
-            <defs><pattern id="threads" width="4" height="10" patternUnits="userSpaceOnUse"><path d="M0 10 4 0" stroke="currentColor" stroke-width="1.2"/></pattern></defs>
-            <rect x="7.5" y="12" rx="2" width="285" height="10" fill="#d6e5df" stroke="currentColor"/>
-            <path d="M8 12h98v10H8zM194 12h98v10h-98z" fill="url(#threads)"/>
-            <path d="M7.5 27v8m99-8v8m87-8v8m99-8v8M7.5 31h285" fill="none" stroke="#839f95"/>
-            <g text-anchor="middle" font-size="11.5" fill="currentColor"><text x="57" y="52">26 螺纹</text><text x="150" y="52">23 光杆</text><text x="243" y="52">26 螺纹</text></g>
-          </svg>
-          <p>M3 × 75 mm　·　筒耳长 29.48 mm　·　孔径 5.2 mm</p>
-          <p>螺杆仅供装配定位，不缩放、不计入壳体尺寸或打印文件。</p>
+          <h2>壳体与装配</h2>
+          <p id="thickness"></p>
+          <p>筒耳长29.48毫米，通孔直径5.2毫米。M3×75双头螺杆另配，预览与打印文件仅保留塑料结构。</p>
         </section>
-        <button class="primary full" id="toSave"><i data-lucide="download"></i>下载此版本</button>
+         <button class="primary full" id="toSave"><i data-lucide="download"></i>下载此版本</button>
       </div>
       <div data-panel="measure" hidden>
         <div class="row"><h2>两点直线距离</h2><button class="text" id="clear">清空</button></div>
@@ -88,7 +99,7 @@
       </div>
       <div data-panel="slice" hidden>
         <div class="row"><h2>水平截面</h2><label>层高 <select id="layerHeight"><option>0.05</option><option>0.1</option><option selected>0.2</option><option>0.3</option><option>0.5</option></select> mm</label></div>
-        <p id="support">穹顶向下时，整壳与平台接触范围仅约 5.37 × 1.19 mm（59 cm）。请检查姿态，添加支撑及底筏。</p>
+        <p id="support">穹顶向下时，壳体与平台的接触区域很小。请检查姿态，添加支撑及底筏。</p>
         <div class="row layer"><span>第 <input type="number" aria-label="层号" id="layer" min="1" step="1" value="1"> / <b id="count">—</b> 层</span><span id="z"></span></div>
         <input type="range" id="layerSlider" min="1" step="1" value="1" aria-label="当前层">
         <canvas width="860" height="520" id="section"></canvas>
@@ -112,11 +123,12 @@
       <p>从多个角度浏览后壳表面、筒耳与锁扣实拍状态。快速模式适合浏览，高清模式载入完整高斯文件。</p>
       <p>高斯用于核对外观。若要测量、缩放或切片，请切回上方可打印版本。</p>
       <a href="../gscompare/" class="kit"><i data-lucide="columns-2"></i>原版与优化版高斯对比<i data-lucide="arrow-up-right"></i></a>
-      <a href="./files/scan.ply" class="primary full" download><i data-lucide="download"></i>下载原始高斯 PLY</a>
+      <a id="scanFile" href="./files/scan.ply" class="primary full" download><i data-lucide="download"></i>下载原始高斯 PLY</a>
     </section>
   </aside>
 </main>
 <div id="toast" role="status" hidden></div>
-<noscript>请启用 JavaScript 浏览模型。<a href="./files/back.3mf" download>下载四槽版 3MF</a></noscript>
+<noscript>请启用 JavaScript 浏览模型。<a href="./files/rib.3mf" download>下载四槽版 3MF</a></noscript>
+<script defer src="../mobile-nav.js" data-active="viewer"></script>
 </body>
 </html>

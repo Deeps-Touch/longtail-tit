@@ -11,3 +11,53 @@
 .quicklinks{display:flex;gap:20px;margin-top:15px;color:var(--teal);font-weight:600;font-size:13px}.quicklinks a:hover{text-decoration:underline}
 
 @media(min-width:921px){.bar nav a{align-self:stretch}}.actual{margin:0 0 20px}.reader .tablebox{margin:12px 0;white-space:normal}.reader td,.reader th{font-size:14px;padding:10px 12px;max-width:32em;white-space:normal;min-width:7em}.reader code{font-size:.9em;background:#f4f6f3;padding:1px 4px;border-radius:4px}
+/* On phones the single navigation button replaces the two-row menu. */
+@media screen and (max-width:800px){
+  html[data-lt-page=home]{scroll-padding-top:calc(74px + env(safe-area-inset-top))}
+  [data-lt-page=home] #site .bar{min-height:calc(64px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 0 0;justify-content:center;flex-wrap:nowrap}
+  [data-lt-page=home] #nav,[data-lt-page=home] #site .aiLink,[data-lt-page=home] .shortcuts{display:none}
+  [data-lt-page=home] #site .brand{gap:7px;font-size:18px}
+  [data-lt-page=home] #site .brand small{margin-top:3px;font-size:8px}
+  [data-lt-page=home] #site .brand img{width:42px}
+  [data-lt-page=home] .viewer .viewbar{left:calc(64px + env(safe-area-inset-left));top:calc(12px + env(safe-area-inset-top))}
+  [data-lt-page=home] .viewer .viewbar>a{display:none}
+  .hero .quicklinks{display:none}
+  .tiletext .quicklinks{flex-wrap:wrap;gap:8px 16px}
+  .photoGrid.stock{row-gap:22px}
+  .photo small{font-size:11px}
+}
+@media screen and (max-width:700px){
+ .hero p{letter-spacing:0}
+ .hero .actions{gap:8px}
+ .hero .btn{border-radius:11px;min-height:44px}
+ .heroPicture{margin-top:5px}
+ .photoGrid.stock .photo img{margin-bottom:8px}
+}
+@media screen and (max-width:360px){
+ .heroText{padding:22px 14px 0}
+ .hero .btn,.tiletext .btn{font-size:12px;padding:0 8px;gap:5px}
+ .hero p{font-size:12.5px}
+ .tiletext .actions{gap:7px}
+ .tiletext .actions .btn{flex:1;padding:0 6px}
+ .tiletext .actions .btn:not(.ink) .lucide{display:none}
+ .tiletext .quicklinks{font-size:12px;gap:8px}
+ .tiletext .btn .lucide{width:14px}
+}
+
+.stockInfo{display:flex;align-items:center;padding:18px 22px;gap:8px}
+.stockInfo>div{margin-right:auto}
+.stockInfo b{display:block;font-size:17px}
+.stockInfo small{display:block;font-size:13px;margin-top:5px;color:var(--muted)}
+#stockImage{touch-action:pan-y pinch-zoom;aspect-ratio:4/3}
+@media(max-width:520px){
+ .stockInfo{padding:14px;gap:5px}
+ .stockInfo b{font-size:14px}
+ .stockInfo small{font-size:11px}
+ .stockInfo .circle{width:40px;min-height:40px;height:40px}
+}
+
+@media screen and (max-width:360px){
+ .stockInfo b{font-size:13px;text-wrap:balance}
+ .stockInfo{gap:4px;padding:12px}
+ .docsgrid aside select{font-size:13px;padding-inline:6px}
+}

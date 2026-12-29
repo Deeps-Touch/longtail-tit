@@ -1,0 +1,90 @@
+const home='https://deeps-touch.github.io/splat-atlas/';
+const files='../viewer/files/';
+export const base = files;
+export const old=path=>new URL(path,home).href;
+const data=[
+ ['back','rib','★ v1.4 中筋四槽','保留中央加强筋、两侧锁扣槽和贯通筒耳。整壳试印前，先用同头围的装配带核对连接位置。'],
+ ['solid','plain','v1.3 中筋无槽','保留中央加强筋和筒耳，侧扣区域留实。可按原扣片转印孔位。'],
+ ['strip','band','v1.4b 中筋装配带','保留筒耳与两侧锁扣区，先核对装配与开孔，再打印整壳。'],
+ ['v12','back','v1.2 原版四槽','早期四槽版本。保留两侧装配槽及筒耳。'],
+ ['v11','solid','v1.1 原版无槽','早期无槽版本，侧扣区留实。'],
+ ['v10b','strip','v1.0b 原版装配带','与早期壳体配套的装配带。'],
+ ['scan2','scan2','实拍高斯 · 优化版','融合部分 NEF 与 JPG 重建。用于查看真实外观及内贴，测量请切换到打印实体。'],
+ ['scan','scan','实拍高斯 · 原版','原始拍摄外观重建，保留环标与局部五金。高斯模型仅作观察。']
+];
+const labels=v=>v.replace(/^★ /,'');
+export async function contents(){
+ const [cat,meta]=await Promise.all(['../catalog.json',files+'meta.json'].map(async p=>{const res=await fetch(p);if(!res.ok)throw Error('目录加载失败');return res.json()}));
+ const zl=data.map(([variant,file,label,description])=>{
+  const scan=file.startsWith('scan'),band=file==='band'||file==='strip';
+  const ext=scan?'.ply':'.glb',src=files+file+ext,lite=files+file+'_lite'+ext;
+  const id='zhuoliang-'+variant;
+  return {id,variant,model:'zhuoliang',file,isZL:true,band,scan,type:scan?'splat':'model',meta:meta[file],src,lite,label,name:labels(label),family:'灼凉后壳',description,bg:'#21312f',up:[0,0,-1],fov:scan?41:35,light:2.35,sun:1.5,clip:.006}
+ });
+ const hy=cat.items.filter(i=>i.id.startsWith('hoyo-backshell-')).reverse().map(item=>{
+  const v=item.id.slice(-3),label=v==='v23'?'★ v2.3 四槽裸壳':item.variant;
+  return {...item,variant:v,model:'hoyo',isZL:false,scan:item.type==='splat',family:'河妖后壳',label,name:labels(label),src:old(item.src),lite:'../'+item.lite}
+ });
+ return [...zl,...hy]
+}
+export function link(item,head,tool='fit'){
+ let v=item.variant;
+ if(item.isZL){
+  const p=new URLSearchParams({model:'zhuoliang',variant:item.scan?'back':v,head:String(head),tool});
+  if(tool==='slice'||tool==='measure')p.set('quality','high');
+  return '../viewer/?'+p
+ }
+ const n=Number(v.slice(1)),series=n>=24?n-18:n>=22?5:n===21?4:n===20?3:n>=15?2:1;
+ const part=n===18?'balance':n===13?'mark':[14,17].includes(n)?'light':'back';
+ const tab=tool==='slice'?'layers':tool==='save'?'out':'sizing';
+ return '../print/?series=v'+series+'&part='+part+'&origin='+v+'&cm='+head+'&tab='+tab+(tool==='measure'?'&tool=measure':'')
+}
+export function comparison(item){
+ const v=item.variant;
+ if(item.isZL){
+  if(item.scan)return '../gscompare/';
+  const b=({back:'v12',v12:'back',solid:'v11',v11:'solid',strip:'v10b',v10b:'strip'})[v];
+  return '../compare/?model=zhuoliang&a='+v+'&b='+b
+ }
+ return '../compare/?a='+(v==='v23'?'v22':'v23')+'&b='+v
+}
+export function viewsFor(item,scaled){
+ if(!item.isZL)return item.views;
+ if(item.scan)return [
+  {name:'外观',eye:[310,-376,-174],target:[0,15,163]},
+  {name:'内腔',eye:[116,255,620],target:[0,10,166]},
+  {name:'侧面',eye:[544,15,163],target:[0,15,163]},
+  {name:'壳顶',eye:[0,14,-380],target:[0,15,163]},
+  {name:'筒耳',eye:[45,-330,165],target:[0,-128,214]},
+  {name:'圆贴外侧',eye:[86,-265,74],target:[14,-112,158]},
+  {name:'圆贴内侧',eye:[-3,42,236],target:[14,-112,158]}
+ ];
+ const info=scaled||item.meta;
+ if(!info)throw Error('模型参数尚未就绪');
+ const target=[0,0,info.size[2]*.47],ear=info.ear;
+ const make=(name,dir,t=target,close=false)=>({name,eye:dir.map((x,i)=>(x+t[i])/1000),target:t.map(x=>x/1000),close});
+ const views=[
+  make('整体',item.band?[230,-360,-390]:[300,295,440]),
+  make('内腔',[0,-1,585]),
+  make('外壁',[320,-390,-365]),
+  make('壳顶',[0,1,-570]),
+  make('侧面',[575,0,0]),
+  make('筒耳',[55,-142,-49],ear,true),
+  make('筒耳孔',[108,-41,-20],ear,true),
+  make('锁座 A',[110,-12,-7],info.locks[0],true),
+  make('锁座 B',[-110,12,-7],info.locks[1],true)
+ ];
+ if(!item.band)views.splice(4,0,make(['back','solid'].includes(item.variant)?'中筋细节':'内壁',[0,55,235],[0,0,24],true));
+ return views
+}
+export function filesFor(item){
+ if(!item.isZL)return [
+  ...item.fabrication||[],
+  ...item.scan?[{label:'实拍高斯 · 原始 PLY',href:item.ply,bytes:item.bytes}]:[],
+  {label:item.scan?'网页高斯 · SOG':'完整模型 · GLB',href:item.src,bytes:item.srcBytes},
+  ...item.previewHD?[{label:'高清环绕视频',href:old(item.previewHD),bytes:item.previewHDBytes}]:[]
+ ];
+ if(item.scan)return [{label:'完整高斯 · PLY',href:item.src,download:'灼凉_'+item.name+'.ply'}];
+ const full=['3mf','stl','glb'].map(ext=>({label:item.name+' · '+ext.toUpperCase(),href:files+item.file+'.'+ext,download:'灼凉_'+item.name+'_59cm.'+ext}));
+ return [...full,{label:'孔径小样与衬套 · ZIP',href:files+'ZL_FitKit.zip',download:'ZL_FitKit.zip'}]
+}

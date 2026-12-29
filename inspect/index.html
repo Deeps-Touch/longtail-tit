@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eff2f1">
+<title>模型查看器 · 长尾山雀</title>
+<link rel="icon" href="../mark.svg" type="image/svg+xml">
+<link rel="stylesheet" data-booth href="../lighting.css?v=58">
+<link rel="stylesheet" href="inspect.css">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","three/addons/postprocessing/Pass.js":"../vendor/Pass.js"}}</script>
+<script defer src="../vendor/lucide.min.js"></script>
+<script type="module" src="inspect.js"></script>
+</head>
+<body class="viewer">
+<main id="stage" aria-label="模型查看器">
+ <div id="host"></div>
+ <svg id="ruler" hidden aria-hidden="true"><line/><circle r="5"/><circle r="5"/><text text-anchor="middle"></text></svg>
+ <div class="top ui">
+  <a id="back" class="round" title="返回作品库" href="../#gallery"><i data-lucide="arrow-left"></i></a>
+  <label class="picker version"><select id="version" aria-label="选择模型版本"></select><i data-lucide="chevron-down"></i></label>
+  <label class="picker quality"><select id="quality" aria-label="预览画质"><option value="low">流畅</option><option value="high">高清</option></select><i data-lucide="chevron-down"></i></label>
+  <div class="tools" id="quick">
+   <button class="round desktop" id="download" title="下载原始文件"><i data-lucide="download"></i></button>
+   <button class="round desktop" id="share" title="分享当前机位"><i data-lucide="link"></i></button>
+   <button class="round desktop" id="quiet" title="纯享模式 H"><i data-lucide="eye-off"></i></button>
+   <button class="round primary" id="more" aria-expanded="false" aria-controls="drawer" title="打开工具"><i data-lucide="sliders-horizontal"></i><span>工具</span></button>
+  </div>
+ </div>
+ <div id="status" role="status"><progress></progress><span id="message">读取模型…</span><button id="retry" hidden>重新加载</button></div>
+ <div class="lower ui">
+  <div id="summary"><button id="ivDescription" title="模型详情"></button><div class="morelinks"><a id="work"><i data-lucide="printer"></i>打印工作台</a><a id="compare"><i data-lucide="columns-2"></i>版本对比</a></div></div>
+  <div class="camera">
+   <button id="spin" aria-pressed="false" title="自动旋转"><i data-lucide="rotate-3d"></i></button>
+   <button id="prev" title="上一视角"><i data-lucide="chevron-left"></i></button>
+   <label class="viewname"><select id="preset" aria-label="视角"></select><i data-lucide="chevron-down"></i></label>
+   <button id="next" title="下一视角"><i data-lucide="chevron-right"></i></button>
+   <button id="reset" title="还原视角"><i data-lucide="scan"></i></button>
+  </div>
+  <div class="tools lowright">
+   <button id="minus" class="round" title="缩小"><i data-lucide="minus"></i></button>
+   <button id="plus" class="round" title="放大"><i data-lucide="plus"></i></button>
+   <button id="expand" class="round" title="浏览器全屏"><i data-lucide="maximize"></i></button>
+  </div>
+ </div>
+ <div id="measurebar" class="ui" hidden><i data-lucide="ruler"></i><span id="distance">请点选起点</span><button id="erase" title="清除测量"><i data-lucide="eraser"></i></button><button id="stop" title="结束测量"><i data-lucide="x"></i></button></div>
+ <button id="wake" class="round" title="退出纯享" hidden><i data-lucide="eye"></i></button>
+ <div id="veil" hidden></div>
+ <aside id="drawer" role="dialog" aria-labelledby="drawerTitle" hidden>
+   <div class="heading"><button id="return" title="返回工具" hidden><i data-lucide="chevron-left"></i></button><h2 id="drawerTitle">查看工具</h2><button title="关闭面板" id="close"><i data-lucide="x"></i></button></div>
+   <div id="content"></div>
+ </aside>
+ <div id="toast" role="status" hidden></div>
+</main>
+<noscript>请启用 JavaScript 查看模型。<a href="../#gallery">返回作品库</a></noscript>
+<script defer src="../mobile-nav.js" data-active="inspect"></script>
+</body>
+</html>

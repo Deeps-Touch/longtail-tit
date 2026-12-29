@@ -67,7 +67,7 @@ function compareLink(){
  const base=offline?'https://deeps-touch.github.io/splat-atlas/':'../';
  const version=v=>v.slice(0,2)+'.'+v.slice(2);
  const link=$('compare');
- link.href=base+'compare/?a='+a+'&b='+b;
+ link.href=base+(offline?'compare/?a=':'compare/?model=hoyo&a=')+a+'&b='+b;
  link.title='在线对比整壳 '+version(a)+' 与 '+version(b)+(offline?'（需联网）':'');
  link.setAttribute('aria-label',link.title+'，新标签页打开')
 }
@@ -295,13 +295,13 @@ async function changePart(){
  }
  $('goTrial').lastChild.textContent=engraved[series]?'试印复核版留实条':'先试印留实条';
  part=val('part');splitLab?.refresh(series==='v8'&&part==='back');spec=items[series+'-'+part];compareLink();
+ $('back').href='../inspect/?model=hoyo&variant=v'+label().slice(1).replace('.','');
  $('busy').hidden=false;put('busy','载入 '+(spec.bytes/1048576).toFixed(1)+' MB 打印网格…');
  try{
   const data=await baseMesh(series+"-"+part);if(id!==selection)return;
   mesh=data;xyz=new Float64Array(mesh.P.length);viewer?.clear();toggle(false);$('distanceRow').hidden=true;set('goal','');
   viewer?.setMesh(mesh.P,mesh.I);mark=1;N=2;ready=true;geometryKey=series+'-'+part;viewer?.view('iso');inputPlan();
   const a=new URL(location.href);a.searchParams.set('part',part);a.searchParams.set('series',series);history.replaceState(null,'',a);
-  $('back').href='../#work/hoyo-backshell-v'+label().slice(1).replace('.','')
  }catch(err){if(id===selection){put('busy',err.message+' · 请刷新重试');console.error(err)}}
 }
 function save(file,n){

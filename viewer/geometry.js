@@ -26,7 +26,7 @@ export async function loadMesh(variant, low, meta) {
   }
   // Sacrificial test strip has a flat bottom. Blend its first 4.4 mm
   // into the global transform to keep every contact point on the plate.
-  if(variant==='strip') for(let i=0;i<fixed.length;i+=3){
+  if(variant==='strip'||variant==='band') for(let i=0;i<fixed.length;i+=3){
     const a=Math.max(0,Math.min(1,vertices[i+2]/4.4)),w=a*a*(3-2*a);
     fixed[i]*=w;fixed[i+1]*=w;fixed[i+2]*=w;
   }
