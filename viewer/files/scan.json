@@ -1,0 +1,9 @@
+{
+  "run": "zhuoliangB",
+  "full": 319991,
+  "lite": 105000,
+  "unit": "mm",
+  "near_surface": 317817,
+  "median_mm": 0.8480921151782567,
+  "p90_mm": 1.8585183541750006
+}

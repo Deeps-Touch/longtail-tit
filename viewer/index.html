@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8f8f5">
+<title>灼凉后壳 · 打印工作台 | 长尾山雀</title>
+<link rel="icon" href="../mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="workshop.css">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","three/addons/postprocessing/Pass.js":"../vendor/Pass.js"}}</script>
+<script defer src="../vendor/lucide.min.js"></script>
+<script type="module" src="workshop.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="../#gallery"><img src="../mark.svg" alt=""><div>长尾山雀<small>LONGTAIL TIT</small></div></a>
+  <a class="back" href="../#gallery"><i data-lucide="chevron-left"></i>作品库</a>
+  <span class="crumb">/</span><b>灼凉后壳</b>
+  <nav><a class="wide" href="../#capture"><i data-lucide="camera"></i>拍摄助手</a><a href="../#docs/zhuoliang"><i data-lucide="book-open"></i>制作报告</a></nav>
+</header>
+<main>
+  <section id="stage" aria-label="三维展示区">
+    <div id="host"></div>
+    <svg id="ruler" hidden aria-hidden="true"><line/><circle r="6"/><circle r="6"/><text/></svg>
+    <div id="status" aria-live="polite"><span id="statusLabel">正在读取模型…</span><button id="retry" hidden>重试</button></div>
+    <div id="quality" class="seg floating"><button data-q="low">快速</button><button data-q="high">高清</button></div>
+    <button id="pure" class="floating" title="纯享模式 · Esc 返回"><i data-lucide="maximize-2"></i><span>纯享</span></button>
+    <button id="exit" title="退出纯享 · Esc"><i data-lucide="minimize-2"></i><span>返回工作台</span></button>
+    <div id="sideTools" class="floating">
+      <button id="reset" title="复位视角"><i data-lucide="focus"></i></button>
+      <button id="spin" title="自动旋转"><i data-lucide="rotate-3d"></i></button>
+      <button id="zoomIn" title="放大"><i data-lucide="plus"></i></button>
+      <button id="zoomOut" title="缩小"><i data-lucide="minus"></i></button>
+    </div>
+    <div class="floating" id="views">
+      <button data-v="0">斜视</button><button data-v="1">外侧</button><button data-v="2">内侧</button><button data-v="3">侧面</button><button data-v="4">筒耳</button>
+    </div>
+    <div id="hint">拖动旋转 · 滚轮缩放 · 右键平移</div>
+  </section>
+  <aside>
+    <section id="choose">
+      <div class="row"><h1>灼凉后壳</h1><span class="badge" id="tag">FDM / 光固化</span></div>
+      <label for="variant" class="sr">查看版本</label>
+      <select id="variant">
+        <option value="back">★ 四槽版 · 左右各两槽</option>
+        <option value="solid">无槽版 · 未开锁扣孔</option>
+        <option value="strip">装配带 · 试装用</option>
+        <option value="scan">实拍高斯 · 外观参照</option>
+      </select>
+    </section>
+    <section id="meshPanel">
+      <div id="tabs" class="seg">
+        <button data-t="fit"><i data-lucide="sliders-horizontal"></i>适配</button>
+        <button data-t="measure"><i data-lucide="ruler"></i>测量</button>
+        <button data-t="slice"><i data-lucide="layers"></i>切片</button>
+        <button data-t="save"><i data-lucide="download"></i>下载</button>
+      </div>
+      <section id="sizes">
+        <div class="row"><h2>外包尺寸 <small>mm</small></h2><span id="spec"></span></div>
+        <div class="row" id="dimensions"><span>X 宽<b>—</b></span><span>Y 深<b>—</b></span><span>Z 高<b>—</b></span></div>
+        <p id="bed" hidden></p>
+      </section>
+      <div data-panel="fit">
+        <div class="row"><h2><label for="head">适配头围</label></h2><div class="field"><input id="head" type="number" min="52" max="66" value="59" step="0.1"> cm</div></div>
+        <input id="headSlider" type="range" aria-label="适配头围" min="52" max="66" step="0.1" value="59">
+        <div class="row ticks"><span>52</span><button id="standard">59 标准</button><span>66</span></div>
+        <p>壳体按头围缩放，筒耳和锁扣区域保留原尺寸。建议先打印装配带核对贴合度。</p>
+        <section class="assembly">
+          <div class="row"><h2>304 双头螺杆</h2><label class="toggle"><input type="checkbox" id="hardware" checked><span></span>显示</label></div>
+          <svg viewBox="0 0 300 59" role="img" aria-label="螺杆两端各26毫米螺纹，中间光杆23毫米">
+            <defs><pattern id="threads" width="4" height="10" patternUnits="userSpaceOnUse"><path d="M0 10 4 0" stroke="currentColor" stroke-width="1.2"/></pattern></defs>
+            <rect x="7.5" y="12" rx="2" width="285" height="10" fill="#d6e5df" stroke="currentColor"/>
+            <path d="M8 12h98v10H8zM194 12h98v10h-98z" fill="url(#threads)"/>
+            <path d="M7.5 27v8m99-8v8m87-8v8m99-8v8M7.5 31h285" fill="none" stroke="#839f95"/>
+            <g text-anchor="middle" font-size="11.5" fill="currentColor"><text x="57" y="52">26 螺纹</text><text x="150" y="52">23 光杆</text><text x="243" y="52">26 螺纹</text></g>
+          </svg>
+          <p>M3 × 75 mm　·　筒耳长 29.48 mm　·　孔径 5.2 mm</p>
+          <p>螺杆仅供装配定位，不缩放、不计入壳体尺寸或打印文件。</p>
+        </section>
+        <button class="primary full" id="toSave"><i data-lucide="download"></i>下载此版本</button>
+      </div>
+      <div data-panel="measure" hidden>
+        <div class="row"><h2>两点直线距离</h2><button class="text" id="clear">清空</button></div>
+        <output id="length">— <small>mm</small></output>
+        <p id="coordinates">在壳体上点选第一个端点。</p>
+        <div class="row actions"><button id="undo"><i data-lucide="undo-2"></i>撤销一点</button><button id="copy"><i data-lucide="copy"></i>复制结果</button></div>
+        <p>先后点选壳体表面的两个位置，可以在选点之间转动视角。仅测量高清壳体，结果是空间直线距离，不能代表曲面弧长或实物公差。</p>
+      </div>
+      <div data-panel="slice" hidden>
+        <div class="row"><h2>水平截面</h2><label>层高 <select id="layerHeight"><option>0.05</option><option>0.1</option><option selected>0.2</option><option>0.3</option><option>0.5</option></select> mm</label></div>
+        <p id="support">穹顶向下时，整壳与平台接触范围仅约 5.37 × 1.19 mm（59 cm）。请检查姿态，添加支撑及底筏。</p>
+        <div class="row layer"><span>第 <input type="number" aria-label="层号" id="layer" min="1" step="1" value="1"> / <b id="count">—</b> 层</span><span id="z"></span></div>
+        <input type="range" id="layerSlider" min="1" step="1" value="1" aria-label="当前层">
+        <canvas width="860" height="520" id="section"></canvas>
+        <p id="stats">正在计算截面…</p>
+        <div class="row actions"><select aria-label="切片示意方式" id="method"><option value="resin">实心轮廓</option><option value="fdm">FDM 示意</option></select><button id="saveSvg" class="primary"><i data-lucide="download"></i>截面 SVG</button></div>
+        <p>开口朝上，按打印床 +Z 分层。FDM 示意采用 0.4 mm 喷嘴、2 道壁、15% 填充。SVG 为毫米原尺寸轮廓，打印前请在切片软件中生成机床指令。</p>
+      </div>
+      <div data-panel="save" hidden>
+        <h2 id="saveTitle">下载当前尺寸</h2>
+        <p id="saveInfo"></p>
+        <div class="row actions"><button data-download="3mf" class="primary"><i data-lucide="download"></i>3MF</button><button data-download="stl"><i data-lucide="download"></i>STL</button></div>
+        <section class="assembly"><h2>原始文件 <small>59 cm</small></h2>
+          <div class="row actions" id="originals"><a download>3MF</a><a download>STL</a><a download>GLB</a></div>
+          <a class="kit" href="./files/ZL_FitKit.zip" download><i data-lucide="package-open"></i>下载原尺寸试装包 ZIP<i data-lucide="arrow-down-to-line"></i></a>
+          <p>原始文件始终保持 59 cm。当前尺寸的文件仅含壳体或装配带，不含金属螺杆、支撑或切片参数。</p>
+        </section>
+      </div>
+    </section>
+    <section id="scanPanel" hidden>
+      <h2>实拍参照</h2>
+      <p>从多个角度浏览后壳表面、筒耳与锁扣实拍状态。快速模式适合浏览，高清模式载入完整高斯文件。</p>
+      <p>高斯用于核对外观。若要测量、缩放或切片，请切回上方可打印版本。</p>
+      <a href="./files/scan.ply" class="primary full" download><i data-lucide="download"></i>下载原始高斯 PLY</a>
+    </section>
+  </aside>
+</main>
+<div id="toast" role="status" hidden></div>
+<noscript>请启用 JavaScript 浏览模型。<a href="./files/back.3mf" download>下载四槽版 3MF</a></noscript>
+</body>
+</html>

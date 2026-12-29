@@ -1,0 +1,197 @@
+import {mount} from './scene.js';
+import {lighting} from './lighting.js';
+import {capture} from './capture.js';
+import {album} from './photos.js';
+const $=s=>document.querySelector(s), main=$('#main'), dlg=$('#dialog');
+const icon=n=>`<i data-lucide="${n}"></i>`, esc=x=>String(x??'').replace(/[&<>"']/g,y=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[y]));
+const atlas='https://deeps-touch.github.io/splat-atlas/', old=p=>new URL(p,atlas).href;
+let library=[],unmount=()=>{},timer,routeCycle=0;
+const redraw=()=>window.lucide?.createIcons();
+const msg=text=>{clearTimeout(timer);$('#toast').hidden=false;$('#toast').textContent=text;timer=setTimeout(()=>$('#toast').hidden=true,2700)};
+async function copy(text){try{await navigator.clipboard.writeText(text);msg('已复制到剪贴板')}catch{const a=document.createElement('textarea');a.value=text;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();if(ok)msg('已复制到剪贴板');else prompt('复制以下文字',text)}}
+function dialog(html){$('#dialogBody').innerHTML=`<button class="close circle" aria-label="关闭" data-close>${icon('x')}</button>${html}`;dlg.querySelector('[data-close]').onclick=()=>dlg.close();if(!dlg.open)dlg.showModal();redraw()}
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+const btn=(u,t,i='',c='')=>`<a href="${esc(u)}" class="btn ${c}">${i?icon(i):''}${t}</a>`;
+const lead=(k,h,p)=>`<div class="pagelead"><div class="eyebrow">${k}</div><h1>${h}</h1><p>${p}</p></div>`;
+const nameOf=(item)=>item.id.slice(-3),code=(v)=>'hoyo-backshell-'+v;
+const itemBy=v=>library.find(i=>i.id===v||nameOf(i)===v)||library.find(i=>nameOf(i)==='v23');
+const versionLabel=i=>(nameOf(i)==='v23'?'★ ':'')+i.variant+(nameOf(i)==='v23'?' · 四槽':'');
+const options=selected=>[...library].reverse().map(i=>`<option value="${nameOf(i)}" ${selected===nameOf(i)?'selected':''}>${esc(versionLabel(i))}</option>`).join('');
+const zvar={back:'★ 四槽裸壳',solid:'留实裸壳',strip:'装配试条',scan:'实拍高斯'};
+const zl=(v='back',q='low',tool='')=>`viewer/index.html?model=zhuoliang&variant=${v}&quality=${q}${tool?'&tool='+tool:''}`;
+const ho=(v='v23',q='low')=>`#work/${code(v)}${q==='high'?'?quality=high':''}`;
+function printLink(v='v23',tab='sizing',tool=''){
+ const n=Number(v.slice(1)),series=n>=24?n-18:n>=22?5:n===21?4:n===20?3:n>=15?2:1;
+ const part=n===18?'balance':n===13?'mark':[14,17].includes(n)?'light':'back';
+ return `print/?series=v${series}&part=${part}&origin=${v}&tab=${tab}${tool?'&tool='+tool:''}`;
+}
+const cmp=v=>`compare/?a=${v==='v23'?'v22':'v23'}&b=${v}`;
+const zOpts=sel=>Object.entries(zvar).map(([k,s])=>`<option value="${k}" ${sel===k?'selected':''}>${s}</option>`).join('');
+const fmt=b=>b?b>=1e6?(b/1e6).toFixed(1)+' MB':Math.round(b/1000)+' KB':'';
+function downloadPanel(i){
+ const direct=[...(i.fabrication||[]),...[(i.type==='splat'?{label:'原始高斯 · PLY',href:i.ply,bytes:i.bytes}:{label:'完整预览模型 · GLB',href:old(i.src),bytes:i.srcBytes}),i.previewHD&&{label:'高清环绕视频',href:old(i.previewHD),bytes:i.previewHDBytes},i.type==='splat'&&{label:'完整网页高斯 · SOG',href:old(i.src),bytes:i.srcBytes}].filter(Boolean)];
+ dialog(`<div class="pad"><div class="eyebrow">ORIGINAL FILES</div><h2>河妖 · ${esc(versionLabel(i))}</h2><p>下载原始发布文件。页面画质只影响预览。${!i.fabrication?.length?'本版本仅作观察，打印请另选四槽实体。':'打印前请核对零件与比例。'}</p><div class="downloads">${direct.map(f=>`<a href="${esc(f.href)}" rel="noopener" target="_blank"><span>${icon('arrow-down-to-line')}${esc(f.label)}</span><small>${fmt(f.bytes)}</small></a>`).join('')}</div>${btn(printLink(nameOf(i)),'按头围导出','printer','ink')}</div>`)
+}
+function zlPoster(parent,k){
+ const a=parent.querySelector('.poster'),img=a.querySelector('img'),real=k==='scan',label=zvar[k].replace('★ ','');
+ a.href=zl(k);img.src=real?'assets/inside.webp':'viewer/files/'+k+'.webp';
+ img.style.objectFit=real?'cover':'contain';a.style.backgroundColor=real?'#e6e8ea':'#1e3033';
+ img.alt=real?'带定位环标的灼凉内腔实拍':'灼凉后壳 · '+label;
+ const flag=a.querySelector('.flag');if(flag)flag.textContent='灼凉 · '+label
+}
+function gallery(){
+ const works=[...library].reverse();
+ main.innerHTML=`<div class="wrap">
+ <section class="hero">
+ <div class="heroText"><div class="eyebrow"><span class="live"></span> PROJECT 02　/　实物逆向</div><h1>灼凉后壳</h1><p>从两次转台实拍，走进壳体内外。<br>查看孔位、量尺寸，按头围准备试件。</p><div class="actions">${btn(zl(),'查看四槽模型','box','ink')}${btn(zl('scan'),'实拍高斯','orbit','soft')}</div></div>
+ <a href="${zl()}" class="heroPicture" aria-label="进入灼凉后壳预览"><div class="dial"><div class="tip">N</div></div><div class="heroShade"><img fetchpriority="high" src="assets/zhuoliang.webp" class="cutout" alt="灼凉后壳转台实拍，带黑色定位环标和三角形通风孔"></div><span class="registry">ZL / 244–0001　·　实拍</span></a>
+ <div class="heroRuler" aria-hidden="true"></div></section>
+ <div class="shortcuts">${[['#capture','aperture','拍摄计算','转速、快门与 ISO'],['#workbench','ruler','尺寸与切片','选头围和打印件'],['#docs','book-open','制作档案','工作报告与复现'],['#photos','images','实物相册','实拍与试装记录']].map(([a,b,c,d])=>`<a href="${a}"><span class="ico">${icon(b)}</span><span><b>${c}</b><small>${d}</small></span>${icon('arrow-up-right')}</a>`).join('')}</div>
+ <header class="sectionline"><div><div class="eyebrow">COLLECTION　/　02</div><h2>后壳作品库</h2></div><div class="filters" role="group" aria-label="作品筛选"><button data-filter="all" aria-pressed="true">全部</button><button data-filter="model" aria-pressed="false">打印实体</button><button data-filter="splat" aria-pressed="false">高斯实拍</button></div></header>
+ <div class="projects">
+ <article id="zl" class="project"><a class="poster" href="${zl()}"><img src="viewer/files/back.webp" alt="灼凉后壳 · 四槽裸壳"><span class="flag">灼凉 · 四槽裸壳</span><span class="open">${icon('arrow-up-right')}</span></a><div class="tiletext"><div class="top"><h3>灼凉后壳</h3><span class="muted">两批实拍</span></div><p>双头螺杆连接 · 59 cm 基准头围</p>
+ <label>选择零件<select id="zlVersion">${zOpts('back')}</select></label>
+ <div class="actions">${btn(zl(),'查看模型','box','ink view')}${btn(zl('back','low','slice'),'打印与下载','printer','print')}${btn('#docs/zhuoliang','报告','file-text')}</div><div class="quicklinks"><a href="viewer/index.html?model=zhuoliang&variant=scan">实拍高斯 ↗</a><a href="viewer/index.html?model=zhuoliang&variant=strip">装配试条 ↗</a></div></div></article>
+ <article id="ho" class="project"><a class="poster" href="${ho()}"><img src="${itemBy('v23').cover}" alt="河妖四槽裸壳的外壁与内腔"><span class="flag">河妖 · 三维</span><span class="open">${icon('arrow-up-right')}</span></a><div class="tiletext"><div class="top"><h3>河妖后壳</h3><span class="muted">17 个版本</span></div><p>实拍重建、原厚裸壳与轻量迭代</p><label>选择版本<select id="hoVersion">${options('v23')}</select></label>
+ <div class="actions">${btn(ho(),'查看模型','box','ink view')}<button class="btn" id="download">${icon('download')}原件</button>${btn('#docs/hoyo-report','报告','file-text')}</div><div class="quicklinks"><a href="#work/hoyo-backshell-v15">实拍高斯 ↗</a><a href="print/?series=v2&part=strip">装配试条 ↗</a></div></div></article>
+ </div>
+ <div class="between vhead"><h2>河妖版本档案</h2><a href="compare/?a=v22&b=v23">${icon('columns-2')}对比两个版本</a></div>
+ <div class="rail">${works.map(i=>`<a href="${ho(nameOf(i))}" data-type="${i.type}" class="entry"><img loading="lazy" src="${i.cover}" alt=""><div>${esc(versionLabel(i))}</div></a>`).join('')}</div>
+ </div>`;
+ const zv=$('#zlVersion'),hv=$('#hoVersion');
+ zv.onchange=()=>{$('#zl .view').href=$('#zl .poster').href=zl(zv.value);$('#zl .print').href=zl(zv.value==='scan'?'back':zv.value,'low','slice');$('#zl .view').innerHTML=icon(zv.value==='scan'?'orbit':'box')+(zv.value==='scan'?'查看高斯':'查看模型');$('#zl .print').hidden=zv.value==='scan';zlPoster($('#zl'),zv.value);redraw()};zlPoster($('#zl'),'back');
+ hv.onchange=()=>{const i=itemBy(hv.value);$('#ho .view').href=$('#ho .poster').href=ho(hv.value);$('#ho .poster img').src=i.cover;$('#ho .poster img').alt=versionLabel(i);$('#ho .flag').textContent='河妖 · '+(i.type==='splat'?'高斯':'三维');$('#ho .tiletext p').textContent=i.series};
+ $('#download').onclick=()=>downloadPanel(itemBy(hv.value));
+ document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{
+ const f=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+ const set=works.filter(i=>f==='all'||i.type===f);
+ zv.innerHTML=Object.entries(zvar).filter(([k])=>f==='all'||(f==='splat'?(k==='scan'):(k!=='scan'))).map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('');zv.onchange();
+ hv.innerHTML=set.map(i=>`<option value="${nameOf(i)}">${esc(versionLabel(i))}</option>`).join('');hv.value=f==='splat'?'v15':'v23';hv.onchange();
+ $('#ho .muted').textContent=set.length+' 个版本';
+ document.querySelectorAll('.entry').forEach(a=>a.hidden=f!=='all'&&a.dataset.type!==f)
+ })
+}
+function bench(){
+ main.innerHTML=`<div class="wrap sub">${lead('WORKBENCH','打印工作台','先选款式和零件，再按目标头围调整。星标为四槽整壳，首次试装请先核对五金和配套试条。')}
+ <div class="projects">
+ <section class="project"><a href="${zl()}" class="poster"><img src="viewer/files/back.webp" alt="灼凉后壳 · 四槽裸壳"></a><div class="tiletext"><h3>灼凉后壳</h3><p>头围基准 59 cm。M3 × 75 mm 双头螺杆，两端螺纹各 26 mm，中间光杆 23 mm。实际金属件保持原尺寸。</p><label>选择零件<select id="zpart">${zOpts('back').replace(/<option value="scan"[^>]*>.+?<\/option>/,'')}</select></label><div class="actions" id="zactions"></div></div></section>
+ <section class="project"><a href="${printLink()}" class="poster"><img src="${itemBy('v23').cover}" alt="河妖原厚四槽裸壳"></a><div class="tiletext"><h3>河妖后壳</h3><p>调整壁厚方案、锁座孔型与头围，估算材料和费用，检查打印空间。锋翼 R 还可按机型分件。</p><label>几何版本<select id="hpart">${[...library].reverse().filter(i=>i.fabrication?.length).map(i=>`<option value="${nameOf(i)}" ${nameOf(i)==='v23'?'selected':''}>${esc(versionLabel(i))}</option>`).join('')}</select></label><div class="actions" id="hactions"></div></div></section>
+ </div><div class="note"><b>交付与试装</b><p>选点量得的是两点间的直线距离。按相同材料、缩放和固化流程打印试件，核对孔距与前脸贴合。网页截面用于检查摆放与层形，机台指令请在匹配设备的切片软件中生成。</p><div class="actions">${btn('print/?series=v8&part=back&split=1','河妖锋翼 R 分件','puzzle')}${btn('compare/?a=v23&b=v26&m=heat','版本热图与对比','columns-2')}${btn('#docs/hoyo-05-print','试装指南','book-open')}</div></div></div>`;
+ const z=$('#zpart'),h=$('#hpart');
+ z.onchange=()=>{zlPoster(z.closest('section'),z.value);$('#zactions').innerHTML=btn(zl(z.value),'尺寸与导出','box','ink')+btn(zl(z.value,'low','measure'),'测量','ruler')+btn(zl(z.value,'low','slice'),'切片','layers');redraw()};
+ h.onchange=()=>{$('#hactions').innerHTML=btn(printLink(h.value),'尺寸与导出','box','ink')+btn(printLink(h.value,'sizing','measure'),'测量','ruler')+btn(printLink(h.value,'layers'),'切片','layers');$('#hpart').closest('section').querySelector('img').src=itemBy(h.value).cover;$('#hpart').closest('section').querySelector('.poster').href=printLink(h.value);redraw()};z.onchange();h.onchange()
+}
+
+function viewer(i,q){
+ const v=nameOf(i), isSplat=i.type==='splat';
+ main.innerHTML=`<section class="viewer">
+ <div id="canvas" style="background-image:url('${i.cover}')"></div><div id="wait" role="status"><div>正在打开模型…</div><progress></progress></div>
+ <div class="viewbar"><a class="circle" aria-label="返回作品库" href="#gallery">${icon('arrow-left')}</a>
+ <select id="version" aria-label="切换河妖版本">${options(v)}</select><select aria-label="预览画质" id="quality"><option value="low">流畅</option><option value="high">高清</option></select>
+ <div class="viewtools"><button class="circle" id="file" aria-label="原件下载" title="原件下载">${icon('download')}</button><button class="circle" id="quiet" title="纯享模式" aria-label="纯享模式">${icon('eye-off')}</button></div></div>
+ <div class="nameplate"><div class="eyebrow">HOYO　/　${isSplat?'GAUSSIAN':'MESH'}</div><strong>河妖后壳</strong><p>${esc(i.description)}</p><div class="actions">${btn(printLink(v),'打印工作台','printer','ink')}${btn(cmp(v),'对比','columns-2')}${btn('#docs/run-'+i.id,'提示词','book-open')}</div></div>
+ <div class="viewfoot"><button class="circle" aria-label="旋转开关" title="旋转开关" id="spin">${icon('rotate-3d')}</button><select aria-label="预设视角" id="preset">${i.views.map((k,j)=>`<option value="${j}">${esc(k.name)}</option>`).join('')}</select><button id="info" class="circle" title="版本资料" aria-label="版本资料">${icon('info')}</button><button id="share" class="circle" aria-label="复制链接" title="复制链接">${icon('link')}</button></div>
+ <button class="circle" title="退出纯享" aria-label="退出纯享" id="revive" hidden>${icon('eye')}</button>
+ </section>`;
+ let ctl=null,live=null,spin=false;
+ const qel=$('#quality'),ver=$('#version'),preset=$('#preset'),wait=$('#wait'),view=$('.viewer'),host=$('#canvas');
+ qel.value=q.get('quality')==='high'?'high':'low';preset.value=i.views[+q.get('view')]?String(+q.get('view')):'0';
+ const quiet=on=>{view.classList.toggle('quiet',on);$('#revive').hidden=!on};
+ $('#quiet').onclick=()=>quiet(true);$('#revive').onclick=()=>quiet(false);if(q.get('pure')==='1')quiet(true);
+ $('#info').onclick=()=>view.classList.toggle('showPlate');
+ $('#share').onclick=()=>copy(new URL(ho(v,qel.value)+(qel.value==='high'?'&':'?')+'view='+preset.value+(view.classList.contains('quiet')?'&pure=1':''),location.href).href);
+ $('#spin').onclick=()=>{spin=!spin;live?.setMode(spin?'turn':'orbit');$('#spin').setAttribute('aria-pressed',String(spin))};
+ $('#file').onclick=()=>downloadPanel(i);ver.onchange=()=>location.hash=ho(ver.value,qel.value);
+ preset.onchange=()=>{live?.setMode('orbit');spin=false;$('#spin').setAttribute('aria-pressed','false');live?.view(+preset.value)};
+ const events=new AbortController();
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')quiet(false);if(e.key==='h'&&!e.ctrlKey&&!e.metaKey&&!dlg.open)quiet(!view.classList.contains('quiet'))},{signal:events.signal});
+ unmount=()=>{events.abort();ctl?.abort();live=null};
+ async function load(){
+  ctl?.abort();ctl=new AbortController();const signal=ctl.signal,lite=qel.value==='low';live=null;host.replaceChildren();wait.hidden=false;
+  wait.innerHTML=`<div>正在载入${lite?'流畅':'高清'}版 · ${fmt(lite?i.liteBytes:i.srcBytes)}</div><progress></progress>`;
+  const prog=wait.querySelector('progress');
+  try{
+   const sc=await mount(host,i,lite?i.lite:old(i.src),(n,t)=>{if(t){prog.max=t;prog.value=n}},signal,()=>{spin=false;$('#spin')?.setAttribute('aria-pressed','false')},lite);
+   if(signal.aborted||!sc)return;
+   live=sc;sc.view(+preset.value,true);if(spin)sc.setMode('turn');wait.hidden=true;
+   if(!isSplat)lighting({parent:view,menu:$('.viewtools'),getScenes:()=>[sc],hardware:!!i.detachable,signal});redraw()
+  }catch(err){
+   if(signal.aborted)return;
+   wait.innerHTML=`<div>未能打开三维视窗，请检查 WebGL 和网络。</div><div class="actions"><button class="btn" id="retry">重试</button>${btn(old('#work/'+i.id),'原站查看','arrow-up-right')}${i.preview?btn(old(i.preview),'看环绕视频','play'):''}</div>`;$('#retry').onclick=load;redraw()
+  }
+ }
+ qel.onchange=()=>{const url=new URL(location.href);url.hash=ho(v,qel.value);history.replaceState(null,'',url);load()};load()
+}
+const sections=[
+ ['zhuoliang','灼凉 · 工作报告','docs/zhuoliang.md'],['zlbrief','灼凉 · 双批处理与装配','ai/zhuoliang.txt'],['checklist','新项目采集清单','ai/checklist.txt'],['publish','新站交付检查','ai/publish.txt'],
+ ...[['hoyo-report','河妖 · 工作报告'],['hoyo-master','完整执行委托'],['hoyo-00-start','00　委托与输入'],['hoyo-01-capture','01　采集与质检'],['hoyo-02-pose','02　定姿与配准'],['hoyo-03-gs','03　高斯重建'],['hoyo-04-cad','04　实体建模'],['hoyo-05-print','05　打印与装配'],['hoyo-06-delivery','06　验收与交付'],['hoyo-07-resources','07　参考资料'],['hoyo-brief','早期委托'],['hoyo-guide','制作指南'],['hoyo-result','实测结果'],['hoyo-fit','锁座与装配'],['hoyo-rings','转台复核'],['hoyo-structure','结构复核'],['hoyo-print','打印资料'],['hoyo-compare','对照说明'],['hoyo-studio','棚拍说明'],['hoyo-later','后续迭代'],['hoyo-wall','内壁修订'],['hoyo-transcript','制作对话摘录']].map(([id,t])=>[id,t,'records/hoyo-backshell/'+id+'.txt'])
+];
+function pageAI(){
+ main.innerHTML=`<div class="wrap sub">${lead('FOR AI','把制作经验交给 AI','给能访问工程文件的 AI 一个公开网址，让它自行查阅拍摄、相机解算、建模、打印和验收资料。')}
+ <section class="paper copylink"><img src="mark.svg" alt=""><div><h2>AI 阅读入口</h2><p>从这里可直接查阅灼凉实测报告与河妖各阶段的制作经验。</p><div class="urlbar"><input aria-label="AI 索引网址" readonly value="${esc('https://deeps-touch.github.io/longtail-tit/llms.txt')}"><button class="btn ink" id="copyurl">${icon('copy')}复制网址</button></div></div></section>
+ <div class="duo"><section class="paper"><div class="eyebrow">01　/　PROJECT</div><h2>新项目委托</h2><p>逐项填写照片位置、尺寸证据、实物用途和交付要求。表单在本机生成可复制或下载的提示词。</p><div class="actions">${btn('records/hoyo-backshell/prepare.html','填写新项目','notebook-pen','ink')}${btn('#docs/checklist','采集清单','clipboard-list')}</div></section>
+ <section class="paper"><div class="eyebrow">02　/　REPLAY</div><h2>按阶段复现</h2><p>从两批照片的异常检查开始，分别复核固定螺杆和打印几何。按需阅读各版提示词。</p><div class="actions">${btn('#docs/zlbrief','灼凉复核委托','book-open','ink')}${btn('#docs/hoyo-master','河妖完整提示词','scroll-text')}</div></section></div>
+ <div class="note"><h3>已有浮光图册项目</h3><p>原站发布助手会生成对应图册的指令，供有发布权限的操作者使用。长尾山雀的本机相册不向图册自动同步。</p><div class="actions">${btn('#docs/publish','长尾山雀交付清单','book-check')}${btn(old('publish/'),'浮光图册发布助手','external-link')}${btn(old('publish/records.html'),'添加图册工程资料','file-plus')}${btn('llms.txt','查看纯文字索引','file-text')}</div></div></div>`;
+ $('#copyurl').onclick=()=>copy($('.urlbar input').value)
+}
+function textDoc(txt,path){
+ const re=/\[([^\]\n]+)\]\(([^\s)]+)\)/g;
+ const inline=l=>{
+  let out='',i=0;
+  for(const m of l.matchAll(re)){
+   out+=esc(l.slice(i,m.index));i=m.index+m[0].length;
+   let url;try{url=new URL(m[2],new URL(path,location.href))}catch{}
+   out+=url&&['https:','http:'].includes(url.protocol)?'<a href="'+esc(url.href)+'" target="_blank" rel="noopener">'+esc(m[1])+' ↗</a>':esc(m[0])
+  }
+  return (out+esc(l.slice(i))).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>')
+ };
+ const lines=txt.split(/\r?\n/),out=[];
+ const row=(l,tag)=>'<tr>'+l.trim().replace(/^\||\|$/g,'').split('|').map(x=>'<'+tag+'>'+inline(x.trim())+'</'+tag+'>').join('')+'</tr>';
+ for(let n=0;n<lines.length;n++){
+  const l=lines[n],m=/^(#{1,5})\s+(.*)/.exec(l);
+  if(m){out.push('<h3>'+inline(m[2])+'</h3>');continue}
+  if(/^\s*\|/.test(l)&&/^\s*\|[\s:|-]+-$|^\s*\|[\s:|-]*---[\s:|-]*\|\s*$/.test(lines[n+1]||'')){
+   let rows='';n++;
+   while(/^\s*\|/.test(lines[n+1]||''))rows+=row(lines[++n],'td');
+   out.push('<div class="tablebox"><table><thead>'+row(l,'th')+'</thead><tbody>'+rows+'</tbody></table></div>');
+   continue
+  }
+  out.push(inline(l))
+ }
+ return out.join('\n')
+}
+async function documents(id,run){
+ const all=sections.concat(library.map(i=>['run-'+i.id,'河妖 '+i.variant,'records/hoyo-backshell/run-'+i.id+'.txt']));
+ const [key,t,path]=all.find(a=>a[0]===id)||all[0];
+ main.innerHTML=`<div class="wrap sub docs">${lead('FIELD NOTES','报告与提示词','阅读实测与试制记录，或将对应章节交给 AI 继续处理。')}
+ <div class="docsgrid"><aside><a href="#ai" class="btn ink">${icon('sparkles')}AI 阅读入口</a><select id="docpick" aria-label="选择文档">${all.map(([k,s])=>`<option value="${k}" ${k===key?'selected':''}>${esc(s)}</option>`).join('')}</select>
+ <div class="doclinks">${all.map(([k,s],j)=>`${[0,4,16,26].includes(j)?'<small>'+({0:'本次采集',4:'河妖资料',16:'更多档案',26:'版本提示词'})[j]+'</small>':''}<a href="#docs/${k}" class="${k===key?'selected':''}">${esc(s)}</a>`).join('')}</div></aside>
+ <article class="paper"><h2>${esc(t)}</h2><div class="actions">${key==='zhuoliang'?btn('docs/zhuoliang.html','打开图文报告','book-open','ink'):''}${key==='zhuoliang'?'<a class="btn" href="docs/zhuoliang.html" download="灼凉后壳-图文工作报告.html">'+icon('download')+'保存离线报告</a>':''}<button class="btn" id="cpdoc" disabled>${icon('copy')}复制正文</button><button class="btn" id="cplink">${icon('link')}文档链接</button><a class="btn" download href="${esc(path)}">${icon('download')}${key==='zhuoliang'?'下载原文':'下载'}</a></div>
+ <div class="reader" id="text">正在读取…</div></article></div>
+ <div class="note"><b>灼凉试装与尺寸验收</b><div class="actions"><a class="btn" download href="viewer/files/ZL_Sizing.zip">离线尺码工具包</a><a class="btn" href="docs/sizing-423.csv" download>423组几何核验</a><a class="btn" href="docs/print-45.csv" download>45组导出回读</a></div></div><div class="note"><b>灼凉实拍记录</b><div class="actions">${btn('docs/angles.html','逐帧转角与停顿回放','rotate-3d')}${btn('docs/exposure.csv','相机参数','download')}${btn('docs/rotation.csv','转角与筛选','download')}</div></div>
+ <div class="note"><b>河妖原版档案</b><div class="actions">${btn(old('records/hoyo-backshell.zip'),'河妖资料包','archive')}${btn(old('#docs/hoyo-backshell-v23?doc=hoyo-report'),'字牌与实拍对照','scan')}${btn(old('records/hoyo-backshell/inside22.html'),'内壁前后对比','columns-2')}</div></div></div>`;
+ $('#docpick').onchange=e=>location.hash='#docs/'+e.target.value;$('#cplink').onclick=()=>copy(new URL(path,location.href).href);
+ const box=$('#text');
+ try{const r=await fetch(path);if(!r.ok)throw Error();const s=await r.text();if(run!==routeCycle)return;box.innerHTML=textDoc(s,path);$('#cpdoc').disabled=false;$('#cpdoc').onclick=()=>copy(s)}catch{box.textContent='这份文档暂时未能打开，请检查网络或选择其他章节。'}
+}
+function route(){
+ const run=++routeCycle;clearTimeout(timer);$('#toast').hidden=true;unmount();unmount=()=>{};dlg.close();
+ const [path,query='']=location.hash.slice(1).split('?'),[p='gallery',id]=path.split('/'),page=p||'gallery',q=new URLSearchParams(query);
+ if(page==='work'&&id==='zhuoliang'){location.replace(zl(Object.hasOwn(zvar,q.get('variant'))?q.get('variant'):'back',q.get('quality')==='high'?'high':'low',['measure','slice'].includes(q.get('tool'))?q.get('tool'):'')+(q.get('pure')==='1'?'&pure=1':''));return}
+ document.body.classList.toggle('immersive',page==='work');
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('selected',a.hash==='#'+page));window.scrollTo(0,0);
+ document.title=({gallery:'作品库',capture:'拍摄助手',workbench:'打印工作台',docs:'报告与提示词',ai:'给 AI 的资料',photos:'实物相册',work:'河妖 · '+itemBy(id).variant})[page]+' · 长尾山雀';
+ if(page==='work')viewer(itemBy(id),q);
+ else if(page==='workbench')bench();
+ else if(page==='capture')capture({main,lead,btn,icon,copy,msg,redraw});
+ else if(page==='docs')documents(id,run);
+ else if(page==='photos')unmount=album({main,lead,btn,icon,copy,msg,redraw,dialog,esc,dlg});
+ else if(page==='ai')pageAI();else gallery();
+ redraw()
+}
+try{
+ const r=await fetch('catalog.json');if(!r.ok)throw Error('catalog');
+ library=(await r.json()).items.filter(i=>i.id.startsWith('hoyo-backshell-'));route();window.addEventListener('hashchange',route)
+}catch(e){console.error(e);main.innerHTML=`<div class="wrap sub"><h1>作品库暂时无法加载</h1><p>请检查网络后刷新，或先查看制作档案。</p>${btn('llms.txt','阅读索引')}</div>`}
+
+
