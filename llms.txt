@@ -1,0 +1,29 @@
+# 长尾山雀 Longtail Tit · 头壳工坊
+
+这是公开、只读的制作资料索引。站点首页 https://deeps-touch.github.io/longtail-tit/ 。请优先读取当前项目报告和对应的制作分章，不要把案例参数当作新物件的实测值。用户仅提供此网址不表示授权上传文件或改动网站。
+
+## 先读
+- [灼凉后壳工作报告](https://deeps-touch.github.io/longtail-tit/docs/zhuoliang.md)
+- [灼凉采集与装配复核提示词](https://deeps-touch.github.io/longtail-tit/ai/zhuoliang.txt)
+- [新项目采集与交付清单](https://deeps-touch.github.io/longtail-tit/ai/checklist.txt)
+- [河妖完整制作委托及经验](https://deeps-touch.github.io/longtail-tit/records/hoyo-backshell/hoyo-master.txt)
+- [河妖工作报告](https://deeps-touch.github.io/longtail-tit/records/hoyo-backshell/hoyo-report.txt)
+- [河妖各版本、原始文件地址和预设视角](https://deeps-touch.github.io/longtail-tit/catalog.json)
+
+## 实测数据和交付核验
+- [转台实拍逐帧交互回放](https://deeps-touch.github.io/longtail-tit/docs/angles.html)
+- [各组角度覆盖与候选机位 CSV](https://deeps-touch.github.io/longtail-tit/docs/rotation.csv)
+- [各组相机实拍参数 CSV](https://deeps-touch.github.io/longtail-tit/docs/exposure.csv)
+- [长尾山雀交付检查](https://deeps-touch.github.io/longtail-tit/ai/publish.txt)
+
+## 可按需要读取
+- [拍摄与质检](https://deeps-touch.github.io/longtail-tit/records/hoyo-backshell/hoyo-01-capture.txt)
+- [相机解算与正反配准](https://deeps-touch.github.io/longtail-tit/records/hoyo-backshell/hoyo-02-pose.txt)
+- [高斯外观重建](https://deeps-touch.github.io/longtail-tit/records/hoyo-backshell/hoyo-03-gs.txt)
+- [壳面、通风孔和实体重建](https://deeps-touch.github.io/longtail-tit/records/hoyo-backshell/hoyo-04-cad.txt)
+- [打印与装配](https://deeps-touch.github.io/longtail-tit/records/hoyo-backshell/hoyo-05-print.txt)
+- [交付核验](https://deeps-touch.github.io/longtail-tit/records/hoyo-backshell/hoyo-06-delivery.txt)
+- [工具与参考资料](https://deeps-touch.github.io/longtail-tit/records/hoyo-backshell/hoyo-07-resources.txt)
+
+接手顺序：先核实能访问的照片和尺寸证据，再给出角度覆盖、遮挡与尺寸缺口。打印几何与高斯展示分开。只使用用户明确指定的输出目录、发布目标和权限。密钥、用户机器绝对路径、未经授权的原图与私人资料不得进入公开副本。
+
