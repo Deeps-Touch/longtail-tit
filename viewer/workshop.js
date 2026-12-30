@@ -1,11 +1,11 @@
-import {loadMesh,fit,squareBed} from './geometry.js?v=176';
+import {loadMesh,fit,squareBed} from './geometry.js?v=177';
 import {meshView} from './viewport.js?v=16';
 import {slice,svg,draw} from '../print/slicer.js';
 import {stl,threeMF} from '../print/export.js';
 
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
 const params=new URLSearchParams(location.search);
-const labels={back:'v1.7.6 原版｜锁扣修复',v16:'v1.6 修边四槽',solid:'v1.5 修边无槽',strip:'v1.6b 修边装配带',v14:'v1.4 中筋四槽',v13:'v1.3 中筋无槽',v14b:'v1.4b 中筋装配带',v12:'v1.2原版四槽',v11:'v1.1原版无槽',v10b:'v1.0b原版装配带',scan:'原版实拍高斯',scan2:'优化实拍高斯'};
+const labels={back:'v1.7.7 原版｜锁扣修复',v16:'v1.6 修边四槽',solid:'v1.5 修边无槽',strip:'v1.6b 修边装配带',v14:'v1.4 中筋四槽',v13:'v1.3 中筋无槽',v14b:'v1.4b 中筋装配带',v12:'v1.2原版四槽',v11:'v1.1原版无槽',v10b:'v1.0b原版装配带',scan:'原版实拍高斯',scan2:'优化实拍高斯'};
 const file={back:'zl17',v16:'fair',solid:'smooth',strip:'trial',v14:'rib',v13:'plain',v14b:'band',v12:'back',v11:'solid',v10b:'strip',scan:'scan',scan2:'scan2'};
 const other={back:'v16',v16:'back',solid:'v13',strip:'v14b',v14:'back',v13:'solid',v14b:'strip',v12:'back',v11:'solid',v10b:'strip'};
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -80,14 +80,14 @@ function orient(n){
 }
 async function getMeta(){
   if(!meta){
-    const res=await fetch('./files/meta.json?v=176');
+    const res=await fetch('./files/meta.json?v=177');
     if(!res.ok)throw Error('未能读取装配尺寸');
     meta=await res.json();
   }
   return meta;
 }
 async function buildScan(id) {
-  const {mount}=await import('../scene.js?v=176');
+  const {mount}=await import('../scene.js?v=177');
   if(id!==epoch)return;
   const ctl=new AbortController();
   scanAbort=ctl;

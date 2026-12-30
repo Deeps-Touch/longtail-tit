@@ -3,7 +3,7 @@ const files='../viewer/files/';
 export const base = files;
 export const old=path=>new URL(path,home).href;
 const data=[
- ['back','zl17','★ v1.7.6 原版｜锁扣修复','四槽 5.8 × 3.6 mm，孔距 21 mm，孔心离边 7.6 mm。左右长边拉直，锁扣随边缘倾斜约 1.46°，先用试装带核对。'],
+ ['back','zl17','★ v1.7.7 原版｜锁扣修复','四槽 5.8 × 3.6 mm，孔距 21 mm，孔心离边 7.6 mm。转轴双肩内沿顺着缺口收弧，锁扣贴边，先用试装带核对。'],
  ['v16','fair',' v1.6 修边四槽','开口双面圆角，筋端接入侧框。四槽共用高度基准，名义孔距 19 mm。先试装同尺码的装配带。'],
  ['solid','smooth','v1.5 修边无槽','与修边四槽版共用壳面与筒耳，侧扣留实，可用原配件转印。'],
  ['strip','trial','v1.6b 修边装配带','先试装这一版。核对 19 mm 孔距、筒耳和左右锁扣，再打印整壳。'],
@@ -18,7 +18,7 @@ const data=[
 ];
 const labels=v=>v.replace(/^★ /,'');
 export async function contents(){
- const [cat,meta]=await Promise.all(['../catalog.json?v=176',files+'meta.json?v=176'].map(async p=>{const res=await fetch(p);if(!res.ok)throw Error('目录加载失败');return res.json()}));
+ const [cat,meta]=await Promise.all(['../catalog.json?v=177',files+'meta.json?v=177'].map(async p=>{const res=await fetch(p);if(!res.ok)throw Error('目录加载失败');return res.json()}));
  const zl=data.map(([variant,file,label,description])=>{
   const scan=file.startsWith('scan'),band=file==='trial'||file==='band'||file==='strip';
   const ext=scan?'.ply':'.glb',src=files+file+ext,lite=files+file+'_lite'+ext;
@@ -89,7 +89,7 @@ export function viewsFor(item,scaled){
      const z=o[2]+7.6*Math.hypot(1,.0255)-.0255*(y-o[1]);
      views.push(make(title,eye.map(q=>q*scale),[ear[0]+offset[0]*scale,y,z],true))
     }else views.push(make(title,eye,ear.map((q,i)=>q+offset[i]),true));
-   for(const side of [-1,1])views.push(make(side<0?'左肩收边':'右肩收边',[-side*18,36,19],ear.map((q,i)=>q+[65*side,10,-2][i]*scale),true));
+   for(const side of [-1,1])views.push(make(side<0?'左肩收边':'右肩收边',[-side*19,36,1],ear.map((q,i)=>q+[61*side,11,-1.55][i]*scale),true));
  }
  if(!item.scan)views.push(make('左肩缺口',[42,-95,54],[-68,-131,149],true),make('右肩缺口',[-42,-95,54],[68,-131,149],true));
  return views
