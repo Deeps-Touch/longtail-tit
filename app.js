@@ -1,5 +1,5 @@
-import {mount} from './scene.js?v=127';
-import {lighting} from './lighting.js?v=127';
+import {mount} from './scene.js?v=171';
+import {lighting} from './lighting.js?v=171';
 import {capture} from './capture.js';
 import {album} from './photos.js';
 const $=s=>document.querySelector(s), main=$('#main'), dlg=$('#dialog');
@@ -17,7 +17,7 @@ const nameOf=(item)=>item.id.slice(-3),code=(v)=>'hoyo-backshell-'+v;
 const itemBy=v=>library.find(i=>i.id===v||nameOf(i)===v)||library.find(i=>nameOf(i)==='v27');
 const versionLabel=i=>(nameOf(i)==='v27'?'★ ':'')+i.variant+(nameOf(i)==='v27'?' · 四槽':'');
 const options=selected=>[...library].reverse().map(i=>`<option value="${nameOf(i)}" ${selected===nameOf(i)?'selected':''}>${esc(versionLabel(i))}</option>`).join('');
-const zvar={back:'★ v1.7 原版｜锁扣修复',v16:'v1.6 修边四槽',solid:'v1.5 修边无槽',strip:'v1.6b 修边装配带',v14:'v1.4 中筋四槽',v13:'v1.3 中筋无槽',v14b:'v1.4b 中筋装配带',v12:'v1.2 原版四槽',v11:'v1.1 原版无槽',v10b:'v1.0b 原版装配带',scan2:'优化实拍高斯',scan:'原版实拍高斯'};
+const zvar={back:'★ v1.7.1 原版｜锁扣修复',v16:'v1.6 修边四槽',solid:'v1.5 修边无槽',strip:'v1.6b 修边装配带',v14:'v1.4 中筋四槽',v13:'v1.3 中筋无槽',v14b:'v1.4b 中筋装配带',v12:'v1.2 原版四槽',v11:'v1.1 原版无槽',v10b:'v1.0b 原版装配带',scan2:'优化实拍高斯',scan:'原版实拍高斯'};
 const covers={back:'zl17',v16:'fair',solid:'smooth',strip:'trial',v14:'rib',v13:'plain',v14b:'band',v12:'back',v11:'solid',v10b:'strip'};
 const isScan=v=>v==='scan'||v==='scan2';
 const inspect=(model,v,q,tool='')=>`inspect/?model=${model}&variant=${v}${q==='high'?'&quality=high':''}${tool?'&tool='+tool:''}`;
@@ -48,7 +48,7 @@ function gallery(){
  const works=[...library].reverse();
  main.innerHTML=`<div class="wrap">
  <section class="hero">
- <div class="heroText"><div class="eyebrow"><span class="live"></span> PROJECT 02　/　v1.7</div><h1>灼凉后壳</h1><p>21 mm 孔距，胶囊槽留出装配余量。<br>切换锁扣，查看两侧孔位和筋端。<br>查看孔位、量尺寸，按头围准备试件。</p><div class="actions">${btn(zl(),'查看四槽模型','box','ink')}${btn('compare/?model=zhuoliang&a=back&b=v16','对比 v1.6','columns-2','soft')}</div><div class="quicklinks" style="flex-wrap:wrap;row-gap:6px"><a href="docs/lock17.html">锁扣修复报告 ↗</a><a href="gscompare/">高斯实拍对比 ↗</a></div></div>
+ <div class="heroText"><div class="eyebrow"><span class="live"></span> PROJECT 02　/　v1.7.1</div><h1>灼凉后壳</h1><p>21 mm 孔距，胶囊槽留出装配余量。<br>切换锁扣，查看两侧孔位和筋端。<br>查看孔位、量尺寸，按头围准备试件。</p><div class="actions">${btn(zl(),'查看四槽模型','box','ink')}${btn('compare/?model=zhuoliang&a=back&b=v16','对比 v1.6','columns-2','soft')}</div><div class="quicklinks" style="flex-wrap:wrap;row-gap:6px"><a href="docs/lock17.html">锁扣修复报告 ↗</a><a href="gscompare/">高斯实拍对比 ↗</a></div></div>
  <a href="${zl()}" class="heroPicture" aria-label="进入灼凉后壳预览"><div class="dial"><div class="tip">N</div></div><div class="heroShade"><img fetchpriority="high" src="assets/zhuoliang.webp" class="cutout" alt="灼凉后壳转台实拍，带黑色定位环标和三角形通风孔"></div><span class="registry">ZL / 244–0001　·　实拍</span></a>
  <div class="heroRuler" aria-hidden="true"></div></section>
  <div class="shortcuts">${[['#capture','aperture','拍摄计算','转速、快门与 ISO'],['#workbench','ruler','尺寸与切片','选头围和打印件'],['#docs','book-open','制作档案','工作报告与复现'],['#photos','images','实物相册','实拍与试装记录']].map(([a,b,c,d])=>`<a href="${a}"><span class="ico">${icon(b)}</span><span><b>${c}</b><small>${d}</small></span>${icon('arrow-up-right')}</a>`).join('')}</div>
@@ -136,7 +136,7 @@ function viewer(i,q){
  qel.onchange=()=>{const url=new URL(location.href);url.hash=legacyHo(v,qel.value);history.replaceState(null,'',url);load()};load()
 }
 const sections=[
- ['lock17','河妖 v2.7 与灼凉 v1.7 · 锁扣修复','docs/lock17.md'],['fair','灼凉 · v1.6 修边与装配孔','docs/fair.md'],['rib','灼凉 · 中筋版工作报告','docs/rib.md'],['zhuoliang','灼凉 · 首版工作报告','docs/zhuoliang.md'],['zlbrief','灼凉 · 双批处理与装配','ai/zhuoliang.txt'],['checklist','新项目采集清单','ai/checklist.txt'],['publish','新站交付检查','ai/publish.txt'],
+ ['lock17','河妖 v2.7 与灼凉 v1.7.1 · 锁扣修复','docs/lock17.md'],['fair','灼凉 · v1.6 修边与装配孔','docs/fair.md'],['rib','灼凉 · 中筋版工作报告','docs/rib.md'],['zhuoliang','灼凉 · 首版工作报告','docs/zhuoliang.md'],['zlbrief','灼凉 · 双批处理与装配','ai/zhuoliang.txt'],['checklist','新项目采集清单','ai/checklist.txt'],['publish','新站交付检查','ai/publish.txt'],
  ...[['hoyo-report','河妖 · 工作报告'],['hoyo-master','完整执行委托'],['hoyo-00-start','00　委托与输入'],['hoyo-01-capture','01　采集与质检'],['hoyo-02-pose','02　定姿与配准'],['hoyo-03-gs','03　高斯重建'],['hoyo-04-cad','04　实体建模'],['hoyo-05-print','05　打印与装配'],['hoyo-06-delivery','06　验收与交付'],['hoyo-07-resources','07　参考资料'],['hoyo-brief','早期委托'],['hoyo-guide','制作指南'],['hoyo-result','实测结果'],['hoyo-fit','锁座与装配'],['hoyo-rings','转台复核'],['hoyo-structure','结构复核'],['hoyo-print','打印资料'],['hoyo-compare','对照说明'],['hoyo-studio','棚拍说明'],['hoyo-later','后续迭代'],['hoyo-wall','内壁修订'],['hoyo-transcript','制作对话摘录']].map(([id,t])=>[id,t,'records/hoyo-backshell/'+id+'.txt'])
 ];
 function pageAI(){
@@ -186,7 +186,7 @@ async function documents(id,run){
  <div class="doclinks">${all.map(([k,s],j)=>`${[0,5,17,27].includes(j)?'<small>'+({0:'本次采集',5:'河妖资料',17:'更多档案',27:'版本提示词'})[j]+'</small>':''}<a href="#docs/${k}" class="${k===key?'selected':''}">${esc(s)}</a>`).join('')}</div></aside>
  <article class="paper"><h2>${esc(t)}</h2><div class="actions">${key==='fair'?btn('docs/fair.html','打开图文报告','book-open','ink')+btn('compare/?model=zhuoliang&a=back&b=v16','对照 v1.4','columns-2')+btn('#docs/zhuoliang','首版报告','file-text'):''}${key==='zhuoliang'?btn('docs/zhuoliang.html','打开图文报告','book-open','ink')+btn('docs/splat-v2.html','高斯优化报告','orbit'):''}${key==='zhuoliang'?'<a class="btn" href="docs/zhuoliang.html" download="灼凉后壳-图文工作报告.html">'+icon('download')+'保存离线报告</a>':''}<button class="btn" id="cpdoc" disabled>${icon('copy')}复制正文</button><button class="btn" id="cplink">${icon('link')}文档链接</button><a class="btn" download href="${esc(path)}">${icon('download')}${key==='zhuoliang'||key==='rib'?'下载原文':'下载'}</a></div>
  <div class="reader" id="text">正在读取…</div></article></div>
- <div class="note"><b>原版｜锁扣修复</b><div class="actions"><a class="btn ink" href="docs/lock17.html">河妖与灼凉 · 试配记录</a><a class="btn" download href="viewer/files/ZL_17Sizing.zip">灼凉 v1.7 离线调尺</a></div></div><div class="note"><b>灼凉修边版试装与尺寸验收</b><div class="actions"><a class="btn ink" download href="viewer/files/ZL_FairSizing.zip">修边版离线尺码工具包</a><a class="btn" href="docs/fair.html">修边版图文报告</a><a class="btn" href="docs/fair-sizes.csv" download>423组几何核验</a><a class="btn" href="docs/fair-prints.csv" download>45组导出回读</a><a class="btn" download href="viewer/files/ZL_FitKit.zip">孔径试条与衬套</a></div></div>
+ <div class="note"><b>原版｜锁扣修复</b><div class="actions"><a class="btn ink" href="docs/lock17.html">河妖与灼凉 · 试配记录</a><a class="btn" download href="viewer/files/ZL_17Sizing.zip">灼凉 v1.7.1 离线调尺</a></div></div><div class="note"><b>灼凉修边版试装与尺寸验收</b><div class="actions"><a class="btn ink" download href="viewer/files/ZL_FairSizing.zip">修边版离线尺码工具包</a><a class="btn" href="docs/fair.html">修边版图文报告</a><a class="btn" href="docs/fair-sizes.csv" download>423组几何核验</a><a class="btn" href="docs/fair-prints.csv" download>45组导出回读</a><a class="btn" download href="viewer/files/ZL_FitKit.zip">孔径试条与衬套</a></div></div>
  <div class="note"><b>灼凉首版试装与尺寸验收</b><div class="actions"><a class="btn" download href="viewer/files/ZL_Sizing.zip">离线尺码工具包</a><a class="btn" href="docs/sizing-423.csv" download>423组几何核验</a><a class="btn" href="docs/print-45.csv" download>45组导出回读</a></div></div><div class="note"><b>灼凉实拍记录</b><div class="actions">${btn('docs/angles.html','逐帧转角与停顿回放','rotate-3d')}${btn('docs/exposure.csv','相机参数','download')}${btn('docs/rotation.csv','转角与筛选','download')}</div></div>
  <div class="note"><b>河妖原版档案</b><div class="actions">${btn(old('records/hoyo-backshell.zip'),'河妖资料包','archive')}${btn(old('#docs/hoyo-backshell-v23?doc=hoyo-report'),'字牌与实拍对照','scan')}${btn(old('records/hoyo-backshell/inside22.html'),'内壁前后对比','columns-2')}</div></div></div>`;
  $('#docpick').onchange=e=>location.hash='#docs/'+e.target.value;$('#cplink').onclick=()=>copy(new URL(path,location.href).href);
@@ -209,7 +209,7 @@ function route(){
  redraw()
 }
 try{
- const r=await fetch('catalog.json?v=127');if(!r.ok)throw Error('catalog');
+ const r=await fetch('catalog.json?v=171');if(!r.ok)throw Error('catalog');
  library=(await r.json()).items.filter(i=>i.id.startsWith('hoyo-backshell-'));route();window.addEventListener('hashchange',route)
 }catch(e){console.error(e);main.innerHTML=`<div class="wrap sub"><h1>作品库暂时无法加载</h1><p>请检查网络后刷新，或先查看制作档案。</p>${btn('llms.txt','阅读索引')}</div>`}
 

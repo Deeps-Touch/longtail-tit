@@ -1,6 +1,6 @@
-import {lighting} from '../lighting.js?v=127';
-import {mount} from '../scene.js?v=127';
-import {loadMesh} from '../print/geometry.js?v=127';
+import {lighting} from '../lighting.js?v=171';
+import {mount} from '../scene.js?v=171';
+import {loadMesh} from '../print/geometry.js?v=171';
 import {heat,palette} from './heat.js?v=69';
 import {Vector3} from 'three';
 
@@ -11,7 +11,7 @@ const pieces={v12:'v1-back',v14:'v1-light',v16:'v2-back',v17:'v2-light',v18:'v2-
 const wall={v12:'3.50',v14:'3.15',v16:'3.50',v17:'3.15',v18:'3.30',v20:'3.50',v21:'3.50',v22:'3.50',v23:'3.50',v24:'2.00',v25:'2.38',v26:'2.14',v27:'3.50'};
 const short={v10:'实拍',v11:'装配',v12:'原厚',v13:'试条',v14:'轻量',v15:'十二组',v16:'原厚',v17:'轻量',v18:'均衡',v19:'装配',v20:'凹刻',v21:'笔画精修',v22:'字形精修',v23:'四槽裸壳',v24:'超轻版',v25:'锋翼',v26:'锋翼R',v27:'原版｜锁扣修复'};
 const zshort={back:'原版｜锁扣修复',v16:'修边四槽',solid:'修边无槽',strip:'修边装配带',v14:'中筋四槽',v13:'中筋无槽',v14b:'中筋装配带',v12:'初版四槽',v11:'初版无槽',v10b:'初版试条',scan2:'优化高斯',scan:'实拍高斯'};
-const zversion={back:'v1.7',v16:'v1.6',solid:'v1.5',strip:'v1.6b',v14:'v1.4',v13:'v1.3',v14b:'v1.4b',v12:'v1.2',v11:'v1.1',v10b:'v1.0b',scan2:'v1.0c',scan:'v1.0'};
+const zversion={back:'v1.7.1',v16:'v1.6',solid:'v1.5',strip:'v1.6b',v14:'v1.4',v13:'v1.3',v14b:'v1.4b',v12:'v1.2',v11:'v1.1',v10b:'v1.0b',scan2:'v1.0c',scan:'v1.0'};
 const inspect=k=>'../inspect/?model='+(zl?'zhuoliang':'hoyo')+'&variant='+k;
 const fmt=k=>zl?zversion[k]:k.slice(0,2)+'.'+k[2], num=(v,n=2)=>v.toFixed(n), signed=v=>v===0?'0.00':(v>0?'+':'−')+(Math.abs(v)<.0005?'<0.001':num(Math.abs(v),Math.abs(v)<.01?3:2));
 const pressed=(el,state)=>el.setAttribute('aria-pressed',String(state));
@@ -80,7 +80,7 @@ function stop(i){
  s.ctrl.abort();s.host.replaceChildren();delete s.host.dataset.loaded;s.out.textContent='';slots[i]=null
 }
 async function distances(dataKey,stat,signal){
- const response=await fetch((zl?'maps/zhuoliang/':'https://deeps-touch.github.io/splat-atlas/compare/maps/')+dataKey+'.bin?v=127',{signal});
+ const response=await fetch((zl?'maps/zhuoliang/':'https://deeps-touch.github.io/splat-atlas/compare/maps/')+dataKey+'.bin?v=171',{signal});
  if(!response.ok)throw Error('未能下载差异数据');
  const data=await response.arrayBuffer();
  if(data.byteLength!==stat.bytes)throw Error('数据长度不符');
@@ -150,7 +150,7 @@ function explain(){
    const amount=sb.cm3-sa.cm3;
    info+='<div class="metrics">'+metric('净体积',signed(amount)+' cm³')+metric('体积比例',signed(100*amount/sa.cm3)+'%')+metric('最大距离',num(stat.max,3)+' mm')+'</div>';
    const version=['back','solid','strip'];
-   if([a,b].includes('back'))info+='<p>v1.7 采用 21 mm 孔距。对照内腔的筋端、筒耳双肩和四个胶囊槽。v1.6 的 19 mm 装配带不能用于本版。</p>';else if([a,b].some(k=>version.includes(k))&&[a,b].some(k=>['v14','v13','v14b'].includes(k)))info+='<p>选择内腔对照筋端和筒耳两侧的收边。修边版两侧孔距统一为 19 mm，旧版保留照片估值。</p>';
+   if([a,b].includes('back'))info+='<p>v1.7.1 采用 21 mm 孔距。对照内腔的筋端、筒耳双肩和四个胶囊槽。v1.6 的 19 mm 装配带不能用于本版。</p>';else if([a,b].some(k=>version.includes(k))&&[a,b].some(k=>['v14','v13','v14b'].includes(k)))info+='<p>选择内腔对照筋端和筒耳两侧的收边。修边版两侧孔距统一为 19 mm，旧版保留照片估值。</p>';
    else if(version.includes(a)!==version.includes(b)&&!['strip','v14b','v10b'].includes(a))info+='<p>新修订的整壳补入中央横向内筋。使用「内腔」看整体，再选「中筋」放大。可交换 A 与 B 核对新增与缺少的表面。</p>';
    else if(['strip','v14b','v10b'].includes(a))info+='<p>装配试件仅用于校对局部。比较扣位和带孔筒耳，先确认装配空间。</p>';
    else info+='<p>四槽版和无槽版的主要区别在锁扣区域。选择「左扣」或「右扣」观察槽口内壁。交换 A、B 可查看反向距离。</p>';
@@ -301,7 +301,7 @@ async function loadZL(spec,signal){
  return {P,I}
 }
 async function zhuoliang(){
- const indexed=await json('maps/zhuoliang/summary.json?v=127');
+ const indexed=await json('maps/zhuoliang/summary.json?v=171');
  maps=indexed.maps;parts=indexed.parts;
  const descriptions={v14:'上一版中筋四槽，保留原孔位。',v13:'上一版中筋无槽。',v14b:'上版装配带。',
   back:'按 3018 锁扣图重排同高胶囊槽，修平长弧与双肩。',v16:'中央横向内筋与四条锁扣长槽，保留带孔筒耳。默认头围 59 cm。',
@@ -336,7 +336,7 @@ async function zhuoliang(){
 async function json(path){const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 try{
  if(zl){await zhuoliang();init()}else{
- const [catalog,specs,summary]=await Promise.all([json('../catalog.json?v=127'),json('../print/models/parts.json?v=127'),json('maps/summary.json?v=127')]);
+ const [catalog,specs,summary]=await Promise.all([json('../catalog.json?v=171'),json('../print/models/parts.json?v=171'),json('maps/summary.json?v=171')]);
  parts=specs;maps=summary;
  for(const item of catalog.items)if(item.id.startsWith(prefix)&&Object.hasOwn(short,item.id.slice(prefix.length)))library[item.id.slice(prefix.length)]=item.detachable?{...item,lite:'viewer/files/hoyo27bare.glb',src:'viewer/files/hoyo27bare.glb'}:item;
  // A newer catalog can arrive before the model or map files.
