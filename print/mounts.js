@@ -69,7 +69,8 @@ export function mountControls(data,{changed,view,choose}){
   if(W<.8*s||W>8*s||L<1*s||L>15*s)throw Error('超出可加工区域。当前比例的孔宽范围 '+mm(.8*s)+'–'+mm(8*s)+' mm，总长范围 '+mm(s)+'–'+mm(15*s)+' mm。');
   const cuts=[],locations={},equal=(x,y)=>Math.abs(x-y)<.000001;
   let original=equal(W,2.6*s)&&equal(L,5.4*s);
-  const {xMax,yMin,yMax,gap}=data.bounds;
+  const {yMin,yMax,gap}=data.bounds,xMax=series==='v9'?15.25:data.bounds.xMax;
+  if(series==='v9')original=false;
   for(const k of sides){
    const seat=data.sides[k],map=seat.matrix,r=ref()[k];
    const pitch=val('pitch'+k)*ratio('pitchMode')+val('pitchAdd'+k);
@@ -95,7 +96,14 @@ export function mountControls(data,{changed,view,choose}){
   const options=Object.fromEntries(Array.from(controls.querySelectorAll('select,input'),e=>[e.id,e.type==='number'?Number(e.value):e.value]));
   return {enabled:true,source,blank,original,headCm:head,scale:s,unit:'mm',shape,lengthMm:L,widthMm:W,options,sides:locations,cuts,frame:'originsMm 使用成品打印基准系，未施加摆放旋转。cuts 为缩放前的布尔刀具。'}
  }
+ function preset(latest){
+  for(const el of controls.querySelectorAll('input'))el.value=el.defaultValue;
+  for(const el of controls.querySelectorAll('select'))el.value=el.id==='cutShape'?'slot':'fixed';
+  editedEdge={A:latest,B:latest};reference='';
+  if(latest)for(const [id,value] of Object.entries({cutLength:5.8,cutWidth:3.6,pitchA:21,pitchB:21,edgeA:8.8,edgeB:8.8}))$(id).value=value
+ }
  function evaluate(a,b,h){
+  if((a==='v9')!==(series==='v9'))preset(a==='v9');
   const r0=data.reference[a];
   series=a;part=b;head=h;
   if(reference!==r0){
@@ -113,7 +121,7 @@ export function mountControls(data,{changed,view,choose}){
   $('mountResult').textContent=summary;$('holeStatus').textContent=summary;
   const modes=['holeMode','pitchMode','edgeMode'];
   for(const [btn,mode] of [['factory','fixed'],['allScaled','scale']]){
-   const exact=modes.every(id=>$(id).value===mode)&&$('cutShape').value==='slot'&&Array.from(controls.querySelectorAll('input')).every(el=>el.id.startsWith('edge')?!editedEdge[el.id.slice(-1)]:el.value===el.defaultValue);
+   const exact=modes.every(id=>$(id).value===mode)&&$('cutShape').value==='slot'&&Array.from(controls.querySelectorAll('input')).every(el=>series==='v9'?Number(el.value)===Number(({cutLength:5.8,cutWidth:3.6,pitchA:21,pitchB:21,edgeA:8.8,edgeB:8.8})[el.id]??el.defaultValue):el.id.startsWith('edge')?!editedEdge[el.id.slice(-1)]:el.value===el.defaultValue);
    $(btn).setAttribute('aria-pressed',String(exact))
   }
   redraw();
@@ -125,7 +133,7 @@ export function mountControls(data,{changed,view,choose}){
  function defaults(scaled){
   for(const el of controls.querySelectorAll('input'))el.value=el.defaultValue;
   for(const el of controls.querySelectorAll('select'))el.value=el.id==='cutShape'?'slot':scaled?'scale':'fixed';
-  editedEdge={A:false,B:false};reference='';changed()
+  if(series==='v9'){preset(true);if(scaled)for(const k of ['holeMode','pitchMode','edgeMode'])$(k).value='scale'}else{editedEdge={A:false,B:false};reference=''}changed()
  }
  $('lockDefaults').onclick=$('factory').onclick=()=>defaults(false);
  $('allScaled').onclick=()=>defaults(true);

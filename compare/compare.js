@@ -1,17 +1,17 @@
-import {lighting} from '../lighting.js?v=60';
-import {mount} from '../scene.js?v=69';
-import {loadMesh} from '../print/geometry.js';
+import {lighting} from '../lighting.js?v=127';
+import {mount} from '../scene.js?v=127';
+import {loadMesh} from '../print/geometry.js?v=127';
 import {heat,palette} from './heat.js?v=69';
 import {Vector3} from 'three';
 
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
 const params=new URLSearchParams(location.search), prefix='hoyo-backshell-';
 const zl=params.get('model')==='zhuoliang';
-const pieces={v12:'v1-back',v14:'v1-light',v16:'v2-back',v17:'v2-light',v18:'v2-balance',v20:'v3-back',v21:'v4-back',v22:'v5-back',v23:'v5-back',v24:'v6-back',v25:'v7-back',v26:'v8-back'};
-const wall={v12:'3.50',v14:'3.15',v16:'3.50',v17:'3.15',v18:'3.30',v20:'3.50',v21:'3.50',v22:'3.50',v23:'3.50',v24:'2.00',v25:'2.38',v26:'2.14'};
-const short={v10:'实拍',v11:'装配',v12:'原厚',v13:'试条',v14:'轻量',v15:'十二组',v16:'原厚',v17:'轻量',v18:'均衡',v19:'装配',v20:'凹刻',v21:'笔画精修',v22:'字形精修',v23:'★ 四槽裸壳',v24:'超轻版',v25:'锋翼',v26:'锋翼R'};
-const zshort={back:'修边四槽',solid:'修边无槽',strip:'修边装配带',v14:'中筋四槽',v13:'中筋无槽',v14b:'中筋装配带',v12:'初版四槽',v11:'初版无槽',v10b:'初版试条',scan2:'优化高斯',scan:'实拍高斯'};
-const zversion={back:'v1.6',solid:'v1.5',strip:'v1.6b',v14:'v1.4',v13:'v1.3',v14b:'v1.4b',v12:'v1.2',v11:'v1.1',v10b:'v1.0b',scan2:'v1.0c',scan:'v1.0'};
+const pieces={v12:'v1-back',v14:'v1-light',v16:'v2-back',v17:'v2-light',v18:'v2-balance',v20:'v3-back',v21:'v4-back',v22:'v5-back',v23:'v5-back',v24:'v6-back',v25:'v7-back',v26:'v8-back',v27:'v9-back'};
+const wall={v12:'3.50',v14:'3.15',v16:'3.50',v17:'3.15',v18:'3.30',v20:'3.50',v21:'3.50',v22:'3.50',v23:'3.50',v24:'2.00',v25:'2.38',v26:'2.14',v27:'3.50'};
+const short={v10:'实拍',v11:'装配',v12:'原厚',v13:'试条',v14:'轻量',v15:'十二组',v16:'原厚',v17:'轻量',v18:'均衡',v19:'装配',v20:'凹刻',v21:'笔画精修',v22:'字形精修',v23:'四槽裸壳',v24:'超轻版',v25:'锋翼',v26:'锋翼R',v27:'原版｜锁扣修复'};
+const zshort={back:'原版｜锁扣修复',v16:'修边四槽',solid:'修边无槽',strip:'修边装配带',v14:'中筋四槽',v13:'中筋无槽',v14b:'中筋装配带',v12:'初版四槽',v11:'初版无槽',v10b:'初版试条',scan2:'优化高斯',scan:'实拍高斯'};
+const zversion={back:'v1.7',v16:'v1.6',solid:'v1.5',strip:'v1.6b',v14:'v1.4',v13:'v1.3',v14b:'v1.4b',v12:'v1.2',v11:'v1.1',v10b:'v1.0b',scan2:'v1.0c',scan:'v1.0'};
 const inspect=k=>'../inspect/?model='+(zl?'zhuoliang':'hoyo')+'&variant='+k;
 const fmt=k=>zl?zversion[k]:k.slice(0,2)+'.'+k[2], num=(v,n=2)=>v.toFixed(n), signed=v=>v===0?'0.00':(v>0?'+':'−')+(Math.abs(v)<.0005?'<0.001':num(Math.abs(v),Math.abs(v)<.01?3:2));
 const pressed=(el,state)=>el.setAttribute('aria-pressed',String(state));
@@ -23,7 +23,7 @@ const presets=zl?[
  ['整体',[.3216,.2211,.62444]],['内腔',[0,0,.662]],['外壁',[-.2814,.1876,-.62176]],
  ['壳顶',[0,.03,-.37],[0,0,-.145]],['字牌',[.000276,-.0265,.0435],[.000276,-.134848,.021662]],
  ['锁座',[-.241,-.043,.126],[-.108,0,.048]],['凸台',[.009,-.028,.061],[0,.132,.016]]];
-const state={a:zl?'back':'v22',b:zl?'v14':'v23',mode:'split',sync:true,spin:false,last:0};
+const state={a:zl?'back':'v23',b:zl?'v16':'v27',mode:'split',sync:true,spin:false,last:0};
 let booth,library={},parts={},maps={},peak,guard=false,timer;
 const slots=[], poses=[null,null], stage=$('stage'),curtain=$('curtain');
 const key=()=>state.a+'-'+state.b;
@@ -80,7 +80,7 @@ function stop(i){
  s.ctrl.abort();s.host.replaceChildren();delete s.host.dataset.loaded;s.out.textContent='';slots[i]=null
 }
 async function distances(dataKey,stat,signal){
- const response=await fetch((zl?'maps/zhuoliang/':'https://deeps-touch.github.io/splat-atlas/compare/maps/')+dataKey+'.bin?v=16',{signal});
+ const response=await fetch((zl?'maps/zhuoliang/':'https://deeps-touch.github.io/splat-atlas/compare/maps/')+dataKey+'.bin?v=127',{signal});
  if(!response.ok)throw Error('未能下载差异数据');
  const data=await response.arrayBuffer();
  if(data.byteLength!==stat.bytes)throw Error('数据长度不符');
@@ -132,7 +132,7 @@ function detail(side,k){
  const item=library[k],spec=parts[pieces[k]];
  const el=$('meta'+side);
  el.innerHTML='<div class="row"><span class="tag '+side.toLowerCase()+'">'+side+'</span><span></span>'+
- (k==='v23'||k==='back'?'<span class="pill">★ 推荐</span>':'')+'<a href="'+inspect(k)+'">单独看 ↗</a></div><p></p>';
+ (k==='v27'||k==='back'?'<span class="pill">★ 推荐</span>':'')+'<a href="'+inspect(k)+'">单独看 ↗</a></div><p></p>';
  el.querySelector('.tag+span').textContent=item.variant;
  el.querySelector('p').textContent=item.description.replace(/^★ 首选(?:试制|还原)。/,'');
  if(spec)el.insertAdjacentHTML('beforeend','<div class="metrics">'+metric('净体积',num(spec.cm3)+' cm³')+ (wall[k]?metric('面板设计薄区',wall[k]+' mm'):metric('三角面数',spec.faces.toLocaleString('zh-CN')))+'</div><p>外包尺寸 '+spec.size.map(v=>num(v,1)).join(' × ')+' mm</p>')
@@ -150,7 +150,7 @@ function explain(){
    const amount=sb.cm3-sa.cm3;
    info+='<div class="metrics">'+metric('净体积',signed(amount)+' cm³')+metric('体积比例',signed(100*amount/sa.cm3)+'%')+metric('最大距离',num(stat.max,3)+' mm')+'</div>';
    const version=['back','solid','strip'];
-   if([a,b].some(k=>version.includes(k))&&[a,b].some(k=>['v14','v13','v14b'].includes(k)))info+='<p>选择内腔对照筋端和筒耳两侧的收边。修边版两侧孔距统一为 19 mm，旧版保留照片估值。</p>';
+   if([a,b].includes('back'))info+='<p>v1.7 采用 21 mm 孔距。对照内腔的筋端、筒耳双肩和四个胶囊槽。v1.6 的 19 mm 装配带不能用于本版。</p>';else if([a,b].some(k=>version.includes(k))&&[a,b].some(k=>['v14','v13','v14b'].includes(k)))info+='<p>选择内腔对照筋端和筒耳两侧的收边。修边版两侧孔距统一为 19 mm，旧版保留照片估值。</p>';
    else if(version.includes(a)!==version.includes(b)&&!['strip','v14b','v10b'].includes(a))info+='<p>新修订的整壳补入中央横向内筋。使用「内腔」看整体，再选「中筋」放大。可交换 A 与 B 核对新增与缺少的表面。</p>';
    else if(['strip','v14b','v10b'].includes(a))info+='<p>装配试件仅用于校对局部。比较扣位和带孔筒耳，先确认装配空间。</p>';
    else info+='<p>四槽版和无槽版的主要区别在锁扣区域。选择「左扣」或「右扣」观察槽口内壁。交换 A、B 可查看反向距离。</p>';
@@ -167,7 +167,7 @@ function explain(){
    if([a,b].includes('v26'))info+='<p>锋翼R 设有 74 个通风孔。面板设计厚度 2.14 mm。主筋设计厚度 5.40 mm。切换「内腔」比较筋条与开孔。请以实物试验评估承载和扣合。</p>';
    info+='<p>热图测量 B 壳各顶点到 A 壳表面的距离。孔洞、边缘等处在交换方向后可能有很大差异。体积变化不能直接换算成承载能力。</p>';
    if([a,b].includes('v23'))info+='<p>v2.3 使用 v2.2 的同一份打印裸壳，五金不计入比较。</p>';
-  }else if([a,b].includes('v23')){
+  }else if([a,b].includes('v27')){info+='<p>v2.7 孔距统一为 21 mm，槽宽 3.6 mm。对比显示裸壳。</p>'}else if([a,b].includes('v23')){
    info+='<p>v2.3 是 v2.2 的无五金展示版。差异热图沿用同一份裸壳网格，金属件不计入体积或表面距离。可选「字牌」查看刻槽，或选「锁座」观察安装孔。</p>'
   }else if([a,b].includes('v22')){
    const other=a==='v22'?b:a;
@@ -235,7 +235,7 @@ function drag(e){const r=stage.getBoundingClientRect();slide(100*(e.clientX-r.le
 function init(){
  booth=lighting({parent:document.body,menu:document.querySelector('header'),getScenes:()=>[live(0),live(1)],compare:true});
  $('family').value=zl?'zhuoliang':'hoyo';
- $('family').onchange=()=>{location.search=$('family').value==='zhuoliang'?'?model=zhuoliang&a=back&b=v14':'?model=hoyo&a=v22&b=v23'};
+ $('family').onchange=()=>{location.search=$('family').value==='zhuoliang'?'?model=zhuoliang&a=back&b=v16':'?model=hoyo&a=v23&b=v27'};
  const blend=$('blend');
  const blendUpdate=()=>{stage.style.setProperty('--mix',+blend.value/100);blend.nextElementSibling.textContent='B '+blend.value+'%'};
  if(params.has('blend')&&Number.isFinite(+params.get('blend')))blend.value=params.get('blend');
@@ -301,10 +301,10 @@ async function loadZL(spec,signal){
  return {P,I}
 }
 async function zhuoliang(){
- const indexed=await json('maps/zhuoliang/summary.json?v=16');
+ const indexed=await json('maps/zhuoliang/summary.json?v=127');
  maps=indexed.maps;parts=indexed.parts;
  const descriptions={v14:'上一版中筋四槽，保留原孔位。',v13:'上一版中筋无槽。',v14b:'上版装配带。',
-  back:'中央横向内筋与四条锁扣长槽，保留带孔筒耳。默认头围 59 cm。',
+  back:'按 3018 锁扣图重排同高胶囊槽，修平长弧与双肩。',v16:'中央横向内筋与四条锁扣长槽，保留带孔筒耳。默认头围 59 cm。',
   solid:'保留中央横向内筋与带孔筒耳。两侧锁扣位置留实，便于自行定位。',
   strip:'用于核对筒耳、扣位及曲面贴合的装配带。按共同筒耳轴与整壳对位。',
   v12:'初版四槽后壳。可与中筋四槽版比较内壁和装配区域。',
@@ -321,9 +321,9 @@ async function zhuoliang(){
   // Transform the scan frame into the common 59 cm print frame (metres).
   const transform=scan?{scale:.001,quat:[-.00154117,.02128757,-.07219204,.99716236],position:[-.00874628,-.01492375,-.07138794]}:{position:part.offset.map(u=>u*.001)};
   library[k]={id:'zhuoliang-backshell-'+k,type:scan?'splat':'model',variant:zversion[k]+' '+short[k],description:descriptions[k],
-   recommended:k==='back',src:name+ext,lite:name+'_lite'+ext,target:presets[0][2],up:[0,0,-1],views:[{name:'整体',eye:presets[0][1]}],transform,clip:.012};
+   recommended:k==='back',src:name+(k==='back'?'bare':'')+ext,lite:name+'_lite'+ext,target:presets[0][2],up:[0,0,-1],views:[{name:'整体',eye:presets[0][1]}],transform,clip:.012};
  }
- const pairs=[['back','v14','修边与中筋版',1],['strip','v14b','试条与孔位',5],['back','v12','中筋与初版',1],['v12','back','定位新增内筋',3],['back','solid','四槽与无槽',5],['solid','v11','无槽版修订',1],['strip','v10b','两版试条',6],['scan2','back','实拍与中筋',1],['scan','scan2','两版高斯',0]];
+ const pairs=[['back','v16','锁扣修复前后',5],['back','v14','修边与中筋版',1],['strip','v14b','试条与孔位',5],['back','v12','中筋与初版',1],['v12','back','定位新增内筋',3],['back','solid','四槽与无槽',5],['solid','v11','无槽版修订',1],['strip','v10b','两版试条',6],['scan2','back','实拍与中筋',1],['scan','scan2','两版高斯',0]];
  $('quick').innerHTML='<span>常用对比</span>';
  for(const [a,b,text,focus] of pairs){
   if(!library[a]||!library[b])continue;
@@ -336,9 +336,9 @@ async function zhuoliang(){
 async function json(path){const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 try{
  if(zl){await zhuoliang();init()}else{
- const [catalog,specs,summary]=await Promise.all([json('../catalog.json'),json('../print/models/parts.json'),json('maps/summary.json')]);
+ const [catalog,specs,summary]=await Promise.all([json('../catalog.json?v=127'),json('../print/models/parts.json?v=127'),json('maps/summary.json?v=127')]);
  parts=specs;maps=summary;
- for(const item of catalog.items)if(item.id.startsWith(prefix)&&Object.hasOwn(short,item.id.slice(prefix.length)))library[item.id.slice(prefix.length)]=item;
+ for(const item of catalog.items)if(item.id.startsWith(prefix)&&Object.hasOwn(short,item.id.slice(prefix.length)))library[item.id.slice(prefix.length)]=item.detachable?{...item,lite:'viewer/files/hoyo27bare.glb',src:'viewer/files/hoyo27bare.glb'}:item;
  // A newer catalog can arrive before the model or map files.
  // Keep optional versions out of the picker until the matching data exist.
  for(const k of ['v20','v21','v22','v23','v24','v25','v26']){

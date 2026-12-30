@@ -1,9 +1,9 @@
 import {setupSplit} from './splitPanel.js?v=63';
 let splitLab;
 import {profiles,materialPanel,costingLines} from './materials.js?v=59';
-import {mountControls} from './mounts.js?v=59';
+import {mountControls} from './mounts.js?v=127';
 import {createViewport} from './viewport.js?v=59';
-import {orient,layerZ,loadMesh} from './geometry.js';
+import {orient,layerZ,loadMesh} from './geometry.js?v=127';
 import {slice,draw,svg} from './slicer.js';
 import {zip} from './export.js';
 const $=id=>document.getElementById(id), val=id=>$(id).value, set=(id,v)=>$(id).value=v, put=(id,v)=>$(id).textContent=v,
@@ -51,7 +51,7 @@ const engraved={
  v5:{label:'v2.2',pair:['v21','v22']},
  v6:{label:'v2.4',pair:['v23','v24']},
  v7:{label:'v2.5',pair:['v24','v25']},
- v8:{label:'v2.6',pair:['v25','v26']}
+ v9:{label:'v2.7',pair:['v23','v27']},v8:{label:'v2.6',pair:['v25','v26']}
 };
 function fromBare(){return series==='v5'&&(!params.has('origin')||params.get('origin')==='v23')}
 function label(){
@@ -283,7 +283,7 @@ async function changePart(){
  resetJobs();geometryPlan=null;geometryKey='';pendingState(true,'正在切换零件…');
  const id=++selection;ready=false;series=val('series');
  const requested=val('part');
- const design=series==='v6'?'超轻版':series==='v7'?'锋翼':series==='v8'?'锋翼R':'原厚裸壳';
+ const design=series==='v9'?'原版｜锁扣修复':series==='v6'?'超轻版':series==='v7'?'锋翼':series==='v8'?'锋翼R':'原厚裸壳';
  const optBack=$('part').querySelector('option[value="back"]');
  optBack.dataset.orig=optBack.textContent='★ '+design+' · 四槽';
  for(const opt of $('part').options)opt.hidden=opt.disabled=!items[series+'-'+opt.value];
@@ -341,8 +341,8 @@ async function ticket(){
 async function main(){
  window.lucide?.createIcons();
  try{viewer=createViewport($('render'),{onMeasure,onError:e=>toast(e.message)})}catch(err){toast('3D 视窗需要 WebGL，仍可换算尺寸和导出。')}
- items=await(await fetch('models/parts.json?v=59')).json();
- calibration=await(await fetch('models/holes.json?v=59')).json();
+ items=await(await fetch('models/parts.json?v=127')).json();
+ calibration=await(await fetch('models/holes.json?v=127')).json();
  costing=materialPanel({refresh:draw=>{summarize();if(draw)renderLayer()},changeMaterial:material});
  workflow();
  fixture=mountControls(calibration,{changed:inputPlan,view:showSeat,choose:(s,p)=>{set('series',s);set('part',p);changePart()}});

@@ -3,7 +3,8 @@ const files='../viewer/files/';
 export const base = files;
 export const old=path=>new URL(path,home).href;
 const data=[
- ['back','fair','★ v1.6 修边四槽','开口双面圆角，筋端接入侧框。四槽共用高度基准，名义孔距 19 mm。先试装同尺码的装配带。'],
+ ['back','zl17','★ v1.7 原版｜锁扣修复','四槽 5.8 × 3.6 mm，孔距 21 mm，离边约 9.2 mm。可切换锁扣，先按实物试装。'],
+ ['v16','fair',' v1.6 修边四槽','开口双面圆角，筋端接入侧框。四槽共用高度基准，名义孔距 19 mm。先试装同尺码的装配带。'],
  ['solid','smooth','v1.5 修边无槽','与修边四槽版共用壳面与筒耳，侧扣留实，可用原配件转印。'],
  ['strip','trial','v1.6b 修边装配带','先试装这一版。核对 19 mm 孔距、筒耳和左右锁扣，再打印整壳。'],
  ['v14','rib','v1.4 中筋四槽','保留中央加强筋、两侧锁扣槽和贯通筒耳。整壳试印前，先用同头围的装配带核对连接位置。'],
@@ -17,15 +18,15 @@ const data=[
 ];
 const labels=v=>v.replace(/^★ /,'');
 export async function contents(){
- const [cat,meta]=await Promise.all(['../catalog.json',files+'meta.json?v=16'].map(async p=>{const res=await fetch(p);if(!res.ok)throw Error('目录加载失败');return res.json()}));
+ const [cat,meta]=await Promise.all(['../catalog.json?v=127',files+'meta.json?v=127'].map(async p=>{const res=await fetch(p);if(!res.ok)throw Error('目录加载失败');return res.json()}));
  const zl=data.map(([variant,file,label,description])=>{
   const scan=file.startsWith('scan'),band=file==='trial'||file==='band'||file==='strip';
   const ext=scan?'.ply':'.glb',src=files+file+ext,lite=files+file+'_lite'+ext;
   const id='zhuoliang-'+variant;
-  return {id,variant,model:'zhuoliang',file,isZL:true,band,scan,type:scan?'splat':'model',meta:meta[file],src,lite,label,name:labels(label),family:'灼凉后壳',description,bg:'#21312f',up:[0,0,-1],fov:scan?41:35,light:2.35,sun:1.5,clip:.006}
+  return {id,variant,detachable:variant==="back",model:'zhuoliang',file,isZL:true,band,scan,type:scan?'splat':'model',meta:meta[file],src,lite,label,name:labels(label),family:'灼凉后壳',description,bg:'#21312f',up:[0,0,-1],fov:scan?41:35,light:2.35,sun:1.5,clip:.006}
  });
  const hy=cat.items.filter(i=>i.id.startsWith('hoyo-backshell-')).reverse().map(item=>{
-  const v=item.id.slice(-3),label=v==='v23'?'★ v2.3 四槽裸壳':item.variant;
+  const v=item.id.slice(-3),label=v==='v27'?'★ v2.7 原版｜锁扣修复':item.variant;
   return {...item,variant:v,model:'hoyo',isZL:false,scan:item.type==='splat',family:'河妖后壳',label,name:labels(label),src:old(item.src),lite:'../'+item.lite}
  });
  return [...zl,...hy]
@@ -46,10 +47,10 @@ export function comparison(item){
  const v=item.variant;
  if(item.isZL){
   if(item.scan)return '../gscompare/';
-  const b=({back:'v14',solid:'v13',strip:'v14b',v14:'back',v13:'solid',v14b:'strip',v12:'back',v11:'solid',v10b:'strip'})[v];
+  const b=({back:'v16',v16:'back',solid:'v13',strip:'v14b',v14:'back',v13:'solid',v14b:'strip',v12:'back',v11:'solid',v10b:'strip'})[v];
   return '../compare/?model=zhuoliang&a='+v+'&b='+b
  }
- return '../compare/?a='+(v==='v23'?'v22':'v23')+'&b='+v
+ return '../compare/?a='+(v==='v27'?'v23':'v27')+'&b='+v
 }
 export function viewsFor(item,scaled){
  if(!item.isZL)return item.views;
@@ -83,6 +84,7 @@ export function viewsFor(item,scaled){
  return views
 }
 export function filesFor(item){
+ if(!item.isZL&&item.detachable)return item.fabrication;
  if(!item.isZL)return [
   ...item.fabrication||[],
   ...item.scan?[{label:'实拍高斯 · 原始 PLY',href:item.ply,bytes:item.bytes}]:[],
@@ -90,6 +92,7 @@ export function filesFor(item){
   ...item.previewHD?[{label:'高清环绕视频',href:old(item.previewHD),bytes:item.previewHDBytes}]:[]
  ];
  if(item.scan)return [{label:'完整高斯 · PLY',href:item.src,download:'灼凉_'+item.name+'.ply'}];
- const full=['3mf','stl','glb'].map(ext=>({label:item.name+' · '+ext.toUpperCase(),href:files+item.file+'.'+ext,download:'灼凉_'+item.name+'_59cm.'+ext}));
+ const full=['3mf','stl','glb'].map(ext=>({label:item.name+' · '+ext.toUpperCase(),href:files+item.file+(item.detachable&&ext==='glb'?'bare':'')+'.'+ext,download:'灼凉_'+item.name+'_59cm.'+ext}));
+ if(item.variant==='back')full.push({label:'本版试条与离线调尺包',href:files+'ZL_17Sizing.zip',download:'ZL_17Sizing.zip'});
  return [...full,{label:'孔径小样与衬套 · ZIP',href:files+'ZL_FitKit.zip',download:'ZL_FitKit.zip'}]
 }

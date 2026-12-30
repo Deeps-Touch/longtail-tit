@@ -47,6 +47,10 @@ export async function mount(host, item, source, notify, signal, onManual, lite) 
       if(item.isZL){
         mesh.traverse(n=>{
           if(!n.isMesh)return;
+          if(item.detachable&&n.name!=='Shell'){
+            const off=item.lockOffsets?.[n.name.startsWith('A_')?0:1];
+            if(off)n.position.fromArray(off);return
+          }
           n.name='Shell';
           item.configure?.(n);
         })

@@ -1,13 +1,13 @@
-import {loadMesh,fit,squareBed} from './geometry.js?v=16';
+import {loadMesh,fit,squareBed} from './geometry.js?v=127';
 import {meshView} from './viewport.js?v=16';
 import {slice,svg,draw} from '../print/slicer.js';
 import {stl,threeMF} from '../print/export.js';
 
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
 const params=new URLSearchParams(location.search);
-const labels={back:'v1.6 修边四槽',solid:'v1.5 修边无槽',strip:'v1.6b 修边装配带',v14:'v1.4 中筋四槽',v13:'v1.3 中筋无槽',v14b:'v1.4b 中筋装配带',v12:'v1.2原版四槽',v11:'v1.1原版无槽',v10b:'v1.0b原版装配带',scan:'原版实拍高斯',scan2:'优化实拍高斯'};
-const file={back:'fair',solid:'smooth',strip:'trial',v14:'rib',v13:'plain',v14b:'band',v12:'back',v11:'solid',v10b:'strip',scan:'scan',scan2:'scan2'};
-const other={back:'v14',solid:'v13',strip:'v14b',v14:'back',v13:'solid',v14b:'strip',v12:'back',v11:'solid',v10b:'strip'};
+const labels={back:'v1.7 原版｜锁扣修复',v16:'v1.6 修边四槽',solid:'v1.5 修边无槽',strip:'v1.6b 修边装配带',v14:'v1.4 中筋四槽',v13:'v1.3 中筋无槽',v14b:'v1.4b 中筋装配带',v12:'v1.2原版四槽',v11:'v1.1原版无槽',v10b:'v1.0b原版装配带',scan:'原版实拍高斯',scan2:'优化实拍高斯'};
+const file={back:'zl17',v16:'fair',solid:'smooth',strip:'trial',v14:'rib',v13:'plain',v14b:'band',v12:'back',v11:'solid',v10b:'strip',scan:'scan',scan2:'scan2'};
+const other={back:'v16',v16:'back',solid:'v13',strip:'v14b',v14:'back',v13:'solid',v14b:'strip',v12:'back',v11:'solid',v10b:'strip'};
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 let variant=Object.hasOwn(labels,params.get('variant'))?params.get('variant'):'back';
 let tool=['fit','measure','slice','save'].includes(params.get('tool'))?params.get('tool'):'fit';
@@ -37,7 +37,7 @@ function updateUI(){
   $('diff').href=scan()?'../gscompare/':'../compare/?model=zhuoliang&a='+variant+'&b='+other[variant];
   $('scanFile').href='./files/'+file[variant]+'.ply';
   $('scanFile').textContent='下载'+labels[variant]+' PLY';
-  $('thickness').textContent=['back','solid','v14','v13'].includes(variant)?'59厘米基准版普通区域约3毫米，中筋宽约10毫米、高约2毫米。当前头围的常规壳面约'+(3*head/59).toFixed(2)+'毫米。':['strip','v14b','v10b'].includes(variant)?'试条取自筒耳与两侧锁扣区，仅用于核对装配。':'历史版本为未补中筋的早期模型。';
+  $('thickness').textContent=['back','v16','solid','v14','v13'].includes(variant)?'59厘米基准版普通区域约3毫米，中筋宽约10毫米、高约2毫米。当前头围的常规壳面约'+(3*head/59).toFixed(2)+'毫米。':['strip','v14b','v10b'].includes(variant)?'试条取自筒耳与两侧锁扣区，仅用于核对装配。':'历史版本为未补中筋的早期模型。';
   $('meshPanel').hidden=scan(); $('scanPanel').hidden=!scan();
   $('support').hidden=['strip','v14b','v10b'].includes(variant);
   $('tag').textContent=scan()?'高斯泼溅':'FDM / 光固化';
@@ -53,7 +53,7 @@ function updateUI(){
   if(!scan()){
     all('#originals a').forEach(a=>{
       const fmt=a.textContent.toLowerCase();
-      a.href='./files/'+file[variant]+'.'+fmt;a.download='灼凉_'+labels[variant]+'_59cm.'+fmt;
+      a.href='./files/'+file[variant]+(variant==='back'&&fmt==='glb'?'bare':'')+'.'+fmt;a.download='灼凉_'+labels[variant]+'_59cm.'+fmt;
     });
     $('saveTitle').textContent=labels[variant]+' · '+head+' cm';
     $('saveInfo').textContent=head===59?'标准头围，直接下载原精度模型。':'从高清网格导出，筒耳与锁扣保留安装尺寸。请先用装配带验证。';
@@ -80,14 +80,14 @@ function orient(n){
 }
 async function getMeta(){
   if(!meta){
-    const res=await fetch('./files/meta.json?v=16');
+    const res=await fetch('./files/meta.json?v=127');
     if(!res.ok)throw Error('未能读取装配尺寸');
     meta=await res.json();
   }
   return meta;
 }
 async function buildScan(id) {
-  const {mount}=await import('../scene.js');
+  const {mount}=await import('../scene.js?v=127');
   if(id!==epoch)return;
   const ctl=new AbortController();
   scanAbort=ctl;
@@ -178,7 +178,7 @@ async function bedAdvice(){
   el.textContent='正在复核方形平台摆放角度…';
   bedTimer=setTimeout(async()=>{
     try{
-      const fromMeta=h===59&&!high;
+      const fromMeta=h===59&&!high&&v!=='back';
       const full=fromMeta?meta[file[v]]:fit(await loadMesh(file[v],false,meta[file[v]]),h);
       if(id!==bedID||v!==variant||h!==head)return;
       all('#dimensions b').forEach((b,i)=>b.textContent=full.size[i].toFixed(2));
