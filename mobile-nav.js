@@ -11,7 +11,7 @@
   const icon = path => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
   const items = [
     ['gallery','作品库','#gallery','M3 10 12 3l9 7v10H3z M9 20v-7h6v7'],
-    ['zhuoliang','灼凉后壳','inspect/?model=zhuoliang&variant=back','M3 7 12 2l9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10','★ v1.7.8'],
+    ['zhuoliang','灼凉后壳','inspect/?model=zhuoliang&variant=back','M3 7 12 2l9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10','★ v1.7.9'],
     ['hoyo','河妖后壳','inspect/?model=hoyo&variant=v27','M3 7 12 2l9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10','★ v2.7.1'],
     ['compare','版本对比','compare/?model=zhuoliang&a=back&b=v16','M12 2v20 M8 5H5Q3 5 3 7v10q0 2 2 2h3 M16 5h3q2 0 2 2v10q0 2-2 2h-3'],
     ['gscompare','实拍高斯对比','gscompare/','M2 12Q12 -3 22 12Q12 27 2 12Z M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0'],
