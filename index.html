@@ -1,25 +1,54 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f7f7f3"><meta name="description" content="长尾山雀头壳工坊 · 灼凉与河妖的实拍、三维重建、装配测量、切片和原始模型。">
-<title>长尾山雀 · 头壳工坊</title>
-<link rel="canonical" href="https://deeps-touch.github.io/longtail-tit/"><link rel="icon" href="mark.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
-<link rel="alternate" type="text/plain" href="llms.txt" title="AI 阅读索引">
-<link rel="preload" as="image" href="assets/zhuoliang.webp">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/postprocessing/Pass.js":"./vendor/Pass.js"}}</script>
-<script defer src="vendor/lucide.min.js"></script><script type="module" src="app.js"></script>
-</head>
-<body><a class="skip" href="#main">跳到正文</a>
-<header id="site"><div class="wrap bar">
-<a class="brand" href="#gallery" aria-label="长尾山雀作品库"><img src="mark.svg" alt=""><div>长尾山雀<small>LONGTAIL TIT</small></div></a>
-<nav id="nav" aria-label="主菜单"><a href="#gallery">作品库</a><a href="#capture">拍摄助手</a><a href="#workbench">打印工作台</a><a href="#docs">报告与提示词</a><a href="#photos">实物相册</a></nav>
-<a href="#ai" class="btn ink aiLink"><i data-lucide="sparkles"></i>给 AI 的资料</a>
-</div></header>
-<main id="main" tabindex="-1"><div class="wrap intro">正在读取作品目录…</div></main>
-<footer id="foot"><div class="wrap foot"><a href="#gallery" class="brand"><img src="mark.svg" alt=""><div>长尾山雀<small>LONGTAIL TIT</small></div></a><div>头壳的实拍、建模与试制档案</div><a href="https://deeps-touch.github.io/splat-atlas/#gallery">浮光图册 ↗</a><a href="llms.txt">AI 索引</a><a href="#docs">制作资料</a></div></footer>
-<dialog id="dialog"><div id="dialogBody"></div></dialog>
-<div id="toast" role="status" hidden></div>
-<noscript>请启用 JavaScript 查看模型和计算工具。<a href="llms.txt">纯文字目录</a></noscript>
-<script defer src="mobile-nav.js" data-active="home"></script>
-</body></html>
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>访问验证 · 长尾山雀</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#eff3ed;color:#203e39;font:15px system-ui,sans-serif}main{width:min(88vw,400px);background:#fcfdf9;border:1px solid #dae5da;border-radius:24px;padding:36px 32px;box-shadow:0 18px 56px #284f3510}header{display:flex;align-items:center;gap:12px;color:#387568;font-weight:600}h1{font-size:25px;margin:36px 0 22px}input,button{width:100%;border-radius:12px;padding:14px;font:inherit}input{border:1px solid #abc1b9;background:white}button{margin-top:22px;border:none;background:#164b42;color:white;cursor:pointer}button:hover{background:#276354}button:disabled{opacity:.65}small,p{display:block;font-size:13px;color:#596b65}p{text-align:center;margin:16px 0 0}small{margin-top:9px}output{display:block;color:#953c28;font-size:14px;margin-top:10px}
+</style>
+<main><header><img width="36" height="36" alt="" src="/longtail-tit/mark.svg">长尾山雀</header><h1>请输入访问密码</h1>
+<form><input aria-label="访问密码" type="password" autocomplete="current-password" required autofocus><small>密码提示　uu远控艾特</small><output role="status"></output><button disabled>进入网站</button><p>在此浏览器记住 30 天 · 两站通用</p></form></main>
+<script>
+const storeKey='shell-access-16';
+function session(value){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(storeKey,1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('visits');
+  req.onerror=()=>reject(req.error);
+  req.onsuccess=()=>{
+   const db=req.result,tx=db.transaction('visits',value?'readwrite':'readonly'),s=tx.objectStore('visits');
+   const result=value?s.put(value,'key'):s.get('key');
+   tx.oncomplete=()=>{db.close(); resolve(result.result)};
+   tx.onabort=()=>{db.close(); reject(tx.error)};
+  }
+ })
+}
+async function valid(){
+ const v=await session();
+ return v&&v.until>Date.now()?v.key:null
+}
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const decrypt=(data,key,tag)=>crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12),additionalData:new TextEncoder().encode(tag)},key,data.slice(12));
+
+
+const form=document.querySelector('form'),message=form.querySelector('output'),field=form.querySelector('input'),button=form.querySelector('button');
+async function enter(){
+ const reg=await navigator.serviceWorker.register('/longtail-tit/access-sw.js',{scope:'/longtail-tit/',updateViaCache:'none'});
+ await navigator.serviceWorker.ready;
+ if(!navigator.serviceWorker.controller)await new Promise(resolve=>{navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true});setTimeout(resolve,2200)});
+ location.reload()
+}
+async function init(){
+ if(!crypto.subtle||!navigator.serviceWorker){message.textContent='请在支持网站存储的浏览器中通过 HTTPS 打开。';return}
+ if(await valid()&&!navigator.serviceWorker.controller){await enter();return}
+ button.disabled=false
+}
+form.onsubmit=async e=>{
+ e.preventDefault();button.disabled=true;message.textContent='正在验证…';
+ let key;
+ try{
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(field.value),'PBKDF2',false,['deriveKey']);
+  key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes('pdprt39RcddF2xRUee2zAQ=='),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  await decrypt(bytes('6vZKn5yYCQjT7j7xYUrLARtYEF+08eGp2TvsfbvA'),key,'check')
+ }catch{message.textContent='密码不正确，请重试。';field.select();button.disabled=false;return}
+ try{await session({key,until:Date.now()+2592000000});field.value='';await enter()}
+ catch{message.textContent='无法保存访问状态，请允许网站存储并重试。';button.disabled=false}
+};
+init().catch(()=>message.textContent='无法打开网站存储，请允许后刷新。')
+</script><script id="sealed" type="application/octet-stream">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</script></html>

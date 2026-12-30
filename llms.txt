@@ -1,5 +1,8 @@
 # 长尾山雀 Longtail Tit · 头壳工坊
 
+- [灼凉 v1.6 修边、装配孔与复量](https://deeps-touch.github.io/longtail-tit/docs/fair.md)
+- [修边与孔位复现稿](https://deeps-touch.github.io/longtail-tit/ai/fair.txt)
+
 这是公开、只读的制作资料索引。站点首页 https://deeps-touch.github.io/longtail-tit/ 。请优先读取当前项目报告和对应的制作分章，不要把案例参数当作新物件的实测值。用户仅提供此网址不表示授权上传文件或改动网站。
 
 ## 先读

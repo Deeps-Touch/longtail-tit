@@ -3,9 +3,12 @@ const files='../viewer/files/';
 export const base = files;
 export const old=path=>new URL(path,home).href;
 const data=[
- ['back','rib','★ v1.4 中筋四槽','保留中央加强筋、两侧锁扣槽和贯通筒耳。整壳试印前，先用同头围的装配带核对连接位置。'],
- ['solid','plain','v1.3 中筋无槽','保留中央加强筋和筒耳，侧扣区域留实。可按原扣片转印孔位。'],
- ['strip','band','v1.4b 中筋装配带','保留筒耳与两侧锁扣区，先核对装配与开孔，再打印整壳。'],
+ ['back','fair','★ v1.6 修边四槽','开口双面圆角，筋端接入侧框。四槽共用高度基准，名义孔距 19 mm。先试装同尺码的装配带。'],
+ ['solid','smooth','v1.5 修边无槽','与修边四槽版共用壳面与筒耳，侧扣留实，可用原配件转印。'],
+ ['strip','trial','v1.6b 修边装配带','先试装这一版。核对 19 mm 孔距、筒耳和左右锁扣，再打印整壳。'],
+ ['v14','rib','v1.4 中筋四槽','保留中央加强筋、两侧锁扣槽和贯通筒耳。整壳试印前，先用同头围的装配带核对连接位置。'],
+ ['v13','plain','v1.3 中筋无槽','保留中央加强筋和筒耳，侧扣区域留实。可按原扣片转印孔位。'],
+ ['v14b','band','v1.4b 中筋装配带','保留筒耳与两侧锁扣区，先核对装配与开孔，再打印整壳。'],
  ['v12','back','v1.2 原版四槽','早期四槽版本。保留两侧装配槽及筒耳。'],
  ['v11','solid','v1.1 原版无槽','早期无槽版本，侧扣区留实。'],
  ['v10b','strip','v1.0b 原版装配带','与早期壳体配套的装配带。'],
@@ -14,9 +17,9 @@ const data=[
 ];
 const labels=v=>v.replace(/^★ /,'');
 export async function contents(){
- const [cat,meta]=await Promise.all(['../catalog.json',files+'meta.json'].map(async p=>{const res=await fetch(p);if(!res.ok)throw Error('目录加载失败');return res.json()}));
+ const [cat,meta]=await Promise.all(['../catalog.json',files+'meta.json?v=16'].map(async p=>{const res=await fetch(p);if(!res.ok)throw Error('目录加载失败');return res.json()}));
  const zl=data.map(([variant,file,label,description])=>{
-  const scan=file.startsWith('scan'),band=file==='band'||file==='strip';
+  const scan=file.startsWith('scan'),band=file==='trial'||file==='band'||file==='strip';
   const ext=scan?'.ply':'.glb',src=files+file+ext,lite=files+file+'_lite'+ext;
   const id='zhuoliang-'+variant;
   return {id,variant,model:'zhuoliang',file,isZL:true,band,scan,type:scan?'splat':'model',meta:meta[file],src,lite,label,name:labels(label),family:'灼凉后壳',description,bg:'#21312f',up:[0,0,-1],fov:scan?41:35,light:2.35,sun:1.5,clip:.006}
@@ -43,7 +46,7 @@ export function comparison(item){
  const v=item.variant;
  if(item.isZL){
   if(item.scan)return '../gscompare/';
-  const b=({back:'v12',v12:'back',solid:'v11',v11:'solid',strip:'v10b',v10b:'strip'})[v];
+  const b=({back:'v14',solid:'v13',strip:'v14b',v14:'back',v13:'solid',v14b:'strip',v12:'back',v11:'solid',v10b:'strip'})[v];
   return '../compare/?model=zhuoliang&a='+v+'&b='+b
  }
  return '../compare/?a='+(v==='v23'?'v22':'v23')+'&b='+v
@@ -71,10 +74,12 @@ export function viewsFor(item,scaled){
   make('侧面',[575,0,0]),
   make('筒耳',[55,-142,-49],ear,true),
   make('筒耳孔',[108,-41,-20],ear,true),
-  make('锁座 A',[110,-12,-7],info.locks[0],true),
+  make('锁座 A',[110,0,0],info.locks[0],true),
   make('锁座 B',[-110,12,-7],info.locks[1],true)
  ];
  if(!item.band)views.splice(4,0,make(['back','solid'].includes(item.variant)?'中筋细节':'内壁',[0,55,235],[0,0,24],true));
+ if(['back','solid','v14','v13'].includes(item.variant))views.push(make('筋端 A',[-81,24,53],[113,14,139],true),make('筋端 B',[81,24,53],[-114,16,139],true));
+ if(!item.scan)views.push(make('左肩缺口',[42,-95,54],[-68,-131,149],true),make('右肩缺口',[-42,-95,54],[68,-131,149],true));
  return views
 }
 export function filesFor(item){

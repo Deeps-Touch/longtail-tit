@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {fit,loadMesh} from './geometry.js';
+import {fit,loadMesh} from './geometry.js?v=16';
 
 export async function scaledInfo(item,head){
  if(item.scan||!item.isZL)return null;

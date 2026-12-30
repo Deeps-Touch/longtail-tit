@@ -1,8 +1,8 @@
-import {contents,link,comparison,filesFor} from './catalog.js';
-import {viewsFor} from './catalog.js';
+import {contents,link,comparison,filesFor} from './catalog.js?v=16';
+import {viewsFor} from './catalog.js?v=16';
 import {mount} from './scene.js';
 import {lighting} from '../lighting.js';
-import {focus,configure,scaledInfo,measuring} from './fit.js';
+import {focus,configure,scaledInfo,measuring} from './fit.js?v=16';
 
 const $=id=>document.getElementById(id),all=q=>Array.from(document.querySelectorAll(q)),icon=n=>'<i data-lucide="'+n+'"></i>';
 const esc=x=>String(x??'').replace(/[&<>"']/g,y=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[y]));
@@ -84,7 +84,7 @@ function drawer(page='tools'){
  const about='<div class="name"><h3>'+esc(name())+'</h3><img src="../mark.svg" alt=""></div>';
  const qs='<div class="chips">'+['low','high'].map(v=>'<button data-quality="'+v+'" aria-pressed="'+(quality===v)+'">'+(v==='low'?'流畅预览':'高清预览')+'</button>').join('')+'</div>';
  const note='<p>'+esc(item.description)+'</p>';
- const reports=item.isZL?(['back','solid','strip'].includes(item.variant)?'../docs/rib.html':item.variant==='scan2'?'../docs/splat-v2.html':'../#docs/zhuoliang'):'../#docs/run-'+item.id;
+ const reports=item.isZL?(['back','solid','strip'].includes(item.variant)?'../docs/fair.html':['v14','v13','v14b'].includes(item.variant)?'../docs/rib.html':item.variant==='scan2'?'../docs/splat-v2.html':'../#docs/zhuoliang'):'../#docs/run-'+item.id;
  if(page==='tools'){
   box.innerHTML=about+qs+'<div class="grid">'+
   (!item.scan?action('light','sun','背景与布光')+action('measure','ruler','两点测量'):'')+
@@ -232,7 +232,7 @@ async function start(){
   library=await contents();
   const model=q.get('model')||'zhuoliang',hy=model.startsWith('hoyo');
   const v=q.get('variant')||(hy&&model.includes('-')?model.slice(-3):hy?'v23':'back');
-  const variant=({rib:'back',plain:'solid',band:'strip'})[v]||v;
+  const variant=({fair:'back',smooth:'solid',trial:'strip',rib:'v14',plain:'v13',band:'v14b'})[v]||v;
   item=library.find(i=>i.isZL!==hy&&i.variant===variant)||library.find(i=>i.id===v)||library.find(i=>i.variant===(hy?'v23':'back'));
   if(!pure&&startTool==='measure'&&!item.scan)quality='high';
   $('version').innerHTML=['灼凉后壳','河妖后壳'].map(f=>'<optgroup label="'+f+'">'+library.filter(i=>i.family===f).map(i=>'<option value="'+i.id+'">'+esc((i.isZL?'灼凉 · ':'河妖 · ')+i.label)+'</option>').join('')+'</optgroup>').join('');

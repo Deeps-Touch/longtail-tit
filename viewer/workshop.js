@@ -1,13 +1,13 @@
-import {loadMesh,fit,squareBed} from './geometry.js?v=14';
-import {meshView} from './viewport.js?v=14';
+import {loadMesh,fit,squareBed} from './geometry.js?v=16';
+import {meshView} from './viewport.js?v=16';
 import {slice,svg,draw} from '../print/slicer.js';
 import {stl,threeMF} from '../print/export.js';
 
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
 const params=new URLSearchParams(location.search);
-const labels={back:'v1.4中筋四槽',solid:'v1.3中筋无槽',strip:'v1.4b装配带',v12:'v1.2原版四槽',v11:'v1.1原版无槽',v10b:'v1.0b原版装配带',scan:'原版实拍高斯',scan2:'优化实拍高斯'};
-const file={back:'rib',solid:'plain',strip:'band',v12:'back',v11:'solid',v10b:'strip',scan:'scan',scan2:'scan2'};
-const other={back:'v12',solid:'v11',strip:'v10b',v12:'back',v11:'solid',v10b:'strip'};
+const labels={back:'v1.6 修边四槽',solid:'v1.5 修边无槽',strip:'v1.6b 修边装配带',v14:'v1.4 中筋四槽',v13:'v1.3 中筋无槽',v14b:'v1.4b 中筋装配带',v12:'v1.2原版四槽',v11:'v1.1原版无槽',v10b:'v1.0b原版装配带',scan:'原版实拍高斯',scan2:'优化实拍高斯'};
+const file={back:'fair',solid:'smooth',strip:'trial',v14:'rib',v13:'plain',v14b:'band',v12:'back',v11:'solid',v10b:'strip',scan:'scan',scan2:'scan2'};
+const other={back:'v14',solid:'v13',strip:'v14b',v14:'back',v13:'solid',v14b:'strip',v12:'back',v11:'solid',v10b:'strip'};
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 let variant=Object.hasOwn(labels,params.get('variant'))?params.get('variant'):'back';
 let tool=['fit','measure','slice','save'].includes(params.get('tool'))?params.get('tool'):'fit';
@@ -37,9 +37,9 @@ function updateUI(){
   $('diff').href=scan()?'../gscompare/':'../compare/?model=zhuoliang&a='+variant+'&b='+other[variant];
   $('scanFile').href='./files/'+file[variant]+'.ply';
   $('scanFile').textContent='下载'+labels[variant]+' PLY';
-  $('thickness').textContent=['back','solid'].includes(variant)?'59厘米基准版普通区域约3毫米，中筋宽约10毫米、高约2毫米。当前头围的常规壳面约'+(3*head/59).toFixed(2)+'毫米。':['strip','v10b'].includes(variant)?'试条取自筒耳与两侧锁扣区，仅用于核对装配。':'历史版本为未补中筋的早期模型。';
+  $('thickness').textContent=['back','solid','v14','v13'].includes(variant)?'59厘米基准版普通区域约3毫米，中筋宽约10毫米、高约2毫米。当前头围的常规壳面约'+(3*head/59).toFixed(2)+'毫米。':['strip','v14b','v10b'].includes(variant)?'试条取自筒耳与两侧锁扣区，仅用于核对装配。':'历史版本为未补中筋的早期模型。';
   $('meshPanel').hidden=scan(); $('scanPanel').hidden=!scan();
-  $('support').hidden=['strip','v10b'].includes(variant);
+  $('support').hidden=['strip','v14b','v10b'].includes(variant);
   $('tag').textContent=scan()?'高斯泼溅':'FDM / 光固化';
   document.body.classList.toggle('pure',pure);
   document.body.classList.toggle('scan',scan());
@@ -80,7 +80,7 @@ function orient(n){
 }
 async function getMeta(){
   if(!meta){
-    const res=await fetch('./files/meta.json?v=14');
+    const res=await fetch('./files/meta.json?v=16');
     if(!res.ok)throw Error('未能读取装配尺寸');
     meta=await res.json();
   }
@@ -169,7 +169,7 @@ function updateModel(reset){
 }
 // Full-resolution checks for the delivered 59 cm meshes. Keep the initial
 // low-quality route small, and load the full mesh once the size is changed.
-const bed59={"back":{"angle":45.44,"w":288.5179051190738,"d":288.5210869151494,"side":288.5210869151494},"solid":{"angle":45.44,"w":288.5179051190738,"d":288.52108147908325,"side":288.52108147908325},"strip":{"angle":45.04,"w":243.32615509571727,"d":243.32625277367123,"side":243.32625277367123},"rib":{"angle":45.45,"w":288.52657467565734,"d":288.5176699191196,"side":288.52657467565734},"plain":{"angle":45.45,"w":288.52658002791736,"d":288.51767535612004,"side":288.52658002791736},"band":{"angle":45.04,"w":243.32566794875208,"d":243.32967325907526,"side":243.32967325907526}};
+const bed59={"fair": {"angle": 45.44, "w": 288.52440299540444, "d": 288.52596609555195, "side": 288.52596609555195}, "smooth": {"angle": 45.44, "w": 288.52440299540444, "d": 288.52596609555195, "side": 288.52596609555195}, "trial": {"angle": 45.04, "w": 243.32527985022267, "d": 243.33293851735135, "side": 243.33293851735135},"back":{"angle":45.44,"w":288.5179051190738,"d":288.5210869151494,"side":288.5210869151494},"solid":{"angle":45.44,"w":288.5179051190738,"d":288.52108147908325,"side":288.52108147908325},"strip":{"angle":45.04,"w":243.32615509571727,"d":243.32625277367123,"side":243.32625277367123},"rib":{"angle":45.45,"w":288.52657467565734,"d":288.5176699191196,"side":288.52657467565734},"plain":{"angle":45.45,"w":288.52658002791736,"d":288.51767535612004,"side":288.52658002791736},"band":{"angle":45.04,"w":243.32566794875208,"d":243.32967325907526,"side":243.32967325907526}};
 let bedTimer,bedID=0;
 async function bedAdvice(){
   clearTimeout(bedTimer);
