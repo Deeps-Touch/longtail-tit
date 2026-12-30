@@ -253,16 +253,16 @@
   },
   "v9-back": {
     "url": "../viewer/files/hoyo27.bin",
-    "hash": "8e9f4b96af79078d010ec0338a5d94056e2777659d91c0c6db383358be01de7a",
-    "stl": "ad0f5bff6c6f3cd4cc19c5617b9ebc59f7f939fbe56456d0651a1077df4ff705",
-    "faces": 597836,
-    "vertices": 298774,
+    "hash": "b766db19016dd88f6cfd6b35bae76ee75cbfb112140a6331c55c13e489872fdf",
+    "stl": "ccafc09419610fef2f6a9c9a560b717a1ccf423783752b225f66680db1ed1753",
+    "faces": 597804,
+    "vertices": 298758,
     "size": [
       231.7978515625,
       292.7664031982422,
       225.10857391357422
     ],
-    "cm3": 574.0728,
-    "bytes": 5479676
+    "cm3": 574.1328,
+    "bytes": 5482128
   }
 }

@@ -1,9 +1,9 @@
 import {setupSplit} from './splitPanel.js?v=63';
 let splitLab;
 import {profiles,materialPanel,costingLines} from './materials.js?v=59';
-import {mountControls} from './mounts.js?v=127';
+import {mountControls} from './mounts.js?v=173';
 import {createViewport} from './viewport.js?v=59';
-import {orient,layerZ,loadMesh} from './geometry.js?v=127';
+import {orient,layerZ,loadMesh} from './geometry.js?v=173';
 import {slice,draw,svg} from './slicer.js';
 import {zip} from './export.js';
 const $=id=>document.getElementById(id), val=id=>$(id).value, set=(id,v)=>$(id).value=v, put=(id,v)=>$(id).textContent=v,
@@ -51,7 +51,7 @@ const engraved={
  v5:{label:'v2.2',pair:['v21','v22']},
  v6:{label:'v2.4',pair:['v23','v24']},
  v7:{label:'v2.5',pair:['v24','v25']},
- v9:{label:'v2.7',pair:['v23','v27']},v8:{label:'v2.6',pair:['v25','v26']}
+ v9:{label:'v2.7.1',pair:['v23','v27']},v8:{label:'v2.6',pair:['v25','v26']}
 };
 function fromBare(){return series==='v5'&&(!params.has('origin')||params.get('origin')==='v23')}
 function label(){
@@ -248,7 +248,7 @@ function summarize(){
  if(!ready||pending)return;
  const vol=spec.cm3*scale**3,t=costing.estimate(vol);put('densityEcho',val('density'));
  $('summary').innerHTML=txt([['版本',label()],['零件',sel('part')],['头围',num(head,4)+' cm'],['壳体比例',num(scale*100,4)+'%'],...assemblyRows(geometryPlan),['尺寸 mm',line(ext,2)],['净体积',vol.toFixed(2)+' cm³'],['实心等效 · 单件',t.solidG.toFixed(1)+' g'],...costing.drawCost(t),['机型',sel('printer')],['材料',sel('material')],['层高与层数',num(layerHeight,4)+' mm · '+N+' 层'],...(range.distance!=null?[['选点距离',range.distance.toFixed(2)+' mm']]:[])]);
- $('warning').classList.toggle('good',allowed&&scale===1);put('warning',(allowed?'已满足设定余量，需另核支撑。':'当前摆放超出设定空间。可导出实体换机排版，切层需先调好空间。')+(engraved[series]?'请先试印复核版试条。':'请先试印同版试条。')+'模型估重不含支撑。材料费按材料页设置试算。');
+ $('warning').classList.toggle('good',allowed&&scale===1);put('warning',(allowed?'已满足设定余量，需另核支撑。':'当前摆放超出设定空间。可导出实体换机排版，切层需先调好空间。')+(series==='v9'?'请切取本版锁座试印，旧试条仅用于围度。':engraved[series]?'请先试印复核版试条。':'请先试印同版试条。')+'模型估重不含支撑。材料费按材料页设置试算。');
 }
 function layers(reframe=false){
  if(!ready||pending)return;
@@ -293,9 +293,9 @@ async function changePart(){
    if(id>1||params.has('part'))toast('已选择'+design+'，可在装配孔页设置孔型')
   }else toast('当前版本没有均衡减薄壳，已切换至原厚四槽壳')
  }
- $('goTrial').lastChild.textContent=engraved[series]?'试印复核版留实条':'先试印留实条';
+ $('goTrial').lastChild.textContent=series==='v9'?'旧试条（仅核围度）':engraved[series]?'试印复核版留实条':'先试印留实条';
  part=val('part');splitLab?.refresh(series==='v8'&&part==='back');spec=items[series+'-'+part];compareLink();
- $('back').href='../inspect/?model=hoyo&variant=v'+label().slice(1).replace('.','');
+ $('back').href='../inspect/?model=hoyo&variant=v'+label().slice(1).replace('.','').split('.')[0];
  $('busy').hidden=false;put('busy','载入 '+(spec.bytes/1048576).toFixed(1)+' MB 打印网格…');
  try{
   const data=await baseMesh(series+"-"+part);if(id!==selection)return;
@@ -341,8 +341,8 @@ async function ticket(){
 async function main(){
  window.lucide?.createIcons();
  try{viewer=createViewport($('render'),{onMeasure,onError:e=>toast(e.message)})}catch(err){toast('3D 视窗需要 WebGL，仍可换算尺寸和导出。')}
- items=await(await fetch('models/parts.json?v=127')).json();
- calibration=await(await fetch('models/holes.json?v=127')).json();
+ items=await(await fetch('models/parts.json?v=173')).json();
+ calibration=await(await fetch('models/holes.json?v=173')).json();
  costing=materialPanel({refresh:draw=>{summarize();if(draw)renderLayer()},changeMaterial:material});
  workflow();
  fixture=mountControls(calibration,{changed:inputPlan,view:showSeat,choose:(s,p)=>{set('series',s);set('part',p);changePart()}});
@@ -375,7 +375,7 @@ async function main(){
  $('fullSlice').onclick=()=>$('cross').classList.toggle('large');
  $('guide').onclick=()=>$('help').showModal();$('close').onclick=()=>$('help').close();
  $('exportTop').onclick=()=>tab('out');$('goTrial').onclick=async()=>{
-  if(engraved[series]){set('series',calibration.reference[series]);toast('已切换至配套的复核版留实试条')}
+  if(engraved[series]){set('series',calibration.reference[series]);toast(series==='v9'?'已切换至旧版留实试条，仅可核对围度，贴边尺寸请用新版整壳切片。':'已切换至配套的复核版留实试条')}
   set('part','mark');await changePart();tab('sizing')
  };
  for(const op of ['stl','mf','auto','all'])$(op).onclick=()=>job(op);

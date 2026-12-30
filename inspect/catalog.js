@@ -3,7 +3,7 @@ const files='../viewer/files/';
 export const base = files;
 export const old=path=>new URL(path,home).href;
 const data=[
- ['back','zl17','★ v1.7.2 原版｜锁扣修复','四槽 5.8 × 3.6 mm，孔距 21 mm，离边约 9.2 mm。转轴背面和内座按近照修订，先用试装带核对。'],
+ ['back','zl17','★ v1.7.3 原版｜锁扣修复','四槽 5.8 × 3.6 mm，孔距 21 mm，孔心离边 7.6 mm。转轴底座采用弧面三角截面，先用试装带核对。'],
  ['v16','fair',' v1.6 修边四槽','开口双面圆角，筋端接入侧框。四槽共用高度基准，名义孔距 19 mm。先试装同尺码的装配带。'],
  ['solid','smooth','v1.5 修边无槽','与修边四槽版共用壳面与筒耳，侧扣留实，可用原配件转印。'],
  ['strip','trial','v1.6b 修边装配带','先试装这一版。核对 19 mm 孔距、筒耳和左右锁扣，再打印整壳。'],
@@ -18,7 +18,7 @@ const data=[
 ];
 const labels=v=>v.replace(/^★ /,'');
 export async function contents(){
- const [cat,meta]=await Promise.all(['../catalog.json?v=172',files+'meta.json?v=172'].map(async p=>{const res=await fetch(p);if(!res.ok)throw Error('目录加载失败');return res.json()}));
+ const [cat,meta]=await Promise.all(['../catalog.json?v=173',files+'meta.json?v=173'].map(async p=>{const res=await fetch(p);if(!res.ok)throw Error('目录加载失败');return res.json()}));
  const zl=data.map(([variant,file,label,description])=>{
   const scan=file.startsWith('scan'),band=file==='trial'||file==='band'||file==='strip';
   const ext=scan?'.ply':'.glb',src=files+file+ext,lite=files+file+'_lite'+ext;
@@ -26,7 +26,7 @@ export async function contents(){
   return {id,variant,detachable:variant==="back",model:'zhuoliang',file,isZL:true,band,scan,type:scan?'splat':'model',meta:meta[file],src,lite,label,name:labels(label),family:'灼凉后壳',description,bg:'#21312f',up:[0,0,-1],fov:scan?41:35,light:2.35,sun:1.5,clip:.006}
  });
  const hy=cat.items.filter(i=>i.id.startsWith('hoyo-backshell-')).reverse().map(item=>{
-  const v=item.id.slice(-3),label=v==='v27'?'★ v2.7 原版｜锁扣修复':item.variant;
+  const v=item.id.slice(-3),label=v==='v27'?'★ v2.7.1 原版｜锁扣修复':item.variant;
   return {...item,variant:v,model:'hoyo',isZL:false,scan:item.type==='splat',family:'河妖后壳',label,name:labels(label),src:old(item.src),lite:'../'+item.lite}
  });
  return [...zl,...hy]
@@ -76,13 +76,13 @@ export function viewsFor(item,scaled){
   make('筒耳',[55,-142,-49],ear,true),
   make('筒耳孔',[108,-41,-20],ear,true),
   make('锁座 A',[110,0,0],info.locks[0],true),
-  make('锁座 B',[-110,12,-7],info.locks[1],true)
+  make('锁座 B',item.file==='zl17'?[-110,0,0]:[-110,12,-7],info.locks[1],true)
  ];
  if(!item.band)views.splice(4,0,make(['back','solid'].includes(item.variant)?'中筋细节':'内壁',[0,55,235],[0,0,24],true));
  if(['back','solid','v14','v13'].includes(item.variant))views.push(make('筋端 A',[-81,24,53],[113,14,139],true),make('筋端 B',[81,24,53],[-114,16,139],true));
  if(item.file==='zl17'){
    const scale=info.size[0]/245.96;
-   for(const [title,eye,offset] of [['转轴后部',[57,-23,15],[9,0,-4]],['转轴内座',[44,82,35],[0,0,-6]],['转轴外侧',[12,-89,30],[0,0,-6]],['转轴另一端',[-57,19,17],[-9,0,-4]]])
+   for(const [title,eye,offset] of [['转轴后部',[57,-23,15],[9,0,-4]],['转轴内座',[44,82,35],[0,0,-6]],['转轴外侧',[12,-89,30],[0,0,-6]],['转轴另一端',[-57,19,17],[-9,0,-4]],['底座弧面',[-33,54,29],[-18,0,-9]]])
     views.push(make(title,eye,ear.map((q,i)=>q+offset[i]),true));
    for(const side of [-1,1])views.push(make(side<0?'左肩收边':'右肩收边',[-side*18,36,19],ear.map((q,i)=>q+[65*side,10,-2][i]*scale),true));
  }

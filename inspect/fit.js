@@ -46,6 +46,8 @@ export function focus(live,view,scan){
  const pos=new T.Vector3(...view.eye),dir=pos.clone().sub(aim).normalize();
  const width=live.canvas.clientWidth,height=live.canvas.clientHeight,aspect=width/height;
  camera.aspect=aspect;camera.updateProjectionMatrix();
+ if(!live.defaultUp)live.defaultUp=camera.up.clone();
+ if(view.up)camera.up.fromArray(view.up).normalize();else camera.up.copy(live.defaultUp);
  camera.position.copy(pos);controls.target.copy(aim);camera.lookAt(aim);camera.updateMatrixWorld();
  const tan=Math.tan(camera.fov*Math.PI/360);
  if(scan||view.close){

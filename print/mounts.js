@@ -7,7 +7,7 @@ const mode=(id,name)=>'<label>'+name+'<select id="'+id+'"><option value="fixed">
 const chosen=k=>$(k).value==='scale';
 export function mountControls(data,{changed,view,choose}){
  let series='v2',part='back',head=59,side='A',plan,reference='',editedEdge={A:false,B:false};
- const ref=()=>data.series[data.reference[series]];
+ const ref=()=>data.series[series==='v9'?'v10':data.reference[series]];
  const controls=$('mounts');
  controls.innerHTML='<div class="row"><h2>装配孔</h2><button class="link" id="lockDefaults">恢复原扣</button></div>'+
  '<div id="blankNote" hidden><p>当前零件保留实心锁座，适合转印五金孔位。</p><button id="startSlots" class="primary wide">切换到四槽件</button></div>'+
@@ -57,7 +57,7 @@ export function mountControls(data,{changed,view,choose}){
   const blank=$('cutShape').value==='blank',round=$('cutShape').value==='circle';
   for(const id of ['cutLength','lengthAdd'])$(id).disabled=round;
   $('holeMode').disabled=blank;$('holeOptions').hidden=blank;
-  $('trialWithSlots').hidden=blank||part==='strip';
+  $('trialWithSlots').hidden=blank||part==='strip'||series==='v9';
   $('lockDefaults').hidden=!data.sourceToBlank[series+'-'+part];
  }
  function calc(){
@@ -100,7 +100,7 @@ export function mountControls(data,{changed,view,choose}){
   for(const el of controls.querySelectorAll('input'))el.value=el.defaultValue;
   for(const el of controls.querySelectorAll('select'))el.value=el.id==='cutShape'?'slot':'fixed';
   editedEdge={A:latest,B:latest};reference='';
-  if(latest)for(const [id,value] of Object.entries({cutLength:5.8,cutWidth:3.6,pitchA:21,pitchB:21,edgeA:8.8,edgeB:8.8}))$(id).value=value
+  if(latest)for(const [id,value] of Object.entries({cutLength:5.8,cutWidth:3.6,pitchA:21,pitchB:21,edgeA:7.6,edgeB:7.6}))$(id).value=value
  }
  function evaluate(a,b,h){
   if((a==='v9')!==(series==='v9'))preset(a==='v9');
@@ -121,7 +121,7 @@ export function mountControls(data,{changed,view,choose}){
   $('mountResult').textContent=summary;$('holeStatus').textContent=summary;
   const modes=['holeMode','pitchMode','edgeMode'];
   for(const [btn,mode] of [['factory','fixed'],['allScaled','scale']]){
-   const exact=modes.every(id=>$(id).value===mode)&&$('cutShape').value==='slot'&&Array.from(controls.querySelectorAll('input')).every(el=>series==='v9'?Number(el.value)===Number(({cutLength:5.8,cutWidth:3.6,pitchA:21,pitchB:21,edgeA:8.8,edgeB:8.8})[el.id]??el.defaultValue):el.id.startsWith('edge')?!editedEdge[el.id.slice(-1)]:el.value===el.defaultValue);
+   const exact=modes.every(id=>$(id).value===mode)&&$('cutShape').value==='slot'&&Array.from(controls.querySelectorAll('input')).every(el=>series==='v9'?Number(el.value)===Number(({cutLength:5.8,cutWidth:3.6,pitchA:21,pitchB:21,edgeA:7.6,edgeB:7.6})[el.id]??el.defaultValue):el.id.startsWith('edge')?!editedEdge[el.id.slice(-1)]:el.value===el.defaultValue);
    $(btn).setAttribute('aria-pressed',String(exact))
   }
   redraw();
