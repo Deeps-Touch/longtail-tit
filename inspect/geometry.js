@@ -24,6 +24,7 @@ export async function loadMesh(variant, low, meta) {
       fixed[i]+=w*x; fixed[i+1]+=w*y; fixed[i+2]+=w*z;
     }
   }
+  retainDatum(vertices,fixed,meta);
   // Sacrificial test strip has a flat bottom. Blend its first 4.4 mm
   // into the global transform to keep every contact point on the plate.
   if(variant==='strip'||variant==='band'||variant==='trial') for(let i=0;i<fixed.length;i+=3){
@@ -85,4 +86,16 @@ export function squareBed(p){
     if(test.side<best.side)best=test;
   }
   return span(p,best.angle);
+}
+
+export function retainDatum(vertices,fixed,meta){
+ if(meta.rimSlope==null)return;
+ const k=meta.rimSlope,o=meta.locks[0];
+ function ease(a){a=Math.max(0,Math.min(1,a));return a*a*(3-2*a)}
+ for(let i=0;i<vertices.length;i+=3){
+   const x=vertices[i]-meta.ear[0],y=vertices[i+1]-meta.ear[1],z=vertices[i+2]-meta.ear[2];
+   const w=ease((Math.abs(x)-40)/17)*ease((211-y)/35)*ease((z+11)/11);
+   const d=vertices[i+2]-o[2]-k*(vertices[i+1]-o[1]);
+   fixed[i+2]+=w*(d+k*fixed[i+1]-fixed[i+2])
+ }
 }

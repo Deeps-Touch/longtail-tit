@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {fit,loadMesh} from './geometry.js?v=16';
+import {fit,loadMesh,retainDatum} from './geometry.js?v=176';
 
 export async function scaledInfo(item,head){
  if(item.scan||!item.isZL)return null;
@@ -32,6 +32,7 @@ export function configure(node,item,head){
    fixed[i]+=w*x;fixed[i+1]+=w*y;fixed[i+2]+=w*z
   }
  }
+ retainDatum(vertices,fixed,meta);
  const {p}=fit({vertices,fixed,meta},head);
  for(let i=0;i<attr.count;i++)attr.setXYZ(i,p[i*3]/1000,p[i*3+1]/1000,p[i*3+2]/1000);
  attr.needsUpdate=true;geom.computeBoundingBox();geom.computeBoundingSphere();
