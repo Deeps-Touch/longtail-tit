@@ -1,8 +1,8 @@
-import {contents,link,comparison,filesFor} from './catalog.js?v=171';
-import {viewsFor} from './catalog.js?v=171';
-import {mount} from './scene.js?v=171';
-import {lighting} from '../lighting.js?v=171';
-import {focus,configure,scaledInfo,measuring} from './fit.js?v=171';
+import {contents,link,comparison,filesFor} from './catalog.js?v=172';
+import {viewsFor} from './catalog.js?v=172';
+import {mount} from './scene.js?v=172';
+import {lighting} from '../lighting.js?v=172';
+import {focus,configure,scaledInfo,measuring} from './fit.js?v=172';
 
 const $=id=>document.getElementById(id),all=q=>Array.from(document.querySelectorAll(q)),icon=n=>'<i data-lucide="'+n+'"></i>';
 const esc=x=>String(x??'').replace(/[&<>"']/g,y=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[y]));
