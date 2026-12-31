@@ -47,7 +47,7 @@ function zlPoster(parent,k){
 function gallery(){
  const works=[...library].reverse();
  main.innerHTML=`<div class="wrap">
- <section class="hero">
+ <section style="display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin:14px 0 22px;padding:16px 21px;border-radius:16px;background:#183735;color:#f5f7f2;font-size:14px"><strong style="margin-right:auto;letter-spacing:.04em">后壳结构互换　<span style="font-weight:400;color:#bcdbd0">v1.0　·　59 cm　/　滑动对比原版</span></strong><a style="color:#f6ddbc;font-weight:600" href="swap/v1.html#hz">河灼 · 河妖版灼凉 ↗</a><a style="color:#a2e0da;font-weight:600" href="swap/v1.html#zh">灼河 · 灼凉版河妖 ↗</a></section><section class="hero">
  <div class="heroText"><div class="eyebrow"><span class="live"></span> PROJECT 02　/　v1.7.9</div><h1>灼凉后壳</h1><p>21 mm 孔距，胶囊槽留出装配余量。<br>切换锁扣，查看两侧孔位和筋端。<br>查看孔位、量尺寸，按头围准备试件。</p><div class="actions">${btn(zl(),'查看四槽模型','box','ink')}${btn('compare/?model=zhuoliang&a=back&b=v16','对比 v1.6','columns-2','soft')}</div><div class="quicklinks" style="flex-wrap:wrap;row-gap:6px"><a href="docs/review179.html">双壳修订手册 ↗</a><a href="docs/lock17.html">锁扣修复报告 ↗</a><a href="gscompare/">高斯实拍对比 ↗</a></div></div>
  <a href="${zl()}" class="heroPicture" aria-label="进入灼凉后壳预览"><div class="dial"><div class="tip">N</div></div><div class="heroShade"><img fetchpriority="high" src="assets/zhuoliang.webp" class="cutout" alt="灼凉后壳转台实拍，带黑色定位环标和三角形通风孔"></div><span class="registry">ZL / 244–0001　·　实拍</span></a>
  <div class="heroRuler" aria-hidden="true"></div></section>
