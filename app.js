@@ -44,26 +44,45 @@ function zlPoster(parent,k){
  img.alt=real?'带定位环标的灼凉内腔实拍':'灼凉后壳 · '+label;
  const flag=a.querySelector('.flag');if(flag)flag.textContent='灼凉 · '+label
 }
+function swapCard(k,bench=false){
+ const title=k==='hz'?'河灼':'灼河',info=k==='hz'?'灼凉外形 · 河妖宽筋、69 孔与凹刻字牌':'河妖外形 · 灼凉单拱筋与 53 孔';
+ return '<article id="'+k+'" class="project swapCard"><a class="poster" href="swap/inspect.html?model='+k+'"><img style="object-fit:contain;background:#1e3133" src="swap/'+k+'11.webp" alt="'+title+'后壳"><span class="flag">'+title+' · v1.1</span><span class="open">'+icon('arrow-up-right')+'</span></a><div class="tiletext"><div class="top"><h3>'+title+'后壳</h3><span class="muted">2 个版本</span></div><p>'+info+'</p><label>选择版本<select data-swap="'+k+'"><option value="'+k+'11">★ v1.1 '+(k==='hz'?'字牌与孔位精修':'孔阵间距精修')+'</option><option value="'+k+'10">v1.0 结构互换首版</option></select></label><div class="actions"></div><div class="quicklinks"></div></div></article>'
+}
+function bindSwap(bench=false){
+ document.querySelectorAll('[data-swap]').forEach(sel=>{
+  const k=sel.dataset.swap,box=sel.closest('article');
+  sel.onchange=()=>{
+   const v=sel.value,p='?model='+k+'&variant='+v,look='swap/inspect.html'+p,work='swap/print.html'+p;
+   box.querySelector('.flag').textContent=(k==='hz'?'河灼':'灼河')+' · v1.'+v.slice(-1);
+   box.querySelector('.poster').href=bench?work+'&tool=fit':look;
+   box.querySelector('img').src='swap/'+v+'.webp';
+   box.querySelector('.actions').innerHTML=bench?btn(work+'&tool=fit','尺寸与导出','box','ink')+btn(work+'&tool=measure','测量','ruler')+btn(work+'&tool=slice','切片','layers'):btn(look,'查看模型','box','ink')+btn(work+'&tool=save','打印与下载','printer')+btn('swap/report.html#'+v,'报告','file-text');
+   box.querySelector('.quicklinks').innerHTML='<a href="swap/compare.html'+p+'">版本对比 ↗</a><a href="'+look+'&tool=measure">两点测量 ↗</a><a href="'+work+'&tool=slice">切片 ↗</a>';
+  };
+  sel.onchange()
+ })
+}
+
 function gallery(){
  const works=[...library].reverse();
  main.innerHTML=`<div class="wrap">
- <section style="display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin:14px 0 22px;padding:16px 21px;border-radius:16px;background:#183735;color:#f5f7f2;font-size:14px"><strong style="margin-right:auto;letter-spacing:.04em">后壳结构互换　<span style="font-weight:400;color:#bcdbd0">v1.0　·　59 cm　/　滑动对比原版</span></strong><a style="color:#f6ddbc;font-weight:600" href="swap/v1.html#hz">河灼 · 河妖版灼凉 ↗</a><a style="color:#a2e0da;font-weight:600" href="swap/v1.html#zh">灼河 · 灼凉版河妖 ↗</a></section><section class="hero">
+ <section class="hero">
  <div class="heroText"><div class="eyebrow"><span class="live"></span> PROJECT 02　/　v1.7.11</div><h1>灼凉后壳</h1><p>540 张 RAW 重建，二阶球谐保留视角变化。<br>对照实拍，调整两侧尾弧和加强筋位置。<br>查看孔位、量尺寸，按头围准备试件。</p><div class="actions">${btn(zl(),'查看四槽模型','box','ink')}${btn('compare/?model=zhuoliang&a=back&b=v1710','对比上版','columns-2','soft')}</div><div class="quicklinks" style="flex-wrap:wrap;row-gap:6px"><a href="docs/review179.html">双壳修订手册 ↗</a><a href="docs/lock17.html">锁扣修复报告 ↗</a><a href="gscompare/">高斯实拍对比 ↗</a></div></div>
  <a href="${zl()}" class="heroPicture" aria-label="进入灼凉后壳预览"><div class="dial"><div class="tip">N</div></div><div class="heroShade"><img fetchpriority="high" src="assets/zhuoliang.webp" class="cutout" alt="灼凉后壳转台实拍，带黑色定位环标和三角形通风孔"></div><span class="registry">ZL / 244–0001　·　实拍</span></a>
  <div class="heroRuler" aria-hidden="true"></div></section>
  <div class="shortcuts">${[['#capture','aperture','拍摄计算','转速、快门与 ISO'],['#workbench','ruler','尺寸与切片','选头围和打印件'],['#docs','book-open','制作档案','工作报告与复现'],['#photos','images','实物相册','实拍与试装记录']].map(([a,b,c,d])=>`<a href="${a}"><span class="ico">${icon(b)}</span><span><b>${c}</b><small>${d}</small></span>${icon('arrow-up-right')}</a>`).join('')}</div>
- <header class="sectionline"><div><div class="eyebrow">COLLECTION　/　02</div><h2>后壳作品库</h2></div><div class="filters" role="group" aria-label="作品筛选"><button data-filter="all" aria-pressed="true">全部</button><button data-filter="model" aria-pressed="false">打印实体</button><button data-filter="splat" aria-pressed="false">高斯实拍</button></div></header>
+ <header class="sectionline"><div><div class="eyebrow">COLLECTION　/　04</div><h2>后壳作品库</h2></div><div class="filters" role="group" aria-label="作品筛选"><button data-filter="all" aria-pressed="true">全部</button><button data-filter="model" aria-pressed="false">打印实体</button><button data-filter="splat" aria-pressed="false">高斯实拍</button></div></header>
  <div class="projects">
  <article id="zl" class="project"><a class="poster" href="${zl()}"><img src="viewer/files/zl1711.webp" alt="灼凉后壳 · 修边四槽"><span class="flag">灼凉 · 尾弧与加强筋</span><span class="open">${icon('arrow-up-right')}</span></a><div class="tiletext"><div class="top"><h3>灼凉后壳</h3><span class="muted">两批实拍</span></div><p>双头螺杆连接 · 59 cm 基准头围</p>
  <label>选择零件<select id="zlVersion">${zOpts('back')}</select></label>
  <div class="actions">${btn(zl(),'查看模型','box','ink view')}${btn(zlPrint('back','slice'),'打印与下载','printer','print')}${btn('docs/refine1711.html','精修报告','file-text','report')}</div><div class="quicklinks" style="flex-wrap:wrap;row-gap:8px"><a href="inspect/?model=zhuoliang&amp;variant=scan3">全 RAW 高斯 ↗</a><a href="gscompare/">高斯对比 ↗</a><a download href="viewer/files/ZL_1711Sizing.zip">试条与调尺包 ↗</a></div></div></article>
  <article id="ho" class="project"><a class="poster" href="${ho()}"><img src="${itemBy('v27').cover}" alt="河妖四槽裸壳的外壁与内腔"><span class="flag">河妖 · 三维</span><span class="open">${icon('arrow-up-right')}</span></a><div class="tiletext"><div class="top"><h3>河妖后壳</h3><span class="muted">17 个版本</span></div><p>实拍重建、原厚裸壳与轻量迭代</p><label>选择版本<select id="hoVersion">${options('v27')}</select></label>
  <div class="actions">${btn(ho(),'查看模型','box','ink view')}<button class="btn" id="download">${icon('download')}原件</button>${btn('#docs/hoyo-report','报告','file-text')}</div><div class="quicklinks"><a href="inspect/?model=hoyo&amp;variant=v15">实拍高斯 ↗</a><a href="print/?series=v2&part=strip">装配试条 ↗</a></div></div></article>
- </div>
+ ${swapCard("hz")}${swapCard("zh")}</div>
  <div class="between vhead"><h2>河妖版本档案</h2><a href="compare/?model=hoyo&a=v23&b=v27">${icon('columns-2')}对比两个版本</a></div>
  <div class="rail">${works.map(i=>`<a href="${ho(nameOf(i))}" data-type="${i.type}" class="entry"><img loading="lazy" src="${i.cover}" alt=""><div>${esc(versionLabel(i))}</div></a>`).join('')}</div>
  </div>`;
- const zv=$('#zlVersion'),hv=$('#hoVersion');
+ bindSwap();const zv=$('#zlVersion'),hv=$('#hoVersion');
  zv.onchange=()=>{
   const v=zv.value,scan=isScan(v);
   $('#zl .view').href=zl(v);$('#zl .print').href=zlPrint(scan?'back':v,'slice');
@@ -76,7 +95,7 @@ function gallery(){
  hv.onchange=()=>{const i=itemBy(hv.value);$('#ho .view').href=$('#ho .poster').href=ho(hv.value);$('#ho .poster img').src=i.cover;$('#ho .poster img').alt=versionLabel(i);$('#ho .flag').textContent='河妖 · '+(i.type==='splat'?'高斯':'三维');$('#ho .tiletext p').textContent=i.series};
  $('#download').onclick=()=>downloadPanel(itemBy(hv.value));
  document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{
- const f=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
+ const f=b.dataset.filter;document.querySelectorAll('.swapCard').forEach(el=>el.style.display=f==='splat'?'none':'');document.querySelectorAll('[data-filter]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
  const set=works.filter(i=>f==='all'||i.type===f);
  zv.innerHTML=Object.entries(zvar).filter(([k])=>f==='all'||(f==='splat'?isScan(k):!isScan(k))).map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('');zv.onchange();
  hv.innerHTML=set.map(i=>`<option value="${nameOf(i)}">${esc(versionLabel(i))}</option>`).join('');hv.value=f==='splat'?'v15':'v27';hv.onchange();
@@ -89,8 +108,8 @@ function bench(){
  <div class="projects">
  <section class="project"><a href="${zl()}" class="poster"><img src="viewer/files/zl1711.webp" alt="灼凉后壳 · 修边四槽"></a><div class="tiletext"><h3>灼凉后壳</h3><p>头围基准 59 cm。M3 × 75 mm 双头螺杆，两端螺纹各 26 mm，中间光杆 23 mm。实际金属件保持原尺寸。</p><label>选择零件<select id="zpart">${zOpts('back',true)}</select></label><div class="actions" id="zactions"></div></div></section>
  <section class="project"><a href="${printLink()}" class="poster"><img src="${itemBy('v27').cover}" alt="河妖原厚四槽裸壳"></a><div class="tiletext"><h3>河妖后壳</h3><p>调整壁厚方案、锁座孔型与头围，估算材料和费用，检查打印空间。锋翼 R 还可按机型分件。</p><label>几何版本<select id="hpart">${[...library].reverse().filter(i=>i.fabrication?.length).map(i=>`<option value="${nameOf(i)}" ${nameOf(i)==='v27'?'selected':''}>${esc(versionLabel(i))}</option>`).join('')}</select></label><div class="actions" id="hactions"></div></div></section>
- </div><div class="note"><b>交付与试装</b><p>选点量得的是两点间的直线距离。按相同材料、缩放和固化流程打印试件，核对孔距与前脸贴合。网页截面用于检查摆放与层形，机台指令请在匹配设备的切片软件中生成。</p><div class="actions">${btn('print/?series=v8&part=back&split=1','河妖锋翼 R 分件','puzzle')}${btn('compare/?model=hoyo&a=v23&b=v26&m=heat','版本热图与对比','columns-2')}${btn('#docs/hoyo-05-print','试装指南','book-open')}</div></div></div>`;
- const z=$('#zpart'),h=$('#hpart');
+ ${swapCard("hz",true)}${swapCard("zh",true)}</div><div class="note"><b>交付与试装</b><p>选点量得的是两点间的直线距离。按相同材料、缩放和固化流程打印试件，核对孔距与前脸贴合。网页截面用于检查摆放与层形，机台指令请在匹配设备的切片软件中生成。</p><div class="actions">${btn('print/?series=v8&part=back&split=1','河妖锋翼 R 分件','puzzle')}${btn('compare/?model=hoyo&a=v23&b=v26&m=heat','版本热图与对比','columns-2')}${btn('#docs/hoyo-05-print','试装指南','book-open')}</div></div></div>`;
+ bindSwap(true);const z=$('#zpart'),h=$('#hpart');
  z.onchange=()=>{zlPoster(z.closest('section'),z.value);$('#zactions').innerHTML=btn(zlPrint(z.value),'尺寸与导出','box','ink')+btn(zlPrint(z.value,'measure'),'测量','ruler')+btn(zlPrint(z.value,'slice'),'切片','layers');redraw()};
  h.onchange=()=>{$('#hactions').innerHTML=btn(printLink(h.value),'尺寸与导出','box','ink')+btn(printLink(h.value,'sizing','measure'),'测量','ruler')+btn(printLink(h.value,'layers'),'切片','layers');$('#hpart').closest('section').querySelector('img').src=itemBy(h.value).cover;$('#hpart').closest('section').querySelector('.poster').href=printLink(h.value);redraw()};z.onchange();h.onchange()
 }
