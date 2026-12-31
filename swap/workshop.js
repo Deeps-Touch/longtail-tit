@@ -1,4 +1,4 @@
-import {meta as models} from './meta.js';
+import {meta as models} from './meta.js?v=120';
 import {loadMesh,fit,squareBed} from './geometry.js?v=1711';
 import {meshView} from '../viewer/viewport.js?v=16';
 import {slice,svg,draw} from '../print/slicer.js';
@@ -10,7 +10,7 @@ const labels=Object.fromEntries(Object.entries(models).map(([k,v])=>[k,v.name+' 
 const file=Object.fromEntries(Object.keys(models).map(k=>[k,k]));
 const other={hz11:'hz10',hz10:'hz11',zh11:'zh10',zh10:'zh11'};
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-let variant=Object.hasOwn(labels,params.get('variant'))?params.get('variant'):(params.get('model')==='zh'?'zh11':'hz11');
+let variant=Object.hasOwn(labels,params.get('variant'))?params.get('variant'):(params.get('model')==='zh'?'zh12':'hz12');
 let tool=['fit','measure','slice','save'].includes(params.get('tool'))?params.get('tool'):'fit';
 let high=params.get('quality')==='high'||(params.get('variant')==='scan3'&&!params.has('quality')&&(matchMedia('(min-width: 980px) and (pointer: fine)').matches && !navigator.connection?.saveData)),pure=params.get('pure')==='1';
 let head=clamp(Math.round((Number(params.get('head'))||59)*10)/10,52,66);
@@ -35,13 +35,13 @@ function saveURL(){
 function updateUI(){
   $('variant').value=variant;
   $('inspect').href='inspect.html?variant='+variant+'&quality='+(high?'high':'low')+(scan()?'':'&head='+head);
-  $('diff').href='compare.html?model='+variant.slice(0,2)+'&variant='+variant;
+  $('diff').href=(variant.endsWith('10')?'compare11':'compare')+'.html?model='+variant.slice(0,2)+'&variant='+variant;
   $('scanFile').href='./files/'+file[variant]+'.ply';
   $('scanFile').textContent='下载'+labels[variant]+' PLY';
   const m=models[variant],hz=variant.startsWith('hz');
   $('thickness').textContent='常规壳面约 '+(m.skin*head/59).toFixed(2)+' mm。'+(hz?'69 个三角孔，多道宽筋，弧面字牌。':'53 个三角孔，单拱筋，头顶凸台。');
   $('joint').textContent=hz?'筒耳长 29.48 mm，轴孔约 5.2 mm。另配 M3 × 75 双头螺杆。':'河妖舌片与头顶凸台，锁槽 5.8 × 3.6 mm，同排孔距 21 mm。';
-  document.querySelector('h1').textContent=m.name+'后壳';document.title=m.name+' '+m.version+' · 打印工作台';
+  document.querySelector('h1').textContent=m.name;document.title=m.name+' '+m.version+' · 打印工作台';
   $('report').href='report.html#'+variant;document.querySelector('[data-v="4"]').textContent=hz?'筒耳':'舌片';
   $('meshPanel').hidden=scan(); $('scanPanel').hidden=!scan();
   $('support').hidden=['strip','v14b','v10b'].includes(variant);
