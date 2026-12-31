@@ -1,5 +1,6 @@
-import {meta} from './meta.js?v=130';
+import {meta} from './meta.js?v=131';
 export const descriptions={
+ zh13:"从原灼凉提取横筋、边筋和壳口间距，修顺两侧交汇处。53 个三角孔按对应曲面重新定位，保留河妖外形与接口。",
  hz13:"对齐原河妖字牌两侧的筋线和牌底弧线，修顺上方横筋，重新定位 13 个三角孔。保留灼凉外形和接口。",
  hz12:'灼凉外形和接口。保留 69 孔和原比例字牌，字牌下方改为一道连续宽筋，两侧向锁座过渡。',
  zh12:'河妖外形和接口。沿灼凉边筋曲线在两侧转弯处内收，按可用区域调整 53 孔排布。保留横向单拱筋。',
@@ -9,15 +10,15 @@ export const descriptions={
  zh10:'灼河首版。河妖壳体配灼凉单拱筋与 53 孔，保留原始孔位以便对照。'
 };
 export async function contents(){
- return ["hz13","hz12", "hz11", "hz10", "zh12", "zh11", "zh10"].map(id=>{
-  const m=meta[id],label=m.version+' '+({hz13:'字牌筋线与孔阵',hz12:'尾部单宽筋',zh12:'内收边筋与孔阵',hz11:'字牌与孔位精修',zh11:'孔阵间距精修',hz10:'宽筋初版',zh10:'单拱筋初版'})[id];
+ return ["hz13","hz12", "hz11", "hz10", "zh13", "zh12", "zh11", "zh10"].map(id=>{
+  const m=meta[id],label=m.version+' '+({zh13:'单拱筋与壳口留边',hz13:'字牌筋线与孔阵',hz12:'尾部单宽筋',zh12:'内收边筋与孔阵',hz11:'字牌与孔位精修',zh11:'孔阵间距精修',hz10:'宽筋初版',zh10:'单拱筋初版'})[id];
   return {id,model:id.slice(0,2),variant:id,family:m.name,label,name:label,meta:m,description:descriptions[id],type:'model',file:id,detachable:true,isZL:true,scan:false,src:id+'.glb',lite:id+'_lite.glb',bg:'#21312f',up:[0,0,-1],fov:35,light:2.35,sun:1.5}
  })
 }
 export function link(item,head,tool='fit'){
  return 'print.html?model='+item.model+'&variant='+item.id+'&head='+head+'&tool='+tool+(['slice','measure'].includes(tool)?'&quality=high':'')
 }
-export const comparison=item=>(item.id==='hz13'?'compare13':item.id.endsWith('10')?'compare11':'compare')+'.html?model='+item.model+'&variant='+item.id;
+export const comparison=item=>(item.id==='zh13'?'comparezh13':item.id==='hz13'?'compare13':item.id.endsWith('10')?'compare11':'compare')+'.html?model='+item.model+'&variant='+item.id;
 export function filesFor(item){
  return ['3mf','stl','glb'].map(ext=>({label:(ext==='glb'?'裸壳预览':'打印件')+' · '+ext.toUpperCase(),href:'#asset-'+item.id+'.'+ext,download:item.meta.name+'_'+item.meta.version+'_59cm.'+ext,bytes:item.meta[ext]}))
 }
