@@ -1,5 +1,5 @@
-import {contents,link,comparison,filesFor} from './catalog.js?v=120';
-import {viewsFor} from './catalog.js?v=120';
+import {contents,link,comparison,filesFor} from './catalog.js?v=130';
+import {viewsFor} from './catalog.js?v=130';
 import {mount} from './scene.js?v=1711';
 import {lighting} from '../lighting.js?v=1711';
 import {focus,configure,scaledInfo,measuring} from './fit.js?v=1711';

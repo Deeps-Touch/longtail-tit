@@ -46,7 +46,7 @@ function zlPoster(parent,k){
 }
 function swapCard(k,bench=false){
  const title=k==='hz'?'河灼版':'灼河版',info=k==='hz'?'灼凉外形 · 河妖宽筋、69 孔与凹刻字牌':'河妖外形 · 灼凉单拱筋与 53 孔';
- return '<article id="'+k+'" class="project swapCard"><a class="poster" href="swap/inspect.html?model='+k+'"><img style="object-fit:contain;background:#1e3133" src="swap/'+k+'12.webp" alt="'+title+'"><span class="flag">'+title+' · v1.2</span><span class="open">'+icon('arrow-up-right')+'</span></a><div class="tiletext"><div class="top"><h3>'+title+'</h3><span class="muted">3 个版本</span></div><p>'+info+'</p><label>选择版本<select data-swap="'+k+'"><option value="'+k+'12">★ v1.2 '+(k==='hz'?'尾部单宽筋':'内收边筋与孔阵')+'</option><option value="'+k+'11">v1.1 '+(k==='hz'?'字牌与孔位精修':'孔阵间距精修')+'</option><option value="'+k+'10">v1.0 结构互换首版</option></select></label><div class="actions"></div><div class="quicklinks"></div></div></article>'
+ return '<article id="'+k+'" class="project swapCard"><a class="poster" href="swap/inspect.html?model='+k+'"><img style="object-fit:contain;background:#1e3133" src="swap/'+k+(k==='hz'?'13':'12')+'.webp" alt="'+title+'"><span class="flag">'+title+' · '+(k==='hz'?'v1.3':'v1.2')+'</span><span class="open">'+icon('arrow-up-right')+'</span></a><div class="tiletext"><div class="top"><h3>'+title+'</h3><span class="muted">'+(k==='hz'?4:3)+' 个版本</span></div><p>'+info+'</p><label>选择版本<select data-swap="'+k+'">'+(k==='hz'?'<option value="hz13">★ v1.3 字牌筋线与孔阵</option>':'')+'<option value="'+k+'12">'+(k==='hz'?'':'★ ')+'v1.2 '+(k==='hz'?'尾部单宽筋':'内收边筋与孔阵')+'</option><option value="'+k+'11">v1.1 '+(k==='hz'?'字牌与孔位精修':'孔阵间距精修')+'</option><option value="'+k+'10">v1.0 结构互换首版</option></select></label><div class="actions"></div><div class="quicklinks"></div></div></article>'
 }
 function bindSwap(bench=false){
  document.querySelectorAll('[data-swap]').forEach(sel=>{
@@ -57,7 +57,7 @@ function bindSwap(bench=false){
    box.querySelector('.poster').href=bench?work+'&tool=fit':look;
    box.querySelector('img').src='swap/'+v+'.webp';
    box.querySelector('.actions').innerHTML=bench?btn(work+'&tool=fit','尺寸与导出','box','ink')+btn(work+'&tool=measure','测量','ruler')+btn(work+'&tool=slice','切片','layers'):btn(look,'查看模型','box','ink')+btn(work+'&tool=save','打印与下载','printer')+btn('swap/report.html#'+v,'重量拆分','file-text');
-   box.querySelector('.quicklinks').innerHTML='<a href="swap/'+(v.endsWith("10")?"compare11":"compare")+'.html'+p+'">版本对比 ↗</a><a href="'+look+'&tool=measure">两点测量 ↗</a><a href="'+work+'&tool=slice">切片 ↗</a>';
+   box.querySelector('.quicklinks').innerHTML='<a href="swap/'+(v==="hz13"?"compare13":v.endsWith("10")?"compare11":"compare")+'.html'+p+'">版本对比 ↗</a><a href="'+look+'&tool=measure">两点测量 ↗</a><a href="'+work+'&tool=slice">切片 ↗</a>';
   };
   sel.onchange()
  })
