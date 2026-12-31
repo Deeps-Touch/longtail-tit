@@ -1,6 +1,6 @@
-import {lighting} from '../lighting.js?v=179';
-import {mount} from '../scene.js?v=179';
-import {loadMesh} from '../print/geometry.js?v=179';
+import {lighting} from '../lighting.js?v=1710';
+import {mount} from '../scene.js?v=1710';
+import {loadMesh} from '../print/geometry.js?v=1710';
 import {heat,palette} from './heat.js?v=69';
 import {Vector3} from 'three';
 
@@ -10,8 +10,8 @@ const zl=params.get('model')==='zhuoliang';
 const pieces={v12:'v1-back',v14:'v1-light',v16:'v2-back',v17:'v2-light',v18:'v2-balance',v20:'v3-back',v21:'v4-back',v22:'v5-back',v23:'v5-back',v24:'v6-back',v25:'v7-back',v26:'v8-back',v27:'v9-back'};
 const wall={v12:'3.50',v14:'3.15',v16:'3.50',v17:'3.15',v18:'3.30',v20:'3.50',v21:'3.50',v22:'3.50',v23:'3.50',v24:'2.00',v25:'2.38',v26:'2.14',v27:'3.50'};
 const short={v10:'实拍',v11:'装配',v12:'原厚',v13:'试条',v14:'轻量',v15:'十二组',v16:'原厚',v17:'轻量',v18:'均衡',v19:'装配',v20:'凹刻',v21:'笔画精修',v22:'字形精修',v23:'四槽裸壳',v24:'超轻版',v25:'锋翼',v26:'锋翼R',v27:'原版｜锁扣修复'};
-const zshort={back:'原版｜锁扣修复',v16:'修边四槽',solid:'修边无槽',strip:'修边装配带',v14:'中筋四槽',v13:'中筋无槽',v14b:'中筋装配带',v12:'初版四槽',v11:'初版无槽',v10b:'初版试条',scan2:'优化高斯',scan:'实拍高斯'};
-const zversion={back:'v1.7.9',v16:'v1.6',solid:'v1.5',strip:'v1.6b',v14:'v1.4',v13:'v1.3',v14b:'v1.4b',v12:'v1.2',v11:'v1.1',v10b:'v1.0b',scan2:'v1.0c',scan:'v1.0'};
+const zshort={back:'尾尖与锁座精修',v179:'锁扣修复',v16:'修边四槽',solid:'修边无槽',strip:'修边装配带',v14:'中筋四槽',v13:'中筋无槽',v14b:'中筋装配带',v12:'初版四槽',v11:'初版无槽',v10b:'初版试条',scan3:'全 RAW 高斯',scan2:'优化高斯',scan:'实拍高斯'};
+const zversion={back:'v1.7.10',v179:'v1.7.9',v16:'v1.6',solid:'v1.5',strip:'v1.6b',v14:'v1.4',v13:'v1.3',v14b:'v1.4b',v12:'v1.2',v11:'v1.1',v10b:'v1.0b',scan3:'v1.0d',scan2:'v1.0c',scan:'v1.0'};
 const inspect=k=>'../inspect/?model='+(zl?'zhuoliang':'hoyo')+'&variant='+k;
 const fmt=k=>zl?zversion[k]:k.slice(0,2)+'.'+k[2], num=(v,n=2)=>v.toFixed(n), signed=v=>v===0?'0.00':(v>0?'+':'−')+(Math.abs(v)<.0005?'<0.001':num(Math.abs(v),Math.abs(v)<.01?3:2));
 const pressed=(el,state)=>el.setAttribute('aria-pressed',String(state));
@@ -80,7 +80,7 @@ function stop(i){
  s.ctrl.abort();s.host.replaceChildren();delete s.host.dataset.loaded;s.out.textContent='';slots[i]=null
 }
 async function distances(dataKey,stat,signal){
- const response=await fetch((zl?'maps/zhuoliang/':'https://deeps-touch.github.io/splat-atlas/compare/maps/')+dataKey+'.bin?v=179',{signal});
+ const response=await fetch((zl?'maps/zhuoliang/':'https://deeps-touch.github.io/splat-atlas/compare/maps/')+dataKey+'.bin?v=1710',{signal});
  if(!response.ok)throw Error('未能下载差异数据');
  const data=await response.arrayBuffer();
  if(data.byteLength!==stat.bytes)throw Error('数据长度不符');
@@ -301,17 +301,17 @@ async function loadZL(spec,signal){
  return {P,I}
 }
 async function zhuoliang(){
- const indexed=await json('maps/zhuoliang/summary.json?v=179');
+ const indexed=await json('maps/zhuoliang/summary.json?v=1710');
  maps=indexed.maps;parts=indexed.parts;
  const descriptions={v14:'上一版中筋四槽，保留原孔位。',v13:'上一版中筋无槽。',v14b:'上版装配带。',
-  back:'按 3018 锁扣图重排同高胶囊槽，修平长弧与双肩。',v16:'中央横向内筋与四条锁扣长槽，保留带孔筒耳。默认头围 59 cm。',
+  back:'分别拟合双侧尾尖，修平锁扣接触面，重定位内垫圈。保留同高 21 mm 孔距和 7.6 mm 边距。请先试印装配带。',v179:'按 3018 锁扣图重排同高胶囊槽，修平长弧与双肩。',v16:'中央横向内筋与四条锁扣长槽，保留带孔筒耳。默认头围 59 cm。',
   solid:'保留中央横向内筋与带孔筒耳。两侧锁扣位置留实，便于自行定位。',
   strip:'用于核对筒耳、扣位及曲面贴合的装配带。按共同筒耳轴与整壳对位。',
   v12:'初版四槽后壳。可与中筋四槽版比较内壁和装配区域。',
   v11:'初版无槽后壳，锁扣位置未开槽。',
   v10b:'初版装配试条，检查局部扣位与筒耳。',
   scan:'转台多角度高斯重建，保留实体定位贴。可在单版查看原精度。',
-  scan2:'采用补充 RAW 拍摄信息的优化高斯，适合检查内外表面。'
+  scan3:'540 张 NEF · 二阶球谐 · 局部加密。高清 630,687 点，流畅 204,322 点。仅供外观对照。',scan2:'采用补充 RAW 拍摄信息的优化高斯，适合检查内外表面。'
  };
  for(const k of Object.keys(zshort)){
   short[k]=zshort[k];delete wall[k];delete pieces[k];
@@ -321,9 +321,9 @@ async function zhuoliang(){
   // Transform the scan frame into the common 59 cm print frame (metres).
   const transform=scan?{scale:.001,quat:[-.00154117,.02128757,-.07219204,.99716236],position:[-.00874628,-.01492375,-.07138794]}:{position:part.offset.map(u=>u*.001)};
   library[k]={id:'zhuoliang-backshell-'+k,type:scan?'splat':'model',variant:zversion[k]+' '+short[k],description:descriptions[k],
-   recommended:k==='back',src:name+(k==='back'?'bare':'')+ext,lite:name+'_lite'+ext,target:presets[0][2],up:[0,0,-1],views:[{name:'整体',eye:presets[0][1]}],transform,clip:.012};
+   recommended:k==='back',src:name+(['back','v179'].includes(k)?'bare':'')+ext,lite:name+'_lite'+ext,target:presets[0][2],up:[0,0,-1],views:[{name:'整体',eye:presets[0][1]}],transform,clip:.012};
  }
- const pairs=[['back','v16','锁扣修复前后',5],['back','v14','修边与中筋版',1],['strip','v14b','试条与孔位',5],['back','v12','中筋与初版',1],['v12','back','定位新增内筋',3],['back','solid','四槽与无槽',5],['solid','v11','无槽版修订',1],['strip','v10b','两版试条',6],['scan2','back','实拍与中筋',1],['scan','scan2','两版高斯',0]];
+ const pairs=[['back','v16','锁扣修复前后',5],['back','v14','修边与中筋版',1],['strip','v14b','试条与孔位',5],['back','v12','中筋与初版',1],['v12','back','定位新增内筋',3],['back','solid','四槽与无槽',5],['solid','v11','无槽版修订',1],['strip','v10b','两版试条',6],['back','v179','尾尖精修',1],['scan3','back','实拍与精修',1],['scan2','scan3','两版高斯',0]];
  $('quick').innerHTML='<span>常用对比</span>';
  for(const [a,b,text,focus] of pairs){
   if(!library[a]||!library[b])continue;
@@ -336,7 +336,7 @@ async function zhuoliang(){
 async function json(path){const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 try{
  if(zl){await zhuoliang();init()}else{
- const [catalog,specs,summary]=await Promise.all([json('../catalog.json?v=179'),json('../print/models/parts.json?v=179'),json('maps/summary.json?v=179')]);
+ const [catalog,specs,summary]=await Promise.all([json('../catalog.json?v=1710'),json('../print/models/parts.json?v=1710'),json('maps/summary.json?v=1710')]);
  parts=specs;maps=summary;
  for(const item of catalog.items)if(item.id.startsWith(prefix)&&Object.hasOwn(short,item.id.slice(prefix.length)))library[item.id.slice(prefix.length)]=item.detachable?{...item,lite:'viewer/files/hoyo27bare.glb',src:'viewer/files/hoyo27bare.glb'}:item;
  // A newer catalog can arrive before the model or map files.

@@ -1,8 +1,8 @@
-import {contents,link,comparison,filesFor} from './catalog.js?v=179';
-import {viewsFor} from './catalog.js?v=179';
-import {mount} from './scene.js?v=179';
-import {lighting} from '../lighting.js?v=179';
-import {focus,configure,scaledInfo,measuring} from './fit.js?v=179';
+import {contents,link,comparison,filesFor} from './catalog.js?v=1710';
+import {viewsFor} from './catalog.js?v=1710';
+import {mount} from './scene.js?v=1710';
+import {lighting} from '../lighting.js?v=1710';
+import {focus,configure,scaledInfo,measuring} from './fit.js?v=1710';
 
 const $=id=>document.getElementById(id),all=q=>Array.from(document.querySelectorAll(q)),icon=n=>'<i data-lucide="'+n+'"></i>';
 const esc=x=>String(x??'').replace(/[&<>"']/g,y=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[y]));
@@ -84,7 +84,7 @@ function drawer(page='tools'){
  const about='<div class="name"><h3>'+esc(name())+'</h3><img src="../mark.svg" alt=""></div>';
  const qs='<div class="chips">'+['low','high'].map(v=>'<button data-quality="'+v+'" aria-pressed="'+(quality===v)+'">'+(v==='low'?'流畅预览':'高清预览')+'</button>').join('')+'</div>';
  const note='<p>'+esc(item.description)+'</p>';
- const reports=item.detachable?'../docs/lock17.html':item.isZL?(['v16','solid','strip'].includes(item.variant)?'../docs/fair.html':['v14','v13','v14b'].includes(item.variant)?'../docs/rib.html':item.variant==='scan2'?'../docs/splat-v2.html':'../#docs/zhuoliang'):'../#docs/run-'+item.id;
+ const reports=item.isZL&&['scan3','back'].includes(item.variant)?'../docs/refine1710.html':item.detachable?'../docs/lock17.html':item.isZL?(['v16','solid','strip'].includes(item.variant)?'../docs/fair.html':['v14','v13','v14b'].includes(item.variant)?'../docs/rib.html':item.variant==='scan2'?'../docs/splat-v2.html':'../#docs/zhuoliang'):'../#docs/run-'+item.id;
  if(page==='tools'){
   box.innerHTML=about+qs+'<div class="grid">'+
   (!item.scan?action('light','sun','背景与布光')+action('measure','ruler','两点测量'):'')+
@@ -141,7 +141,7 @@ function switchQuality(next){
 }
 function present(){
  $('version').value=item.id;$('quality').value=quality;
- $('ivDescription').innerHTML=esc(name())+'<small>'+(original()?'头围 '+head+' cm · ':'')+(item.scan?'实拍高斯':quality==='high'?'高清模型':'流畅模型')+'</small>';
+ $('ivDescription').innerHTML=esc(name())+'<small>'+(original()?'头围 '+head+' cm · ':'')+(item.variant==='scan3'?(quality==='high'?'高清 · 630,687 点':'流畅 · 204,322 点'):item.scan?'实拍高斯':quality==='high'?'高清模型':'流畅模型')+'</small>';
  $('compare').href=comparison(item);$('work').href=work();document.title=name()+' | 长尾山雀';
  $('preset').innerHTML=(item.views||[]).map((v,i)=>'<option value="'+i+'">'+esc(v.name)+'</option>').join('');
  if(!item.views?.[current])current=0;
@@ -233,8 +233,9 @@ async function start(){
   library=await contents();
   const model=q.get('model')||'zhuoliang',hy=model.startsWith('hoyo');
   const v=q.get('variant')||(hy&&model.includes('-')?model.slice(-3):hy?'v27':'back');
-  const variant=({fair:'v16',zl17:'back',smooth:'solid',trial:'strip',rib:'v14',plain:'v13',band:'v14b'})[v]||v;
+  const variant=({fair:'v16',zl1710:'back',zl17:'v179',smooth:'solid',trial:'strip',rib:'v14',plain:'v13',band:'v14b'})[v]||v;
   item=library.find(i=>i.isZL!==hy&&i.variant===variant)||library.find(i=>i.id===v)||library.find(i=>i.variant===(hy?'v27':'back'));
+  if(item.variant==='scan3'&&!q.has('quality')&&(matchMedia('(min-width: 980px) and (pointer: fine)').matches && !navigator.connection?.saveData))quality='high';
   if(!pure&&startTool==='measure'&&!item.scan)quality='high';
   $('version').innerHTML=['灼凉后壳','河妖后壳'].map(f=>'<optgroup label="'+f+'">'+library.filter(i=>i.family===f).map(i=>'<option value="'+i.id+'">'+esc((i.isZL?'灼凉 · ':'河妖 · ')+i.label)+'</option>').join('')+'</optgroup>').join('');
   listen();$('retry').onclick=()=>openItem();await openItem()

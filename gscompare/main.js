@@ -4,7 +4,7 @@ import {mount} from '../scene.js';
 
 const $=id=>document.getElementById(id);
 const q=new URLSearchParams(location.search),stage=$('stage');
-const modes=['side','wipe','old','new'],sides=['left','right'],label=['原版','优化版'];
+const modes=['side','wipe','old','new'],sides=['left','right'],label=['v1.0c','v1.0d'];
 const at=[0,15,163],up=[0,0,-1],views=[
  {eye:[310,-376,-174]},
  {eye:[0,14,-380]},
@@ -15,7 +15,7 @@ const at=[0,15,163],up=[0,0,-1],views=[
  {eye:[-3,42,236],target:[14,-112,158]}
 ];
 let mode=modes.includes(q.get('mode'))?q.get('mode'):'side';
-let quality=q.get('quality')==='high'?'high':'low';
+let quality=q.get('quality')==='high'||(!q.has('quality')&&(matchMedia('(min-width: 980px) and (pointer: fine)').matches && !navigator.connection?.saveData))?'high':'low';
 let active=Number.isInteger(+q.get('preset'))&&views[+q.get('preset')]?+q.get('preset'):0;
 let pure=q.get('pure')==='1',frame=0,previous=0,toastTimer,redrawQueued=false;
 const viewsLive=[null,null];
@@ -91,14 +91,14 @@ function transition(){
  $('revive').hidden=!pure;
  pressed('mode',mode);pressed('quality',quality);
  const help=matchMedia('(pointer:coarse)').matches?'单指旋转 · 双指缩放或平移':'拖动旋转 · 滚轮缩放 · 右键平移';
- $('help').textContent=(mode==='wipe'?'拖动分界线对照 · ':'')+help;
+ $('help').textContent=(mode==='wipe'?'拖动分界线对照 · ':'')+help+(quality==='high'?' · 高清 61万 / 63.07万点':' · 流畅 18.11万 / 20.43万点');
  relay()
 }
 function note(s){
  clearTimeout(toastTimer);$('notice').textContent=s;$('notice').hidden=false;
  toastTimer=setTimeout(()=>$('notice').hidden=true,3100)
 }
-const urlFor=i=>'../viewer/files/'+(i===0?'scan':'scan2');
+const urlFor=i=>'../viewer/files/'+(i===0?'scan2':'scan3');
 function release(i){
  const entry=viewsLive[i];if(!entry)return;
  entry.abort.abort();viewsLive[i]=null;
@@ -140,7 +140,7 @@ function slide(n){
  const value=Math.max(1,Math.min(99,n));
  stage.style.setProperty('--split',value+'%');
  $('grip').setAttribute('aria-valuenow',String(Math.round(value)));
- $('grip').setAttribute('aria-valuetext','原版 '+Math.round(value)+'%，优化版 '+(100-Math.round(value))+'%')
+ $('grip').setAttribute('aria-valuetext','v1.0c '+Math.round(value)+'%，v1.0d '+(100-Math.round(value))+'%')
 }
 function drag(e){
  const rect=stage.getBoundingClientRect();slide((e.clientX-rect.x)*100/rect.width)
