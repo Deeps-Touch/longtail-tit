@@ -1,5 +1,5 @@
-import {contents,link,comparison,filesFor} from './catalog.js?v=180';
-import {viewsFor} from './catalog.js?v=180';
+import {contents,link,comparison,filesFor} from './catalog.js?v=190';
+import {viewsFor} from './catalog.js?v=190';
 import {mount} from './scene.js?v=1711';
 import {lighting} from '../lighting.js?v=1711';
 import {focus,configure,scaledInfo,measuring} from './fit.js?v=1601';
@@ -30,10 +30,14 @@ function replace(){if(item)history.replaceState(null,'',url())}
 async function share(){
  const href=url(true);try{await navigator.clipboard.writeText(href);toast('已复制版本、画质与当前机位链接')}catch{prompt('复制模型链接',href)}
 }
+function compareCurrent(){
+ const view=item.id==='zh19'?({"5": "tail", "6": "angle25", "7": "angle45", "8": "gap", "9": "jointA", "10": "jointB", "11": "profile", "12": "inlet", "13": "rimL", "14": "rimR"})[current]:null;
+ return comparison(item)+(view?'&view='+view+'&light=side'+(view.startsWith('joint')?'&ref=old':''):'')
+}
 function orient(view,refit=false){
  if(!live)return;
  current=(view+item.views.length)%item.views.length;
- $('preset').value=String(current);
+ $('preset').value=String(current);$('compare').href=compareCurrent();
  const was=spin;
  if(!refit)turn(false);
  focus(live,item.views[current],item.scan);
@@ -60,7 +64,7 @@ function details(){
  const data=info&&item.isZL&&!item.scan?[
   ['预览头围',head+' cm'],['外包尺寸',info.size.map(v=>v.toFixed(2)).join(' × ')+' mm'],
   ['原版三角面',Number(item.meta.faces).toLocaleString('zh-CN')],
-  ['59 cm 体积',item.meta.volume_cc.toFixed(2)+' cm³'],['三角孔',item.model==='hz'?'69 个':'53 个'],['装配基准',item.model==='hz'?'灼凉 v1.7.9':'河妖 v2.7.1']
+  ['59 cm 体积',item.meta.volume_cc.toFixed(2)+' cm³'],['三角孔',item.model==='hz'?'69 个':'53 个'],['装配基准',item.model==='hz'?'灼凉 v1.7.9':item.id==='zh19'?'河妖壳体 · v2.7.3 锁舌':'河妖 v2.7.1']
  ]:[['项目',item.family],['版本',item.name],['类别',item.scan?'高斯泼溅':'实体模型']];
  return '<dl>'+data.map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>'
 }
@@ -79,12 +83,12 @@ function drawer(page='tools'){
  const box=$('content');
  $('drawerTitle').textContent=({tools:'查看工具',download:'下载原件',info:'版本资料',fit:'头围与尺寸',slice:'切片与打印'})[page]||'查看工具';
  $('drawer').hidden=$('veil').hidden=false;$('more').setAttribute('aria-expanded','true');$('return').hidden=page==='tools';
- const comparisonURL=comparison(item);
+ const comparisonURL=compareCurrent();
  const primary=go(work(),'printer',item.scan?'切换至打印实体':'进入打印工作台','full primary');
  const about='<div class="name"><h3>'+esc(name())+'</h3><img src="../mark.svg" alt=""></div>';
  const qs='<div class="chips">'+['low','high'].map(v=>'<button data-quality="'+v+'" aria-pressed="'+(quality===v)+'">'+(v==='low'?'流畅预览':'高清预览')+'</button>').join('')+'</div>';
  const note='<p>'+esc(item.description)+'</p>';
- const reports=(item.id==='zh18'?'report18.html#':item.id==='zh17'?'report17.html#':item.id.endsWith('16')?'report16.html#':item.id.endsWith('15')?'report15.html#':'report.html#')+item.id;
+ const reports=(item.id==='zh19'?'report19.html#':item.id==='zh18'?'report18.html#':item.id==='zh17'?'report17.html#':item.id.endsWith('16')?'report16.html#':item.id.endsWith('15')?'report15.html#':'report.html#')+item.id;
  if(page==='tools'){
   box.innerHTML=about+qs+'<div class="grid">'+
   (!item.scan?action('light','sun','背景与布光')+action('measure','ruler','两点测量'):'')+
@@ -142,10 +146,10 @@ function switchQuality(next){
 function present(){
  $('version').value=item.id;$('quality').value=quality;
  $('ivDescription').innerHTML=esc(name())+'<small>'+(original()?'头围 '+head+' cm · ':'')+(item.variant==='scan3'?(quality==='high'?'高清 · 630,687 点':'流畅 · 204,322 点'):item.scan?'实拍高斯':quality==='high'?'高清模型':'流畅模型')+'</small>';
- $('compare').href=comparison(item);$('work').href=work();document.title=name()+' | 长尾山雀';
+ $('compare').href=compareCurrent();$('work').href=work();document.title=name()+' | 长尾山雀';
  $('preset').innerHTML=(item.views||[]).map((v,i)=>'<option value="'+i+'">'+esc(v.name)+'</option>').join('');
  if(!item.views?.[current])current=0;
- $('preset').value=String(current);replace()
+ $('preset').value=String(current);$('compare').href=compareCurrent();replace()
 }
 async function openItem(){
  close();turn(false);controller?.abort();
