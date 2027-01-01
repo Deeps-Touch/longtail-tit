@@ -1,5 +1,5 @@
-import {contents,link,comparison,filesFor} from './catalog.js?v=131';
-import {viewsFor} from './catalog.js?v=131';
+import {contents,link,comparison,filesFor} from './catalog.js?v=140';
+import {viewsFor} from './catalog.js?v=140';
 import {mount} from './scene.js?v=1711';
 import {lighting} from '../lighting.js?v=1711';
 import {focus,configure,scaledInfo,measuring} from './fit.js?v=1711';
@@ -92,11 +92,11 @@ function drawer(page='tools'){
   action('quiet','eye-off','纯享模式')+action('full','maximize',document.fullscreenElement?'退出全屏':'浏览器全屏')+
   action('share','link','分享机位')+action('download','download','下载原件')+
   (!item.scan?(item.isZL?action('fit','scaling','头围与尺寸'):go(work(),'scaling','头围与尺寸'))+action('slice','layers','切片与打印'):'')+primary+
-  '</div><div class="section"><h3>更多资料</h3><div class="grid">'+go(reports,'book-open',item.isZL?'重量与结构':'版本提示词')+go('../#ai','sparkles','给 AI 的资料')+
+  '</div><div class="section"><h3>更多资料</h3><div class="grid">'+go('notes.html','file-text','互换项目档案')+go(reports,'book-open',item.isZL?'重量与结构':'版本提示词')+go('../#ai','sparkles','给 AI 的资料')+
   go(item.model==='hz'?'../inspect/?model=zhuoliang&variant=v179':'../inspect/?model=hoyo&variant=v27','box','原壳预览')+go('v1.html#'+item.model,'columns-2','首版与原壳对照')+
   '</div></div>';
  }else if(page==='info'){
-  box.innerHTML=about+note+details()+'<div class="grid">'+go(reports,'file-text',item.isZL?'重量与结构':'版本提示词')+go(comparisonURL,'columns-2','版本对比')+action('download','download','下载原件','full primary')+'</div>'+
+  box.innerHTML=about+note+details()+'<div class="grid">'+go('notes.html','book-open','历次报告与经验')+go(reports,'file-text',item.isZL?'重量与结构':'版本提示词')+go(comparisonURL,'columns-2','版本对比')+action('download','download','下载原件','full primary')+'</div>'+
   '<div class="section"><h3>操作</h3><p>拖动旋转，滚轮或双指缩放。右键拖动或双指移动可平移。键盘左右切换视角，H 隐藏工具，Esc 返回。</p></div>';
  }else if(page==='fit'){
   box.innerHTML=about+'<p>以 59 cm 为基准。连接区按原尺寸做局部保护。非标尺寸请先试印并核对前脸和锁扣。</p>'+

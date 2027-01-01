@@ -1,4 +1,4 @@
-import {meta as models} from './meta.js?v=131';
+import {meta as models} from './meta.js?v=140';
 import {loadMesh,fit,squareBed} from './geometry.js?v=1711';
 import {meshView} from '../viewer/viewport.js?v=16';
 import {slice,svg,draw} from '../print/slicer.js';
@@ -10,7 +10,7 @@ const labels=Object.fromEntries(Object.entries(models).map(([k,v])=>[k,v.name+' 
 const file=Object.fromEntries(Object.keys(models).map(k=>[k,k]));
 const other={hz11:'hz10',hz10:'hz11',zh11:'zh10',zh10:'zh11'};
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-let variant=Object.hasOwn(labels,params.get('variant'))?params.get('variant'):(params.get('model')==='zh'?'zh13':'hz13');
+let variant=Object.hasOwn(labels,params.get('variant'))?params.get('variant'):(params.get('model')==='zh'?'zh13':'hz14');
 let tool=['fit','measure','slice','save'].includes(params.get('tool'))?params.get('tool'):'fit';
 let high=params.get('quality')==='high'||(params.get('variant')==='scan3'&&!params.has('quality')&&(matchMedia('(min-width: 980px) and (pointer: fine)').matches && !navigator.connection?.saveData)),pure=params.get('pure')==='1';
 let head=clamp(Math.round((Number(params.get('head'))||59)*10)/10,52,66);
@@ -35,7 +35,7 @@ function saveURL(){
 function updateUI(){
   $('variant').value=variant;
   $('inspect').href='inspect.html?variant='+variant+'&quality='+(high?'high':'low')+(scan()?'':'&head='+head);
-  $('diff').href=(variant==='zh13'?'comparezh13':variant==='hz13'?'compare13':variant.endsWith('10')?'compare11':'compare')+'.html?model='+variant.slice(0,2)+'&variant='+variant;
+  $('diff').href=(variant==='zh13'?'comparezh13':variant==='hz14'?'compare14':variant==='hz13'?'compare13':variant.endsWith('10')?'compare11':'compare')+'.html?model='+variant.slice(0,2)+'&variant='+variant;
   $('scanFile').href='./files/'+file[variant]+'.ply';
   $('scanFile').textContent='下载'+labels[variant]+' PLY';
   const m=models[variant],hz=variant.startsWith('hz');
