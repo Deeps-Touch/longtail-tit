@@ -8,6 +8,8 @@
 
 ## 入口
 
+- [头壳设计台](designer/) 支持灼凉、河妖、河灼和灼河 59 cm 四槽原件。先试「孔阵与刻字示例」或「收窄主筋示例」。导入模型、保存 JSON 和导出 STL 全部在浏览器内处理。装配提案仅写入方案，未进行打印试配或强度验证。访问保护使用原站登录页和服务工作线程，本地整站需挂载在 /longtail-tit/。
+
 - `#gallery` 汇总灼凉与河妖。五角星指向默认四槽件，使用之前请先验证试条。
 - `inspect/?model=zhuoliang&variant=back&quality=low` 打开灼凉。`variant` 支持 `back`、`solid`、`strip`、`scan2`、`scan` 及历史件 `v12`、`v11`、`v10b`。进入 `viewer/?model=zhuoliang&variant=back&tool=fit` 打开打印工作台。`tool=measure` 和 `tool=slice` 直达测量与截面。
 - `inspect/?model=hoyo&variant=v23` 打开河妖，可切换 v1.0 至 v2.6。在三维视窗使用 H 切换纯享，Esc 恢复工具栏。

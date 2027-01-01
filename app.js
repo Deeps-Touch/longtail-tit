@@ -67,7 +67,7 @@ function gallery(){
  const works=[...library].reverse();
  main.innerHTML=`<div class="wrap">
  <section class="hero">
- <div class="heroText"><div class="eyebrow"><span class="live"></span> PROJECT 02　/　v1.7.11</div><h1>灼凉后壳</h1><p>540 张 RAW 重建，二阶球谐保留视角变化。<br>对照实拍，调整两侧尾弧和加强筋位置。<br>查看孔位、量尺寸，按头围准备试件。</p><div class="actions">${btn(zl(),'查看四槽模型','box','ink')}${btn('compare/?model=zhuoliang&a=back&b=v1710','对比上版','columns-2','soft')}</div><div class="quicklinks" style="flex-wrap:wrap;row-gap:6px"><a href="swap/" style="font-weight:700">河妖 v2.7.5 · 舌背及窄棱精修 ↗</a><a href="docs/review179.html">双壳修订手册 ↗</a><a href="docs/lock17.html">锁扣修复报告 ↗</a><a href="gscompare/">高斯实拍对比 ↗</a></div></div>
+ <div class="heroText"><div class="eyebrow"><span class="live"></span> PROJECT 02　/　v1.7.11</div><h1>灼凉后壳</h1><p>540 张 RAW 重建，二阶球谐保留视角变化。<br>对照实拍，调整两侧尾弧和加强筋位置。<br>查看孔位、量尺寸，按头围准备试件。</p><div class="actions">${btn(zl(),'查看四槽模型','box','ink')}${btn('designer/','头壳设计台','spline','soft')}${btn('compare/?model=zhuoliang&a=back&b=v1710','对比上版','columns-2','soft')}</div><div class="quicklinks" style="flex-wrap:wrap;row-gap:6px"><a href="swap/" style="font-weight:700">河妖 v2.7.5 · 舌背及窄棱精修 ↗</a><a href="docs/review179.html">双壳修订手册 ↗</a><a href="docs/lock17.html">锁扣修复报告 ↗</a><a href="gscompare/">高斯实拍对比 ↗</a></div></div>
  <a href="${zl()}" class="heroPicture" aria-label="进入灼凉后壳预览"><div class="dial"><div class="tip">N</div></div><div class="heroShade"><img fetchpriority="high" src="assets/zhuoliang.webp" class="cutout" alt="灼凉后壳转台实拍，带黑色定位环标和三角形通风孔"></div><span class="registry">ZL / 244–0001　·　实拍</span></a>
  <div class="heroRuler" aria-hidden="true"></div></section>
  <div class="shortcuts">${[['#capture','aperture','拍摄计算','转速、快门与 ISO'],['#workbench','ruler','尺寸与切片','选头围和打印件'],['#docs','book-open','制作档案','工作报告与复现'],['#photos','images','实物相册','实拍与试装记录']].map(([a,b,c,d])=>`<a href="${a}"><span class="ico">${icon(b)}</span><span><b>${c}</b><small>${d}</small></span>${icon('arrow-up-right')}</a>`).join('')}</div>
@@ -105,6 +105,7 @@ function gallery(){
 }
 function bench(){
  main.innerHTML=`<div class="wrap sub">${lead('WORKBENCH','打印工作台','先选款式和零件，再按目标头围调整。星标为四槽整壳，首次试装请先核对五金和配套试条。')}
+ <div class="note"><b>头壳设计台 · 59 cm 四槽</b><p>编辑原筋、重排通风孔、定制字牌。装配区保留，改动提案可另存为图。</p><div class="actions">${btn('designer/?model=zl','灼凉','spline','ink')}${btn('designer/?model=hy','河妖')}${btn('designer/?model=hz','河灼')}${btn('designer/?model=zh','灼河')}</div></div>
  <div class="projects">
  <section class="project"><a href="${zl()}" class="poster"><img src="viewer/files/zl1711.webp" alt="灼凉后壳 · 修边四槽"></a><div class="tiletext"><h3>灼凉后壳</h3><p>头围基准 59 cm。M3 × 75 mm 双头螺杆，两端螺纹各 26 mm，中间光杆 23 mm。实际金属件保持原尺寸。</p><label>选择零件<select id="zpart">${zOpts('back',true)}</select></label><div class="actions" id="zactions"></div></div></section>
  <section class="project"><a href="${printLink()}" class="poster"><img src="${itemBy('v31').cover}" alt="河妖原厚四槽裸壳"></a><div class="tiletext"><h3>河妖后壳</h3><p>调整壁厚方案、锁座孔型与头围，估算材料和费用，检查打印空间。锋翼 R 还可按机型分件。</p><label>几何版本<select id="hpart">${[...library].reverse().filter(i=>i.fabrication?.length).map(i=>`<option value="${nameOf(i)}" ${nameOf(i)==='v31'?'selected':''}>${esc(versionLabel(i))}</option>`).join('')}</select></label><div class="actions" id="hactions"></div></div></section>
