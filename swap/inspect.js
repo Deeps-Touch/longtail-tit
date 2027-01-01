@@ -1,5 +1,5 @@
-import {contents,link,comparison,filesFor} from './catalog.js?v=140';
-import {viewsFor} from './catalog.js?v=140';
+import {contents,link,comparison,filesFor} from './catalog.js?v=150';
+import {viewsFor} from './catalog.js?v=150';
 import {mount} from './scene.js?v=1711';
 import {lighting} from '../lighting.js?v=1711';
 import {focus,configure,scaledInfo,measuring} from './fit.js?v=1711';
@@ -84,7 +84,7 @@ function drawer(page='tools'){
  const about='<div class="name"><h3>'+esc(name())+'</h3><img src="../mark.svg" alt=""></div>';
  const qs='<div class="chips">'+['low','high'].map(v=>'<button data-quality="'+v+'" aria-pressed="'+(quality===v)+'">'+(v==='low'?'流畅预览':'高清预览')+'</button>').join('')+'</div>';
  const note='<p>'+esc(item.description)+'</p>';
- const reports='report.html#'+item.id;
+ const reports=(item.id.endsWith('15')?'report15.html#':'report.html#')+item.id;
  if(page==='tools'){
   box.innerHTML=about+qs+'<div class="grid">'+
   (!item.scan?action('light','sun','背景与布光')+action('measure','ruler','两点测量'):'')+

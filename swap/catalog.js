@@ -1,5 +1,8 @@
-import {meta} from './meta.js?v=140';
+import {meta} from './meta.js?v=150';
 export const descriptions={
+ hz15:"保留灼凉外形、轴筒和四槽锁座。参照河妖的宽筋截面修顺三道横筋与边筋，按左右对应关系重排 69 孔，保留凹刻铭牌。",
+ zh15:"保留河妖外形、舌片、凸台和四槽锁座。按灼凉 v1.7.11 调整边筋与尾部两侧的过渡，在单拱筋两侧重排 53 个三角孔。",
+
  hz14:"按原河妖的三道横筋和周边宽筋重建四个孔区，调整 69 孔并保留灼凉轴筒与锁座。",
  zh13:"从原灼凉提取横筋、边筋和壳口间距，修顺两侧交汇处。53 个三角孔按对应曲面重新定位，保留河妖外形与接口。",
  hz13:"对齐原河妖字牌两侧的筋线和牌底弧线，修顺上方横筋，重新定位 13 个三角孔。保留灼凉外形和接口。",
@@ -11,15 +14,15 @@ export const descriptions={
  zh10:'灼河首版。河妖壳体配灼凉单拱筋与 53 孔，保留原始孔位以便对照。'
 };
 export async function contents(){
- return ["hz14","hz13","hz12", "hz11", "hz10", "zh13", "zh12", "zh11", "zh10"].map(id=>{
-  const m=meta[id],label=m.version+' '+({hz14:'全壳宽筋与四区孔阵',zh13:'单拱筋与壳口留边',hz13:'字牌筋线与孔阵',hz12:'尾部单宽筋',zh12:'内收边筋与孔阵',hz11:'字牌与孔位精修',zh11:'孔阵间距精修',hz10:'宽筋初版',zh10:'单拱筋初版'})[id];
+ return ["hz15","hz14","hz13","hz12", "hz11", "hz10", "zh15", "zh13", "zh12", "zh11", "zh10"].map(id=>{
+  const m=meta[id],label=m.version+' '+({hz15:"宽筋交汇与四区布孔",zh15:"单拱筋与两侧孔阵",hz14:'全壳宽筋与四区孔阵',zh13:'单拱筋与壳口留边',hz13:'字牌筋线与孔阵',hz12:'尾部单宽筋',zh12:'内收边筋与孔阵',hz11:'字牌与孔位精修',zh11:'孔阵间距精修',hz10:'宽筋初版',zh10:'单拱筋初版'})[id];
   return {id,model:id.slice(0,2),variant:id,family:m.name,label,name:label,meta:m,description:descriptions[id],type:'model',file:id,detachable:true,isZL:true,scan:false,src:id+'.glb',lite:id+'_lite.glb',bg:'#21312f',up:[0,0,-1],fov:35,light:2.35,sun:1.5}
  })
 }
 export function link(item,head,tool='fit'){
  return 'print.html?model='+item.model+'&variant='+item.id+'&head='+head+'&tool='+tool+(['slice','measure'].includes(tool)?'&quality=high':'')
 }
-export const comparison=item=>(item.id==='zh13'?'comparezh13':item.id==='hz14'?'compare14':item.id==='hz13'?'compare13':item.id.endsWith('10')?'compare11':'compare')+'.html?model='+item.model+'&variant='+item.id;
+export const comparison=item=>(item.id==='zh15'?'comparezh15':item.id==='hz15'?'compare15':item.id==='zh13'?'comparezh13':item.id==='hz14'?'compare14':item.id==='hz13'?'compare13':item.id.endsWith('10')?'compare11':'compare')+'.html?model='+item.model+'&variant='+item.id;
 export function filesFor(item){
  return ['3mf','stl','glb'].map(ext=>({label:(ext==='glb'?'裸壳预览':'打印件')+' · '+ext.toUpperCase(),href:'#asset-'+item.id+'.'+ext,download:item.meta.name+'_'+item.meta.version+'_59cm.'+ext,bytes:item.meta[ext]}))
 }
@@ -30,7 +33,7 @@ export function viewsFor(item,info){
  const common=[v('整体',[-250,-210,520]),v('内腔',[0,-1,590]),v('外壁',[320,-390,-365]),v('壳顶',[0,1,-570]),v('侧面',[540,0,0])];
  const locks=[v('锁座 A',[111,0,5],info.locks[0],true),v('锁座 B',[-111,0,5],info.locks[1],true),v('锁座 A 内侧',[-105,0,43],info.locks[0],true),v('锁座 B 内侧',[105,0,43],info.locks[1],true)];
  if(!hz)return [...common,view('单拱筋',[0,32,245],[0,155,-160]),view('左侧孔阵',[141,-48,110],[-89,195,-113]),view('右侧孔阵',[-141,-48,110],[89,195,-113]),view('尾部孔阵',[0,-206,149],[0,265,-67]),view('头顶凸台',[0,150,68],[0,13,-56]),view('舌片',[0,-96,45],[0,0,0]),...locks,v('右侧边筋',[-236,-75,180],[80*s,71*s,179.694*s],true),v('左侧边筋',[236,-75,180],[-80*s,71*s,179.694*s],true)];
- return [...common,view('字牌',[0,-154,120],[0,271,-58]),view('字牌与孔阵',[0,-179,228],[0,271,-58]),view('内壁宽筋',[0,22,230],[0,133,-142]),...locks,view('字牌筋线',[0,-181,141],[0,271.46,-58]),...(item.id==='hz14'?[v('右侧宽筋',[-210,-26,118],[94*s,21*s,103*s],true),v('左侧宽筋',[210,-26,118],[-94*s,21*s,103*s],true),v('轴筒侧横筋',[0,196,111],[0,-107*s,80*s],true),v('中央横筋',[0,-17,302],[0,-26*s,26*s],true),v('尾部横筋',[0,-210,210],[0,107*s,70*s],true)]:[]),...extra(item,info).slice(1).filter(q=>!['整体','内腔','外壁','壳顶','侧面','锁座 A','锁座 B','内壁','中筋细节','筋端 A','筋端 B'].includes(q.name))]
+ return [...common,view('字牌',[0,-154,120],[0,271,-58]),view('字牌与孔阵',[0,-179,228],[0,271,-58]),view('内壁宽筋',[0,22,230],[0,133,-142]),...locks,view('字牌筋线',[0,-181,141],[0,271.46,-58]),...(['hz14','hz15'].includes(item.id)?[v('右侧宽筋',[-210,-26,118],[94*s,21*s,103*s],true),v('左侧宽筋',[210,-26,118],[-94*s,21*s,103*s],true),v('轴筒侧横筋',[0,196,111],[0,-107*s,80*s],true),v('中央横筋',[0,-17,302],[0,-26*s,26*s],true),v('尾部横筋',[0,-210,210],[0,107*s,70*s],true)]:[]),...extra(item,info).slice(1).filter(q=>!['整体','内腔','外壁','壳顶','侧面','锁座 A','锁座 B','内壁','中筋细节','筋端 A','筋端 B'].includes(q.name))]
 }
 
 function extra(item,scaled){
