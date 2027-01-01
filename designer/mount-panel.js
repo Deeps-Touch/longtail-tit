@@ -1,6 +1,6 @@
-import {fitTitle,fitKeys,activePart,isEar,isSlot,isBand,kindOf,numberRanges,edgeFlags,station,slotShape,neutral,rev276,revisionData} from './fittings.js?v=13';
-import {bladeShape} from './blade.js?v=13';
-import {esc,ic,action as act,group,note,row,stat} from './panels.js?v=13';
+import {fitTitle,fitKeys,activePart,isEar,isSlot,isBand,kindOf,numberRanges,edgeFlags,station,slotShape,neutral,rev276,revisionData} from './fittings.js?v=14';
+import {bladeShape} from './blade.js?v=14';
+import {esc,ic,action as act,group,note,row,stat} from './panels.js?v=14';
 const icons=k=>isSlot(k)?'rectangle-horizontal':(isEar(k)||isBand(k))?'spline':'component';
 export const atMount=s=>s.startsWith('mount:')?s.split(':')[1]:'';
 const initial=(b,doc,k)=>activePart(b,revisionData(doc)||{},k);
@@ -16,9 +16,10 @@ export function mountBlock(b,doc){
  if(!fitKeys(b).length)return '';
  return group('装配精修',note(b.fittings.tongue?'锁舌、耳后、锁孔和安全区可按部位解锁。通过复核后直接导出 STL。':'四个锁孔和各自的安全区可逐个解锁。转轴筒保留原件。')+
  act('mount:open','选择装配部位','component','primary wide')+
+ (b.key==='hy'&&doc.revision!=='278'?act('open278','打开河妖 v2.7.8 · 双侧耳后','corner-up-right','line wide'):'')+
  (b.key==='hy'&&doc.revision!=='277'?act('open277','打开河妖 v2.7.7 · 直角','corner-up-right','line wide'):'')+
  (b.key==='hy'&&doc.revision!=='276'?act('open276','打开河妖 v2.7.6','corner-up-right','line wide'):'')+
- (revisionData(doc)?'<div class="revisionNote">已载入 '+(doc.revision==='277'?'2.7.7 舌根直角版':'2.7.6 试装版')+'。按空格看 2.7.5 原件。</div>':''),'settings-2')
+ (revisionData(doc)?'<div class="revisionNote">已载入 '+(doc.revision==='278'?'2.7.8 双侧耳后版':doc.revision==='277'?'2.7.7 舌根直角版':'2.7.6 试装版')+'。按空格看 2.7.5 原件。</div>':''),'settings-2')
 }
 const labels={start:'从整段的 %',finish:'到整段的 %',blend:'两端渐变 mm',lower:'整体下移 mm',pitch:'放平角度 °',shift:'横向偏移 mm',width:'总宽 mm',reach:'中央伸出 mm',shoulder:'侧肩高度 mm',center:'中央厚度 mm',sides:'侧端厚度 mm',fall:'端部下坡 mm',band:'下坡宽度 mm',bow:'横向拱高 mm',planR:'平面转角 R',edgeR:'纵向棱边 R',noseR:'前缘圆角 R',pull:'沿接缝回缩 mm',inset:'向壳内收 mm',station:'弧段中心 mm',span:'影响半长 mm',feather:'渐变比例',depth:'向壳身过渡 mm',outer:'外侧边 R',inner:'贴头边 R',u:'沿孔排 U mm',v:'向壳内 V mm',angle:'旋转角 °',length:'槽总长 mm',r:'角部 R 上限',safe:'安全半径 mm',land:'最少留料 mm'};
 const edgeName={planL:'轮廓 −X',planH:'轮廓 +X',topL:'贴合面 −X',topH:'贴合面 +X',backL:'舌背 −X',backH:'舌背 +X',noseTop:'前缘 · 正面',noseBack:'前缘 · 背面',c0:'① 右上',c1:'② 左上',c2:'③ 左下',c3:'④ 右下'};

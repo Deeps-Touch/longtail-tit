@@ -1,6 +1,6 @@
 // Print a small flat-bottom sample from the latest verified solid. The
 // construction box changes neither registration nor scale of a contact face.
-import {fitTitle,fittingFrame,isSlot,isEar,isBand,bandFrame,neutral,side} from './fittings.js?v=13';
+import {fitTitle,fittingFrame,isSlot,isEar,isBand,bandFrame,neutral,side} from './fittings.js?v=14';
 import {verifyTopology,intersections} from './check.js';
 import {measure} from './surface.js';
 export function trial(lib,b,source,k,settings=neutral(b,k)){

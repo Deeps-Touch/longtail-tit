@@ -14,23 +14,23 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 const btn=(u,t,i='',c='')=>`<a href="${esc(u)}" class="btn ${c}">${i?icon(i):''}${t}</a>`;
 const lead=(k,h,p)=>`<div class="pagelead"><div class="eyebrow">${k}</div><h1>${h}</h1><p>${p}</p></div>`;
 const nameOf=(item)=>item.id.slice(-3),code=(v)=>'hoyo-backshell-'+v;
-const itemBy=v=>library.find(i=>i.id===v||nameOf(i)===v)||library.find(i=>nameOf(i)==='v33');
-const versionLabel=i=>(nameOf(i)==='v33'?'★ ':'')+i.variant+(nameOf(i)==='v33'?' · 四槽':'');
+const itemBy=v=>library.find(i=>i.id===v||nameOf(i)===v)||library.find(i=>nameOf(i)==='v34');
+const versionLabel=i=>(nameOf(i)==='v34'?'★ ':'')+i.variant+(nameOf(i)==='v34'?' · 四槽':'');
 const options=selected=>[...library].reverse().map(i=>`<option value="${nameOf(i)}" ${selected===nameOf(i)?'selected':''}>${esc(versionLabel(i))}</option>`).join('');
 const zvar={back:'★ v1.7.11 尾弧与加强筋精修',v1710:'v1.7.10 尾尖与锁座精修',v179:'v1.7.9 原版｜锁扣修复',v16:'v1.6 修边四槽',solid:'v1.5 修边无槽',strip:'v1.6b 修边装配带',v14:'v1.4 中筋四槽',v13:'v1.3 中筋无槽',v14b:'v1.4b 中筋装配带',v12:'v1.2 原版四槽',v11:'v1.1 原版无槽',v10b:'v1.0b 原版装配带',scan3:'★ v1.0d 全 RAW 高斯',scan2:'v1.0c 优化实拍高斯',scan:'原版实拍高斯'};
 const covers={back:'zl1711',v1710:'zl1710',v179:'zl17',v16:'fair',solid:'smooth',strip:'trial',v14:'rib',v13:'plain',v14b:'band',v12:'back',v11:'solid',v10b:'strip'};
 const isScan=v=>v.startsWith('scan');
 const inspect=(model,v,q,tool='')=>`inspect/?model=${model}&variant=${v}${q==='high'?'&quality=high':''}${tool?'&tool='+tool:''}`;
 const zl=(v='back',q=(v==='scan3'&&(matchMedia('(min-width: 980px) and (pointer: fine)').matches && !navigator.connection?.saveData)?'high':'low'),tool='')=>inspect('zhuoliang',v,q,tool);
-const ho=(v='v33',q='low',tool='')=>inspect('hoyo',v,q,tool);
+const ho=(v='v34',q='low',tool='')=>inspect('hoyo',v,q,tool);
 const zlPrint=(v='back',tool='fit')=>'viewer/?model=zhuoliang&variant='+v+'&tool='+tool+(tool==='measure'||tool==='slice'?'&quality=high':'');
-const legacyHo=(v='v33',q='low')=>`#work/${code(v)}${q==='high'?'?quality=high':''}`;
-function printLink(v='v33',tab='sizing',tool=''){
+const legacyHo=(v='v34',q='low')=>`#work/${code(v)}${q==='high'?'?quality=high':''}`;
+function printLink(v='v34',tab='sizing',tool=''){
  const n=Number(v.slice(1)),series=n>=24?n-18:n>=22?5:n===21?4:n===20?3:n>=15?2:1;
  const part=n===18?'balance':n===13?'mark':[14,17].includes(n)?'light':'back';
  return `print/?series=v${series}&part=${part}&origin=${v}&tab=${tab}${tool?'&tool='+tool:''}`;
 }
-const cmp=v=>`compare/?model=hoyo&a=${v==='v33'?'v32':v==='v32'?'v31':v==='v31'?'v30':v==='v30'?'v29':v==='v29'?'v28':v==='v28'?'v27':v==='v27'?'v23':'v33'}&b=${v}`;
+const cmp=v=>v==='v34'?'compare/?model=hoyo&a=v31&b=v34&m=heat&max=.5':`compare/?model=hoyo&a=${v==='v33'?'v32':v==='v32'?'v31':v==='v31'?'v30':v==='v30'?'v29':v==='v29'?'v28':v==='v28'?'v27':v==='v27'?'v23':'v33'}&b=${v}`;
 const zOpts=(sel,forPrint=false)=>Object.entries(zvar).filter(([v])=>!forPrint||!isScan(v)).map(([k,s])=>`<option value="${k}" ${sel===k?'selected':''}>${s}</option>`).join('');
 const fmt=b=>b?b>=1e6?(b/1e6).toFixed(1)+' MB':Math.round(b/1000)+' KB':'';
 function downloadPanel(i){
@@ -76,10 +76,10 @@ function gallery(){
  <article id="zl" class="project"><a class="poster" href="${zl()}"><img src="viewer/files/zl1711.webp" alt="灼凉后壳 · 修边四槽"><span class="flag">灼凉 · 尾弧与加强筋</span><span class="open">${icon('arrow-up-right')}</span></a><div class="tiletext"><div class="top"><h3>灼凉后壳</h3><span class="muted">两批实拍</span></div><p>双头螺杆连接 · 59 cm 基准头围</p>
  <label>选择零件<select id="zlVersion">${zOpts('back')}</select></label>
  <div class="actions">${btn(zl(),'查看模型','box','ink view')}${btn(zlPrint('back','slice'),'打印与下载','printer','print')}${btn('docs/refine1711.html','精修报告','file-text','report')}</div><div class="quicklinks" style="flex-wrap:wrap;row-gap:8px"><a href="inspect/?model=zhuoliang&amp;variant=scan3">全 RAW 高斯 ↗</a><a href="gscompare/">高斯对比 ↗</a><a download href="viewer/files/ZL_1711Sizing.zip">试条与调尺包 ↗</a></div></div></article>
- <article id="ho" class="project"><a class="poster" href="${ho()}"><img src="${itemBy('v33').cover}" alt="河妖四槽裸壳的外壁与内腔"><span class="flag">河妖 · v2.7.7</span><span class="open">${icon('arrow-up-right')}</span></a><div class="tiletext"><div class="top"><h3>河妖后壳</h3><span class="muted">${works.length} 个版本</span></div><p>两侧舌根改为硬直角，沿用试装版的下移、放平和耳后回缩量。</p><label>选择版本<select id="hoVersion">${options('v33')}</select></label>
+ <article id="ho" class="project"><a class="poster" href="${ho()}"><img src="${itemBy('v34').cover}" alt="河妖四槽裸壳的外壁与内腔"><span class="flag">河妖 · v2.7.8</span><span class="open">${icon('arrow-up-right')}</span></a><div class="tiletext"><div class="top"><h3>河妖后壳</h3><span class="muted">${works.length} 个版本</span></div><p>两侧舌根改为硬直角，沿用试装版的下移、放平和耳后回缩量。</p><label>选择版本<select id="hoVersion">${options('v34')}</select></label>
  <div class="actions">${btn(ho(),'查看模型','box','ink view')}<button class="btn" id="download">${icon('download')}原件</button>${btn('designer/change/','改动说明','file-text','report')}</div><div class="quicklinks" style="flex-wrap:wrap;row-gap:7px"></div></div></article>
  ${swapCard("hz")}${swapCard("zh")}</div>
- <div class="between vhead"><h2>河妖版本档案</h2><a href="compare/?model=hoyo&a=v32&b=v33">${icon('columns-2')}对比两个版本</a></div>
+ <div class="between vhead"><h2>河妖版本档案</h2><a href="compare/?model=hoyo&a=v31&b=v34&m=heat&max=.5">${icon('columns-2')}对比两个版本</a></div>
  <div class="rail">${works.map(i=>`<a href="${ho(nameOf(i))}" data-type="${i.type}" class="entry"><img loading="lazy" src="${i.cover}" alt=""><div>${esc(versionLabel(i))}</div></a>`).join('')}</div>
  </div>`;
  bindSwap();const zv=$('#zlVersion'),hv=$('#hoVersion');
@@ -93,14 +93,14 @@ function gallery(){
   zlPoster($('#zl'),v);redraw()
  };zlPoster($('#zl'),'back');
  hv.onchange=()=>{
-  const v=hv.value,i=itemBy(v),edit=v==='v32'?'276':v==='v33'?'277':'';
+  const v=hv.value,i=itemBy(v),edit=v==='v34'?'278':v==='v32'?'276':v==='v33'?'277':'';
   $('#ho .view').href=$('#ho .poster').href=ho(v);
   $('#ho .poster img').src=i.cover;$('#ho .poster img').alt=versionLabel(i);
   $('#ho .flag').textContent='河妖 · '+(i.type==='splat'?'高斯':i.variant.split(' ')[0]);
-  $('#ho .tiletext p').textContent=edit?(v==='v33'?'两侧舌根改为硬直角，沿用试装版的下移、放平和耳后回缩量。':'锁舌下移并放平，A 侧耳后回缩，保留舌根的斜面过渡。'):i.series;
-  $('#ho .report').href=edit?'designer/change/':v==='v31'?'swap/':'#docs/run-'+i.id;
-  $('#ho .report').lastChild.textContent=edit||v==='v31'?'改动说明':'版本资料';
-  $('#ho .quicklinks').innerHTML=edit?'<a href="designer/?model=hy&amp;rev='+edit+'&amp;view=seatL">在设计台微调 ↗</a><a href="inspect/?model=hoyo&amp;variant='+v+'&amp;quality=high&amp;view=2">舌根近看 ↗</a><a href="'+cmp(v)+'">新旧对比 ↗</a><a href="viewer/files/hoyo'+edit+'trial.stl" download="河妖_v2.7.'+edit.slice(-1)+'_59cm_锁舌主版试件.stl">锁舌试件 ↓</a>':'<a href="'+cmp(v)+'">版本对比 ↗</a><a href="designer/guide/">使用图解 ↗</a>';
+  $('#ho .tiletext p').textContent=v==='v34'?'两侧耳后均回缩 1.05 mm、内收 0.35 mm，保留舌根硬直角。':edit?(v==='v33'?'两侧舌根改为硬直角，沿用试装版的下移、放平和耳后回缩量。':'锁舌下移并放平，A 侧耳后回缩，保留舌根的斜面过渡。'):i.series;
+  $('#ho .report').href=v==='v34'?cmp(v):edit?'designer/change/':v==='v31'?'swap/':'#docs/run-'+i.id;
+  $('#ho .report').lastChild.textContent=v==='v34'?'差异热图':edit||v==='v31'?'改动说明':'版本资料';
+  $('#ho .quicklinks').innerHTML=v==='v34'?'<a href="designer/?model=hy&amp;rev=278&amp;view=earB">设计台微调 ↗</a><a href="inspect/?model=hoyo&amp;variant=v34&amp;quality=high&amp;view=2">双侧近看 ↗</a><a href="compare/?model=hoyo&amp;a=v33&amp;b=v34&amp;m=heat&amp;max=.5">只看新增侧 ↗</a><a href="viewer/files/hoyo278earB.stl" download="河妖_v2.7.8_B侧耳后_59cm.stl">B 侧试件 ↓</a>':edit?'<a href="designer/?model=hy&amp;rev='+edit+'&amp;view=seatL">在设计台微调 ↗</a><a href="inspect/?model=hoyo&amp;variant='+v+'&amp;quality=high&amp;view=2">舌根近看 ↗</a><a href="'+cmp(v)+'">新旧对比 ↗</a><a href="viewer/files/hoyo'+edit+'trial.stl" download="河妖_v2.7.'+edit.slice(-1)+'_59cm_锁舌主版试件.stl">锁舌试件 ↓</a>':'<a href="'+cmp(v)+'">版本对比 ↗</a><a href="designer/guide/">使用图解 ↗</a>';
  };
  hv.onchange();
  $('#download').onclick=()=>downloadPanel(itemBy(hv.value));
@@ -108,17 +108,17 @@ function gallery(){
  const f=b.dataset.filter;document.querySelectorAll('.swapCard').forEach(el=>el.style.display=f==='splat'?'none':'');document.querySelectorAll('[data-filter]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));
  const set=works.filter(i=>f==='all'||i.type===f);
  zv.innerHTML=Object.entries(zvar).filter(([k])=>f==='all'||(f==='splat'?isScan(k):!isScan(k))).map(([k,n])=>'<option value="'+k+'">'+n+'</option>').join('');zv.onchange();
- hv.innerHTML=set.map(i=>`<option value="${nameOf(i)}">${esc(versionLabel(i))}</option>`).join('');hv.value=f==='splat'?'v15':'v33';hv.onchange();
+ hv.innerHTML=set.map(i=>`<option value="${nameOf(i)}">${esc(versionLabel(i))}</option>`).join('');hv.value=f==='splat'?'v15':'v34';hv.onchange();
  $('#ho .muted').textContent=set.length+' 个版本';
  document.querySelectorAll('.entry').forEach(a=>a.hidden=f!=='all'&&a.dataset.type!==f)
  })
 }
 function bench(){
  main.innerHTML=`<div class="wrap sub">${lead('WORKBENCH','打印工作台','先选款式和零件，再按目标头围调整。星标为四槽整壳，首次试装请先核对五金和配套试条。')}
- <div class="note"><b>头壳设计台 · 59 cm 四槽</b><p>编辑原筋、重排轻量孔、定制字牌。按部位解锁锁孔和安全区，河妖可改锁舌、耳后和口沿，支持导出试件。</p><div class="actions">${btn('designer/?model=hy&rev=277','河妖 v2.7.7','spline','ink')}${btn('designer/guide/','使用图解','book-open')}${btn('designer/?model=zl','灼凉')}${btn('designer/?model=hy&rev=276','河妖 v2.7.6')}${btn('designer/?model=hy','河妖 v2.7.5')}${btn('designer/?model=hz','河灼')}${btn('designer/?model=zh','灼河')}</div></div>
+ <div class="note"><b>头壳设计台 · 59 cm 四槽</b><p>编辑原筋、重排轻量孔、定制字牌。按部位解锁锁孔和安全区，河妖可改锁舌、耳后和口沿，支持导出试件。</p><div class="actions">${btn('designer/?model=hy&rev=278','河妖 v2.7.8','spline','ink')}${btn('designer/guide/','使用图解','book-open')}${btn('designer/?model=zl','灼凉')}${btn('designer/?model=hy&rev=276','河妖 v2.7.6')}${btn('designer/?model=hy','河妖 v2.7.5')}${btn('designer/?model=hz','河灼')}${btn('designer/?model=zh','灼河')}</div></div>
  <div class="projects">
  <section class="project"><a href="${zl()}" class="poster"><img src="viewer/files/zl1711.webp" alt="灼凉后壳 · 修边四槽"></a><div class="tiletext"><h3>灼凉后壳</h3><p>头围基准 59 cm。M3 × 75 mm 双头螺杆，两端螺纹各 26 mm，中间光杆 23 mm。实际金属件保持原尺寸。</p><label>选择零件<select id="zpart">${zOpts('back',true)}</select></label><div class="actions" id="zactions"></div></div></section>
- <section class="project"><a href="${printLink()}" class="poster"><img src="${itemBy('v33').cover}" alt="河妖原厚四槽裸壳"></a><div class="tiletext"><h3>河妖后壳</h3><p>调整壁厚方案、锁座孔型与头围，估算材料和费用，检查打印空间。锋翼 R 还可按机型分件。</p><label>几何版本<select id="hpart">${[...library].reverse().filter(i=>i.fabrication?.length).map(i=>`<option value="${nameOf(i)}" ${nameOf(i)==='v33'?'selected':''}>${esc(versionLabel(i))}</option>`).join('')}</select></label><div class="actions" id="hactions"></div></div></section>
+ <section class="project"><a href="${printLink()}" class="poster"><img src="${itemBy('v34').cover}" alt="河妖原厚四槽裸壳"></a><div class="tiletext"><h3>河妖后壳</h3><p>调整壁厚方案、锁座孔型与头围，估算材料和费用，检查打印空间。锋翼 R 还可按机型分件。</p><label>几何版本<select id="hpart">${[...library].reverse().filter(i=>i.fabrication?.length).map(i=>`<option value="${nameOf(i)}" ${nameOf(i)==='v34'?'selected':''}>${esc(versionLabel(i))}</option>`).join('')}</select></label><div class="actions" id="hactions"></div></div></section>
  ${swapCard("hz",true)}${swapCard("zh",true)}</div><div class="note"><b>交付与试装</b><p>选点量得的是两点间的直线距离。按相同材料、缩放和固化流程打印试件，核对孔距与前脸贴合。网页截面用于检查摆放与层形，机台指令请在匹配设备的切片软件中生成。</p><div class="actions">${btn('print/?series=v8&part=back&split=1','河妖锋翼 R 分件','puzzle')}${btn('compare/?model=hoyo&a=v23&b=v26&m=heat','版本热图与对比','columns-2')}${btn('#docs/hoyo-05-print','试装指南','book-open')}</div></div></div>`;
  bindSwap(true);const z=$('#zpart'),h=$('#hpart');
  z.onchange=()=>{zlPoster(z.closest('section'),z.value);$('#zactions').innerHTML=btn(zlPrint(z.value),'尺寸与导出','box','ink')+btn(zlPrint(z.value,'measure'),'测量','ruler')+btn(zlPrint(z.value,'slice'),'切片','layers');redraw()};
@@ -213,7 +213,7 @@ async function documents(id,run){
  const all=sections.concat(library.map(i=>['run-'+i.id,'河妖 '+i.variant,'records/hoyo-backshell/run-'+i.id+'.txt']));
  const [key,t,path]=all.find(a=>a[0]===id)||all[0];
  main.innerHTML=`<div class="wrap sub docs">${lead('FIELD NOTES','报告与提示词','阅读实测与试制记录，或将对应章节交给 AI 继续处理。')}
- <div class="note"><b>河妖 v2.7.7 · 舌根硬直角</b><p>修掉舌根两侧斜面。切换 −X 与 +X 侧，看同视角对照和直边尺寸。</p><div class="actions"><a class="btn ink" href="designer/change/">新旧对照</a><a class="btn" href="designer/guide/#seat">学习切换直角</a><a class="btn" href="compare/?a=v32&amp;b=v33&amp;m=heat">毫米热图</a></div></div>
+ <div class="note"><b>河妖 v2.7.8 · 双侧耳后</b><p>两侧耳后均回缩 1.05 mm、内收 0.35 mm。打开热图看两侧变化。</p><div class="actions"><a class="btn ink" href="compare/?model=hoyo&a=v31&b=v34&m=heat&max=.5">双侧热图</a><a class="btn" href="designer/guide/#seat">学习切换直角</a><a class="btn" href="compare/?a=v32&amp;b=v33&amp;m=heat">毫米热图</a></div></div>
  <div class="note"><b>河妖 v2.7.6 · 装配试样</b><p>锁舌内退并放平，A 侧耳后缩回。先在设计台导出局部试件，再决定整壳参数。</p><div class="actions">${btn('designer/?model=hy&rev=276','微调与导出','spline','ink')}</div></div><div class="note"><b>河妖 v2.7.5 · 舌背及窄棱精修</b><div class="actions"><a class="btn ink" href="swap/">图文说明</a><a class="btn" href="compare/?a=v30&amp;b=v31">与上版对比</a></div></div><div class="note"><b>河灼版与灼河版</b><div class="actions"><a class="btn ink" href="swap/report19.html#zh19">灼河 v1.9 尾弧与接筋</a><a class="btn" href="swap/report18.html#zh18">灼河 v1.8 尾筋留边</a><a class="btn" href="swap/report17.html#zh17">灼河 v1.7 尾弧</a><a class="btn" href="swap/report16.html">v1.6 接口与筋线</a><a class="btn" href="swap/report15.html">v1.5 结构复核</a><a class="btn" href="swap/notes.html">历次报告与建模经验</a><a class="btn" href="swap/report.html#hz14">全壳复核</a></div></div><div class="docsgrid"><aside><a href="#ai" class="btn ink">${icon('sparkles')}AI 阅读入口</a><select id="docpick" aria-label="选择文档">${all.map(([k,s])=>`<option value="${k}" ${k===key?'selected':''}>${esc(s)}</option>`).join('')}</select>
  <div class="doclinks">${all.map(([k,s],j)=>`${[0,6,18,28].includes(j)?'<small>'+({0:'本次采集',6:'河妖资料',18:'更多档案',28:'版本提示词'})[j]+'</small>':''}<a href="#docs/${k}" class="${k===key?'selected':''}">${esc(s)}</a>`).join('')}</div></aside>
  <article class="paper"><h2>${esc(t)}</h2><div class="actions">${['review179','lock17'].includes(key)?btn('docs/review179.html','双壳修订手册','book-open','ink'):''}${key==='fair'?btn('docs/fair.html','打开图文报告','book-open','ink')+btn('compare/?model=zhuoliang&a=back&b=v1710','对比上版','columns-2')+btn('#docs/zhuoliang','首版报告','file-text'):''}${key==='zhuoliang'?btn('docs/zhuoliang.html','打开图文报告','book-open','ink')+btn('docs/splat-v2.html','高斯优化报告','orbit'):''}${key==='zhuoliang'?'<a class="btn" href="docs/zhuoliang.html" download="灼凉后壳-图文工作报告.html">'+icon('download')+'保存离线报告</a>':''}<button class="btn" id="cpdoc" disabled>${icon('copy')}复制正文</button><button class="btn" id="cplink">${icon('link')}文档链接</button><a class="btn" download href="${esc(path)}">${icon('download')}${key==='zhuoliang'||key==='rib'?'下载原文':'下载'}</a></div>
@@ -241,7 +241,7 @@ function route(){
  redraw()
 }
 try{
- const r=await fetch('catalog.json?v=hy277r1');if(!r.ok)throw Error('catalog');
+ const r=await fetch('catalog.json?v=hy278r1');if(!r.ok)throw Error('catalog');
  library=(await r.json()).items.filter(i=>i.id.startsWith('hoyo-backshell-'));route();window.addEventListener('hashchange',route)
 }catch(e){console.error(e);main.innerHTML=`<div class="wrap sub"><h1>作品库暂时无法加载</h1><p>请检查网络后刷新，或先查看制作档案。</p>${btn('llms.txt','阅读索引')}</div>`}
 

@@ -1,4 +1,4 @@
-import {keepouts,inKeepout} from './fittings.js?v=13';
+import {keepouts,inKeepout} from './fittings.js?v=14';
 import {fromOriginal,sample,thick,inside,position,axes,outline,ribSections,holesOf,plus,mul,minus,mix,len,dist,clamp,segment} from './surface.js';
 export function fail(s){throw new Error(s)}
 export const types={hole:'轻量孔',rib:'加强筋',plate:'字牌',block:'禁开区',note:'批注',fit:'装配提案'};

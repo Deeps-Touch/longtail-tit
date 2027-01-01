@@ -49,7 +49,8 @@ export function validateParts(b,mount={}){
 }
 export const rev276={tongue:{lower:.85,pitch:1.4,fall:.50,band:7.5,center:4.35,sides:2.85},rightEar:{pull:1.05,inset:.35,station:42.5,span:40,feather:.70,depth:14}};
 export const rev277={tongue:{...rev276.tongue,hardL:true,hardH:true},rightEar:{...rev276.rightEar}};
-export const revisionData=d=>d?.revision==='277'?rev277:d?.revision==='276'?rev276:null;
+export const rev278={tongue:{...rev277.tongue},rightEar:{...rev277.rightEar},leftEar:{...rev277.rightEar}};
+export const revisionData=d=>d?.revision==='278'?rev278:d?.revision==='277'?rev277:d?.revision==='276'?rev276:null;
 export function fittingFrame(b,k){
  const a=b.anchors[k==='tongue'?k:side(k)];
  let [u,v,z]=a.basis.map(r=>[...r]);z=mul(z,-1);

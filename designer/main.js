@@ -1,21 +1,25 @@
-import {fitKeys,fitTitle,isSlot,neutral,activePart,revisionData,isDifferent,kindOf,edgeFlags,station} from './fittings.js?v=13';
-import {atMount,mountTree,mountBlock,mountPanel,partDrawing,resetFields,settingsFor} from './mount-panel.js?v=13';
-import {mountCamera,drawMount,locateMount,dragFit} from './mount-view.js?v=13';
-import {newBatch,batchPanel,batchAction,batchItems,finishBox,drawBatch} from './batch.js?v=13';
+import {fitKeys,fitTitle,isSlot,neutral,activePart,revisionData,isDifferent,kindOf,edgeFlags,station} from './fittings.js?v=14';
+import {atMount,mountTree,mountBlock,mountPanel,partDrawing,resetFields,settingsFor} from './mount-panel.js?v=14';
+import {mountCamera,drawMount,locateMount,dragFit} from './mount-view.js?v=14';
+import {newBatch,batchPanel,batchAction,batchItems,finishBox,drawBatch} from './batch.js?v=14';
 import * as G from './surface.js';
-import {fitState,place,mountLabels,fitDiagram} from './assembly.js?v=13';
+import {fitState,place,mountLabels,fitDiagram} from './assembly.js?v=14';
 import {attach} from './atlas.js';
-import {View} from './view.js?v=13';
-import {annotate,proposal} from './overlay.js?v=13';
-import {tools,tree,toolButtons,panel,esc,ic,fmt,action} from './panels.js?v=13';
+import {View} from './view.js?v=14';
+import {annotate,proposal} from './overlay.js?v=14';
+import {tools,tree,toolButtons,panel,esc,ic,fmt,action} from './panels.js?v=14';
 import {hash,known,windowAt} from './import.js';
 import {glyphs} from './text.js';
-import {assess,types,title} from './constraints.js?v=13';
-import {validate,example,fresh,id} from './design.js?v=13';
+import {assess,types,title} from './constraints.js?v=14';
+import {validate,example,fresh,id} from './design.js?v=14';
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
 const drawIcons=()=>window.lucide?.createIcons();
 let permit='',fitPose='iso',lastFit='',sampling=false;
 const revisionHashes={
+ "87ec23f8673adf6d74854faa0139552473e4acc988081d9fb3901d18001d319c": ["278",0],
+ "c3703eecc84833a83265c6d118806a97b33e5ec4fb0cd14f82847922daa3be88": ["278",1],
+ "7f1dddd1b3da31355f4af4914f33ac25a0c326e45b797ad46a96347bc7642153": ["278",2],
+
  "11fd476d85829a9755d1caa1953fa90a03f06332b79d5295fa441b6366f3be0f": ["276",1],
  "2f5beee40851059c015098a6865d7307135cd9c9afc90326e181474b2789a4f9": ["276",0],
  "e0760e0dcea238b26942c5308f4e9629fc78bf48d1cba55120667dded8136a1f": ["276",2],
@@ -54,7 +58,7 @@ catch(e){$('#splash').innerHTML='<b>WebGL 2 不可用</b><span>请用支持硬�
 attach(view);
 function resetWorker(){
  worker?.terminate();sampling=false;ready=false;running=false;queued=false;clearTimeout(timer);rev++;
- worker=new Worker(new URL('./worker.js?v=13',import.meta.url),{type:'module'});
+ worker=new Worker(new URL('./worker.js?v=14',import.meta.url),{type:'module'});
  worker.onerror=e=>{running=false;problem(e.message||'计算线程中断，请重新加载基准')};
  worker.onmessage=e=>{
   const r=e.data;
@@ -81,7 +85,7 @@ function resetWorker(){
  }
 }
 async function load(k,project=null){
- if(k==='hy276'||k==='hy277'){project={sha:known.hy,doc:revisionDoc(k.slice(2))};k='hy'}
+ if(k==='hy276'||k==='hy277'||k==='hy278'){project={sha:known.hy,doc:revisionDoc(k.slice(2))};k='hy'}
  let token=++loadedAt;
  $('#splash').hidden=false;$('#splash b').textContent='正在载入 '+G.names[k];state('载入中','busy');
  try{
@@ -113,7 +117,8 @@ function activate(model,project=null){
  else if(revisionData(doc)){
   selectFit('tongue');
   const detail=new URL(location.href).searchParams.get('view');
-  if(detail==='seatL'||detail==='seatH')operateFit('fitView',detail)
+  if(detail==='earB'||detail==='earA')selectFit(detail==='earB'?'leftEar':'rightEar');
+  else if(detail==='seatL'||detail==='seatH')operateFit('fitView',detail)
  }
 }
 function problem(s){
@@ -242,7 +247,7 @@ $('#file').onchange=async e=>{
   if(pendingDoc&&pendingDoc.sha!==sha){pendingDoc=null;throw Error('指纹不匹配，原件未切换')}
   if(Object.hasOwn(revisionHashes,sha)){const [version,variant]=revisionHashes[sha];await load('hy',{sha:known.hy,doc:revisionDoc(version,variant)});toast('已识别河妖 v'+version.split('').join('.')+' · 装配参数已锁定');return}
   if(k){await load(k);toast('识别为 '+G.names[k]+' 原始件，已关联可编辑特征');return}
-  const w=new Worker(new URL('./worker.js?v=13',import.meta.url),{type:'module'});
+  const w=new Worker(new URL('./worker.js?v=14',import.meta.url),{type:'module'});
   pending('正在检查 STL…');
   w.onmessage=e=>{
    let r=e.data;if(r.type==='phase'){pending(r.s+'…');return}
@@ -354,6 +359,7 @@ function doAction(a){
   toast('请先应用或取消框选原孔');return
  }
  if(what==='mount')return selectFit(k,more[0]==='safe');
+ if(what==='open278')return confirmChange('载入河妖 v2.7.8',()=>load('hy278'));
  if(what==='open277')return confirmChange('载入河妖 v2.7.7',()=>load('hy277'));
  if(what==='open276')return confirmChange('载入河妖 v2.7.6',()=>load('hy276'));
  if(['togglePermit','fitPreset','fitView','edge','shoulder','resetPart'].includes(what))return operateFit(what,k);
@@ -626,9 +632,9 @@ $('#tree').onpointerover=e=>{
 $('#tree').onpointerleave=()=>{hover='';view.request()};
 const key=new URL(location.href).searchParams.get('model');
 const openKey=(()=>{const rev=new URL(location.href).searchParams.get('rev');
- if(!key)return 'hy277';
- if(key==='hy276'||key==='hy277')return key;
- if(key==='hy'&&['276','277'].includes(rev))return 'hy'+rev;
- return Object.hasOwn(known,key)?key:'hy277'
+ if(!key)return 'hy278';
+ if(key==='hy276'||key==='hy277'||key==='hy278')return key;
+ if(key==='hy'&&['276','277','278'].includes(rev))return 'hy'+rev;
+ return Object.hasOwn(known,key)?key:'hy278'
 })();
 load(openKey);

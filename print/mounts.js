@@ -7,7 +7,7 @@ const mode=(id,name)=>'<label>'+name+'<select id="'+id+'"><option value="fixed">
 const chosen=k=>$(k).value==='scale';
 export function mountControls(data,{changed,view,choose}){
  let series='v2',part='back',head=59,side='A',plan,reference='',editedEdge={A:false,B:false};
- const ref=()=>data.series[['v9','v10','v11','v12','v13','v14','v15'].includes(series)?'v10':data.reference[series]];
+ const ref=()=>data.series[['v9','v10','v11','v12','v13','v14','v15','v16'].includes(series)?'v10':data.reference[series]];
  const controls=$('mounts');
  controls.innerHTML='<div class="row"><h2>装配孔</h2><button class="link" id="lockDefaults">恢复原扣</button></div>'+
  '<div id="blankNote" hidden><p>当前零件保留实心锁座，适合转印五金孔位。</p><button id="startSlots" class="primary wide">切换到四槽件</button></div>'+
@@ -57,7 +57,7 @@ export function mountControls(data,{changed,view,choose}){
   const blank=$('cutShape').value==='blank',round=$('cutShape').value==='circle';
   for(const id of ['cutLength','lengthAdd'])$(id).disabled=round;
   $('holeMode').disabled=blank;$('holeOptions').hidden=blank;
-  $('trialWithSlots').hidden=blank||part==='strip'||['v9','v10','v11','v12','v13','v14','v15'].includes(series);
+  $('trialWithSlots').hidden=blank||part==='strip'||['v9','v10','v11','v12','v13','v14','v15','v16'].includes(series);
   $('lockDefaults').hidden=!data.sourceToBlank[series+'-'+part];
  }
  function calc(){
@@ -69,9 +69,9 @@ export function mountControls(data,{changed,view,choose}){
   if(W<.8*s||W>8*s||L<1*s||L>15*s)throw Error('超出可加工区域。当前比例的孔宽范围 '+mm(.8*s)+'–'+mm(8*s)+' mm，总长范围 '+mm(s)+'–'+mm(15*s)+' mm。');
   const cuts=[],locations={},equal=(x,y)=>Math.abs(x-y)<.000001;
   // Keep the approved four-slot surface if the requested cuts already exist exactly.
-  const checked=['v14','v15'].includes(series);
+  const checked=['v14','v15','v16'].includes(series);
   let original=checked?shape!=='circle'&&equal(W,3.6*s)&&equal(L,5.8*s):equal(W,2.6*s)&&equal(L,5.4*s);
-  const {yMin,yMax,gap}=data.bounds,xMax=['v9','v10','v11','v12','v13','v14','v15'].includes(series)?15.25:data.bounds.xMax;
+  const {yMin,yMax,gap}=data.bounds,xMax=['v9','v10','v11','v12','v13','v14','v15','v16'].includes(series)?15.25:data.bounds.xMax;
   if(!checked&&['v9','v10','v11','v12','v13'].includes(series))original=false;
   for(const k of sides){
    const seat=data.sides[k],map=seat.matrix,r=ref()[k];
@@ -105,7 +105,7 @@ export function mountControls(data,{changed,view,choose}){
   if(latest)for(const [id,value] of Object.entries({cutLength:5.8,cutWidth:3.6,pitchA:21,pitchB:21,edgeA:7.6,edgeB:7.6}))$(id).value=value
  }
  function evaluate(a,b,h){
-  if((['v9','v10','v11','v12','v13','v14','v15'].includes(a))!==(['v9','v10','v11','v12','v13','v14','v15'].includes(series)))preset(['v9','v10','v11','v12','v13','v14','v15'].includes(a));
+  if((['v9','v10','v11','v12','v13','v14','v15','v16'].includes(a))!==(['v9','v10','v11','v12','v13','v14','v15','v16'].includes(series)))preset(['v9','v10','v11','v12','v13','v14','v15','v16'].includes(a));
   const r0=data.reference[a];
   series=a;part=b;head=h;
   if(reference!==r0){
@@ -123,7 +123,7 @@ export function mountControls(data,{changed,view,choose}){
   $('mountResult').textContent=summary;$('holeStatus').textContent=summary;
   const modes=['holeMode','pitchMode','edgeMode'];
   for(const [btn,mode] of [['factory','fixed'],['allScaled','scale']]){
-   const exact=modes.every(id=>$(id).value===mode)&&$('cutShape').value==='slot'&&Array.from(controls.querySelectorAll('input')).every(el=>['v9','v10','v11','v12','v13','v14','v15'].includes(series)?Number(el.value)===Number(({cutLength:5.8,cutWidth:3.6,pitchA:21,pitchB:21,edgeA:7.6,edgeB:7.6})[el.id]??el.defaultValue):el.id.startsWith('edge')?!editedEdge[el.id.slice(-1)]:el.value===el.defaultValue);
+   const exact=modes.every(id=>$(id).value===mode)&&$('cutShape').value==='slot'&&Array.from(controls.querySelectorAll('input')).every(el=>['v9','v10','v11','v12','v13','v14','v15','v16'].includes(series)?Number(el.value)===Number(({cutLength:5.8,cutWidth:3.6,pitchA:21,pitchB:21,edgeA:7.6,edgeB:7.6})[el.id]??el.defaultValue):el.id.startsWith('edge')?!editedEdge[el.id.slice(-1)]:el.value===el.defaultValue);
    $(btn).setAttribute('aria-pressed',String(exact))
   }
   redraw();
@@ -135,7 +135,7 @@ export function mountControls(data,{changed,view,choose}){
  function defaults(scaled){
   for(const el of controls.querySelectorAll('input'))el.value=el.defaultValue;
   for(const el of controls.querySelectorAll('select'))el.value=el.id==='cutShape'?'slot':scaled?'scale':'fixed';
-  if(['v9','v10','v11','v12','v13','v14','v15'].includes(series)){preset(true);if(scaled)for(const k of ['holeMode','pitchMode','edgeMode'])$(k).value='scale'}else{editedEdge={A:false,B:false};reference=''}changed()
+  if(['v9','v10','v11','v12','v13','v14','v15','v16'].includes(series)){preset(true);if(scaled)for(const k of ['holeMode','pitchMode','edgeMode'])$(k).value='scale'}else{editedEdge={A:false,B:false};reference=''}changed()
  }
  $('lockDefaults').onclick=$('factory').onclick=()=>defaults(false);
  $('allScaled').onclick=()=>defaults(true);

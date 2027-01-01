@@ -1,5 +1,5 @@
-import {trial} from './trial.js?v=13';
-import {init,run,stl} from './kernel.js?v=13';
+import {trial} from './trial.js?v=14';
+import {init,run,stl} from './kernel.js?v=14';
 import {readSTL,windowAt} from './import.js';
 import {intersections} from './check.js';
 let b,current,revision=-1;

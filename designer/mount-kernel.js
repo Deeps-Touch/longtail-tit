@@ -1,6 +1,6 @@
 import {plus,minus,mul,dot,unit,mix,cross,clamp,rot,dist} from './surface.js';
-import {validateParts,fitTitle,activePart,side,station,fittingFrame,isEar,isSlot,isBand,weight,smooth,slotShape,cutSlot} from './fittings.js?v=13';
-import {changeBlade} from './blade.js?v=13';
+import {validateParts,fitTitle,activePart,side,station,fittingFrame,isEar,isSlot,isBand,weight,smooth,slotShape,cutSlot} from './fittings.js?v=14';
+import {changeBlade} from './blade.js?v=14';
 const fail=why=>{throw Error(why)};
 function moveArc(b,k,p,q){
  const {rail,ids,profile}=b.fittings[k],last=rail.at(-1)[0];

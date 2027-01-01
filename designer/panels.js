@@ -1,6 +1,6 @@
-import {fitDiagram,mountLabels} from './assembly.js?v=13';
+import {fitDiagram,mountLabels} from './assembly.js?v=14';
 import * as G from './surface.js';
-import {types,title} from './constraints.js?v=13';
+import {types,title} from './constraints.js?v=14';
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const ic=x=>'<i data-lucide="'+x+'"></i>';
 export const action=(a,label,icon='',css='line',attr='')=>'<button data-act="'+a+'" class="'+css+'" '+attr+'>'+(icon?ic(icon):'')+label+'</button>';

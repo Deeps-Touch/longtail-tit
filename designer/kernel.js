@@ -1,10 +1,10 @@
-import {drillSlots} from './drill.js?v=13';
-import {prepareFittings} from './mount-kernel.js?v=13';
+import {drillSlots} from './drill.js?v=14';
+import {prepareFittings} from './mount-kernel.js?v=14';
 import {cleanup} from './repair.js';
 import {verifyTopology} from './check.js';
 import start from './lib/manifold.js';
 import {measure,fromPoint,sample} from './surface.js';
-import {assess,fail} from './constraints.js?v=13';
+import {assess,fail} from './constraints.js?v=14';
 import {makeFactory} from './tooling.js';
 let lib;
 export async function init(){

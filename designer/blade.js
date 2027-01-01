@@ -1,6 +1,6 @@
-import {fittingFrame,smooth} from './fittings.js?v=13';
+import {fittingFrame,smooth} from './fittings.js?v=14';
 import {clamp,minus,len,mix,plus,mul} from './surface.js';
-import {shoulder,restoreLip} from './shoulder.js?v=13';
+import {shoulder,restoreLip} from './shoulder.js?v=14';
 const W=24.05,K=2.25226;
 const tx=[0,4,8,12,16,18,21.5,W],tz=[4.40,4.396,4.335,4.10,3.72,3.54,3.36,3.30];
 function h(i){return tx[i+1]-tx[i]}

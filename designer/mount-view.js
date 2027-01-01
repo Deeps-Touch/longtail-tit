@@ -1,6 +1,6 @@
 import * as G from './surface.js';
-import {fitKeys,fitTitle,neutral,activePart,isEar,isSlot,isBand,bandFrame,slotShape,fittingFrame,station,earLine,side,numberRanges,kindOf} from './fittings.js?v=13';
-import {bladeShape} from './blade.js?v=13';
+import {fitKeys,fitTitle,neutral,activePart,isEar,isSlot,isBand,bandFrame,slotShape,fittingFrame,station,earLine,side,numberRanges,kindOf} from './fittings.js?v=14';
+import {bladeShape} from './blade.js?v=14';
 const {plus,minus,mul,unit,cross,dist,dot,clamp}=G;
 export function locateMount(b,xyz){
  if(!b.fittings||!xyz)return '';
