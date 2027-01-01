@@ -519,7 +519,8 @@
     "v7": "v2",
     "v8": "v2",
     "v9": "v2",
-    "v10": "v2"
+    "v10": "v2",
+    "v11": "v2"
   },
   "blanks": {
     "v1-light-blank": {
@@ -675,6 +676,20 @@
       ],
       "cm3": 575.341125,
       "bytes": 5390832
+    },
+    "v12-back-blank": {
+      "url": "../viewer/files/hoyo273blank.bin",
+      "hash": "a61d84211f3756e0edb282c291cbf9a7232e50d6d3e282c9f74c0c90e3ed05ad",
+      "stl": "64ad05829b4cd7eac7b8bdb863b7aa6f48bb7451db77ec440c956ccf28ecb82e",
+      "faces": 600326,
+      "vertices": 300027,
+      "size": [
+        231.7978515625,
+        292.7664031982422,
+        225.10857391357422
+      ],
+      "cm3": 575.294436,
+      "bytes": 5390669
     }
   },
   "sourceToBlank": {
@@ -692,6 +707,7 @@
     "v7-back": "v7-back-blank",
     "v8-back": "v8-back-blank",
     "v9-back": "v10-back-blank",
-    "v10-back": "v11-back-blank"
+    "v10-back": "v11-back-blank",
+    "v11-back": "v12-back-blank"
   }
 }
