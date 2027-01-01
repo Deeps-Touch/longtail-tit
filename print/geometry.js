@@ -16,7 +16,7 @@ export function orient(P,scale,r,out=null){
 }
 export async function loadMesh(spec){
  const remote='https://deeps-touch.github.io/splat-atlas/print/';
- const r=await fetch(/hoyo27(?:[234](?:blank)?)?\.bin|v(?:5|10)-back-blank\.bin/.test(spec.url)?spec.url:new URL(spec.url.replace(/^\.\.\/print\//,''),remote));
+ const r=await fetch(/hoyo27(?:[2345](?:blank)?)?\.bin|v(?:5|10)-back-blank\.bin/.test(spec.url)?spec.url:new URL(spec.url.replace(/^\.\.\/print\//,''),remote));
  if(!r.ok)throw Error('无法读取零件文件，请检查网络后重试');
  const data=await r.arrayBuffer();
  if(data.byteLength!==spec.bytes)throw Error('文件长度不符，请重新载入');

@@ -1,5 +1,5 @@
-import {contents,link,comparison,filesFor} from './catalog.js?v=hy274';
-import {viewsFor} from './catalog.js?v=hy274';
+import {contents,link,comparison,filesFor} from './catalog.js?v=hy275';
+import {viewsFor} from './catalog.js?v=hy275';
 import {mount} from './scene.js?v=1711';
 import {lighting} from '../lighting.js?v=1711';
 import {focus,configure,scaledInfo,measuring} from './fit.js?v=1711';
@@ -84,7 +84,7 @@ function drawer(page='tools'){
  const about='<div class="name"><h3>'+esc(name())+'</h3><img src="../mark.svg" alt=""></div>';
  const qs='<div class="chips">'+['low','high'].map(v=>'<button data-quality="'+v+'" aria-pressed="'+(quality===v)+'">'+(v==='low'?'流畅预览':'高清预览')+'</button>').join('')+'</div>';
  const note='<p>'+esc(item.description)+'</p>';
- const reports=item.isZL&&item.variant==='back'?'../docs/refine1711.html':item.isZL&&['scan3','v1710'].includes(item.variant)?'../docs/refine1710.html':item.variant==='v30'?'../swap/':item.variant==='v29'?'/splat-atlas/docs/hoyo273.html':item.variant==='v28'?'/splat-atlas/docs/hoyo272.html':item.detachable?'../docs/lock17.html':item.isZL?(['v16','solid','strip'].includes(item.variant)?'../docs/fair.html':['v14','v13','v14b'].includes(item.variant)?'../docs/rib.html':item.variant==='scan2'?'../docs/splat-v2.html':'../#docs/zhuoliang'):'../#docs/run-'+item.id;
+ const reports=item.isZL&&item.variant==='back'?'../docs/refine1711.html':item.isZL&&['scan3','v1710'].includes(item.variant)?'../docs/refine1710.html':item.variant==='v31'?'../swap/':item.variant==='v30'?'/splat-atlas/docs/hoyo274.html':item.variant==='v29'?'/splat-atlas/docs/hoyo273.html':item.variant==='v28'?'/splat-atlas/docs/hoyo272.html':item.detachable?'../docs/lock17.html':item.isZL?(['v16','solid','strip'].includes(item.variant)?'../docs/fair.html':['v14','v13','v14b'].includes(item.variant)?'../docs/rib.html':item.variant==='scan2'?'../docs/splat-v2.html':'../#docs/zhuoliang'):'../#docs/run-'+item.id;
  if(page==='tools'){
   box.innerHTML=about+qs+'<div class="grid">'+
   (!item.scan?action('light','sun','背景与布光')+action('measure','ruler','两点测量'):'')+
@@ -92,11 +92,11 @@ function drawer(page='tools'){
   action('quiet','eye-off','纯享模式')+action('full','maximize',document.fullscreenElement?'退出全屏':'浏览器全屏')+
   action('share','link','分享机位')+action('download','download','下载原件')+
   (!item.scan?(item.isZL?action('fit','scaling','头围与尺寸'):go(work(),'scaling','头围与尺寸'))+action('slice','layers','切片与打印'):'')+primary+
-  '</div><div class="section"><h3>更多资料</h3><div class="grid">'+go(reports,'book-open',['v28','v29','v30'].includes(item.variant)?'锁舌改动':item.isZL?'工作报告':'版本提示词')+go('../#ai','sparkles','给 AI 的资料')+
+  '</div><div class="section"><h3>更多资料</h3><div class="grid">'+go(reports,'book-open',['v28','v29','v30','v31'].includes(item.variant)?'锁舌改动':item.isZL?'工作报告':'版本提示词')+go('../#ai','sparkles','给 AI 的资料')+
   (item.isZL?go('../gscompare/','orbit','高斯对照')+go('../#photos','images','实物相册'):go('../#docs/hoyo-report','book-open','项目报告')+go('../#work/'+item.id,'box','原版预览'))+
   '</div></div>';
  }else if(page==='info'){
-  box.innerHTML=about+note+details()+'<div class="grid">'+go(reports,'file-text',['v28','v29','v30'].includes(item.variant)?'锁舌改动':item.isZL?'工作报告':'版本提示词')+go(comparisonURL,'columns-2','版本对比')+action('download','download','下载原件','full primary')+'</div>'+
+  box.innerHTML=about+note+details()+'<div class="grid">'+go(reports,'file-text',['v28','v29','v30','v31'].includes(item.variant)?'锁舌改动':item.isZL?'工作报告':'版本提示词')+go(comparisonURL,'columns-2','版本对比')+action('download','download','下载原件','full primary')+'</div>'+
   '<div class="section"><h3>操作</h3><p>拖动旋转，滚轮或双指缩放。右键拖动或双指移动可平移。键盘左右切换视角，H 隐藏工具，Esc 返回。</p></div>';
  }else if(page==='fit'){
   box.innerHTML=about+'<p>以 59 cm 为基准。筒耳和两侧安装孔保留原配合尺寸，整壳与装配带分别适配。</p>'+
@@ -232,9 +232,9 @@ async function start(){
  try{
   library=await contents();
   const model=q.get('model')||'zhuoliang',hy=model.startsWith('hoyo');
-  const v=q.get('variant')||(hy&&model.includes('-')?model.slice(-3):hy?'v30':'back');
+  const v=q.get('variant')||(hy&&model.includes('-')?model.slice(-3):hy?'v31':'back');
   const variant=({fair:'v16',zl1711:'back',zl1710:'v1710',zl17:'v179',smooth:'solid',trial:'strip',rib:'v14',plain:'v13',band:'v14b'})[v]||v;
-  item=library.find(i=>i.isZL!==hy&&i.variant===variant)||library.find(i=>i.id===v)||library.find(i=>i.variant===(hy?'v30':'back'));
+  item=library.find(i=>i.isZL!==hy&&i.variant===variant)||library.find(i=>i.id===v)||library.find(i=>i.variant===(hy?'v31':'back'));
   if(item.variant==='scan3'&&!q.has('quality')&&(matchMedia('(min-width: 980px) and (pointer: fine)').matches && !navigator.connection?.saveData))quality='high';
   if(!pure&&startTool==='measure'&&!item.scan)quality='high';
   $('version').innerHTML=['灼凉后壳','河妖后壳'].map(f=>'<optgroup label="'+f+'">'+library.filter(i=>i.family===f).map(i=>'<option value="'+i.id+'">'+esc((i.isZL?'灼凉 · ':'河妖 · ')+i.label)+'</option>').join('')+'</optgroup>').join('');

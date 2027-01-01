@@ -1,19 +1,19 @@
 import {lighting} from '../lighting.js?v=1711';
 import {mount} from '../scene.js?v=1711';
-import {loadMesh} from '../print/geometry.js?v=hy274';
+import {loadMesh} from '../print/geometry.js?v=hy275';
 import {heat,palette} from './heat.js?v=69';
 import {Vector3} from 'three';
 
 const $=id=>document.getElementById(id), all=q=>[...document.querySelectorAll(q)];
 const params=new URLSearchParams(location.search), prefix='hoyo-backshell-';
 const zl=params.get('model')==='zhuoliang';
-const pieces={v12:'v1-back',v14:'v1-light',v16:'v2-back',v17:'v2-light',v18:'v2-balance',v20:'v3-back',v21:'v4-back',v22:'v5-back',v23:'v5-back',v24:'v6-back',v25:'v7-back',v26:'v8-back',v27:'v9-back',v28:'v10-back',v29:'v11-back',v30:'v12-back'};
+const pieces={v12:'v1-back',v14:'v1-light',v16:'v2-back',v17:'v2-light',v18:'v2-balance',v20:'v3-back',v21:'v4-back',v22:'v5-back',v23:'v5-back',v24:'v6-back',v25:'v7-back',v26:'v8-back',v27:'v9-back',v28:'v10-back',v29:'v11-back',v30:'v12-back',v31:'v13-back'};
 const wall={v12:'3.50',v14:'3.15',v16:'3.50',v17:'3.15',v18:'3.30',v20:'3.50',v21:'3.50',v22:'3.50',v23:'3.50',v24:'2.00',v25:'2.38',v26:'2.14',v27:'3.50',v28:'3.50',v29:'3.50',v30:'3.50'};
-const short={v10:'实拍',v11:'装配',v12:'原厚',v13:'试条',v14:'轻量',v15:'十二组',v16:'原厚',v17:'轻量',v18:'均衡',v19:'装配',v20:'凹刻',v21:'笔画精修',v22:'字形精修',v23:'四槽裸壳',v24:'超轻版',v25:'锋翼',v26:'锋翼R',v27:'原版｜锁扣修复',v28:'锁舌直边',v29:'锁舌双阶',v30:'锁舌内退'};
+const short={v10:'实拍',v11:'装配',v12:'原厚',v13:'试条',v14:'轻量',v15:'十二组',v16:'原厚',v17:'轻量',v18:'均衡',v19:'装配',v20:'凹刻',v21:'笔画精修',v22:'字形精修',v23:'四槽裸壳',v24:'超轻版',v25:'锋翼',v26:'锋翼R',v27:'原版｜锁扣修复',v28:'锁舌直边',v29:'锁舌双阶',v30:'锁舌内退',v31:'舌背及窄棱精修'};
 const zshort={back:'尾弧与加强筋精修',v1710:'尾尖与锁座精修',v179:'锁扣修复',v16:'修边四槽',solid:'修边无槽',strip:'修边装配带',v14:'中筋四槽',v13:'中筋无槽',v14b:'中筋装配带',v12:'初版四槽',v11:'初版无槽',v10b:'初版试条',scan3:'全 RAW 高斯',scan2:'优化高斯',scan:'实拍高斯'};
 const zversion={back:'v1.7.11',v1710:'v1.7.10',v179:'v1.7.9',v16:'v1.6',solid:'v1.5',strip:'v1.6b',v14:'v1.4',v13:'v1.3',v14b:'v1.4b',v12:'v1.2',v11:'v1.1',v10b:'v1.0b',scan3:'v1.0d',scan2:'v1.0c',scan:'v1.0'};
 const inspect=k=>'../inspect/?model='+(zl?'zhuoliang':'hoyo')+'&variant='+k;
-const fmt=k=>zl?zversion[k]:k==='v30'?'v2.7.4':k==='v29'?'v2.7.3':k==='v28'?'v2.7.2':k==='v27'?'v2.7.1':k.slice(0,2)+'.'+k[2], num=(v,n=2)=>v.toFixed(n), signed=v=>v===0?'0.00':(v>0?'+':'−')+(Math.abs(v)<.0005?'<0.001':num(Math.abs(v),Math.abs(v)<.01?3:2));
+const fmt=k=>zl?zversion[k]:k==='v31'?'v2.7.5':k==='v30'?'v2.7.4':k==='v29'?'v2.7.3':k==='v28'?'v2.7.2':k==='v27'?'v2.7.1':k.slice(0,2)+'.'+k[2], num=(v,n=2)=>v.toFixed(n), signed=v=>v===0?'0.00':(v>0?'+':'−')+(Math.abs(v)<.0005?'<0.001':num(Math.abs(v),Math.abs(v)<.01?3:2));
 const pressed=(el,state)=>el.setAttribute('aria-pressed',String(state));
 const presets=zl?[
  ['整体',[.26,-.41,-.244],[0,0,.096]],['内腔',[0,.025,.751],[0,-.007,.096]],['外壁',[.01,-.05,-.472],[0,0,.096]],
@@ -22,8 +22,8 @@ const presets=zl?[
 ]:[
  ['整体',[.3216,.2211,.62444]],['内腔',[0,0,.662]],['外壁',[-.2814,.1876,-.62176]],
  ['壳顶',[0,.03,-.37],[0,0,-.145]],['字牌',[.000276,-.0265,.0435],[.000276,-.134848,.021662]],
- ['锁座',[-.241,-.043,.126],[-.108,0,.048]],['凸台',[.009,-.028,.061],[0,.132,.016]],['左舌根',[-.056,.063,.108],[-.024,.133,.052]],['右舌根',[.056,.063,.108],[.024,.133,.052]],['锁舌全貌',[0,-.055,.117],[0,.135,.056]],["左台阶", [-0.06, 0.08, 0.1], [-0.039, 0.132, 0.051]],["右台阶", [0.06, 0.08, 0.1], [0.039, 0.132, 0.051]],["台阶近看", [-0.046, 0.101, 0.083], [-0.03, 0.133, 0.051]],["左孔缘", [-0.022, 0.066, 0.008], [-0.039, 0.134, -0.01]],["右孔缘", [0.022, 0.066, 0.008], [0.039, 0.134, -0.012]],["舌顶弧线", [0, 0.042, 0.087], [0, 0.128, 0.066]],["装入方向", [-9.6e-05, 0.055795, 0.208729], [-7.4e-05, 0.134778, 0.055937]],["前脸贴合面", [-0.046, 0.097, 0.122], [-0.031, 0.135, 0.054]],["锁舌侧看", [-0.094, 0.111, 0.074], [-0.017, 0.131, 0.061]]];
-const state={a:zl?'back':'v29',b:zl?'v1710':'v30',mode:'split',sync:true,spin:false,last:0};
+ ['锁座',[-.241,-.043,.126],[-.108,0,.048]],['凸台',[.009,-.028,.061],[0,.132,.016]],['左舌根',[-.056,.063,.108],[-.024,.133,.052]],['右舌根',[.056,.063,.108],[.024,.133,.052]],['锁舌全貌',[0,-.055,.117],[0,.135,.056]],["左台阶", [-0.06, 0.08, 0.1], [-0.039, 0.132, 0.051]],["右台阶", [0.06, 0.08, 0.1], [0.039, 0.132, 0.051]],["台阶近看", [-0.046, 0.101, 0.083], [-0.03, 0.133, 0.051]],["左孔缘", [-0.022, 0.066, 0.008], [-0.039, 0.134, -0.01]],["右孔缘", [0.022, 0.066, 0.008], [0.039, 0.134, -0.012]],["舌顶弧线", [0, 0.042, 0.087], [0, 0.128, 0.066]],["装入方向", [-9.6e-05, 0.055795, 0.208729], [-7.4e-05, 0.134778, 0.055937]],["前脸贴合面", [-0.046, 0.097, 0.122], [-0.031, 0.135, 0.054]],["锁舌侧看", [-0.094, 0.111, 0.074], [-0.017, 0.131, 0.061]],["右侧凸棱", [0.049654, 0.076483, 0.050575], [0.039906, 0.132424, 0.051348]],["左侧凸棱", [-0.050344, 0.07693, 0.050792], [-0.040093, 0.132782, 0.051522]],["沿舌尖仰看", [-0.000261, 0.03799, 0.169132], [-8.4e-05, 0.132083, 0.056795]],["舌尖厚度", [0, 0.081, 0.147], [0, 0.128, 0.068]]];
+const state={a:zl?'back':'v30',b:zl?'v1710':'v31',mode:'split',sync:true,spin:false,last:0};
 let booth,library={},parts={},maps={},peak,guard=false,timer;
 const slots=[], poses=[null,null], stage=$('stage'),curtain=$('curtain');
 const key=()=>state.a+'-'+state.b;
@@ -80,7 +80,7 @@ function stop(i){
  s.ctrl.abort();s.host.replaceChildren();delete s.host.dataset.loaded;s.out.textContent='';slots[i]=null
 }
 async function distances(dataKey,stat,signal){
- const response=await fetch((zl?'maps/zhuoliang/':['v27-v28','v28-v27','v28-v29','v29-v28','v29-v30','v30-v29'].includes(dataKey)?'maps/':'https://deeps-touch.github.io/splat-atlas/compare/maps/')+dataKey+'.bin?v=1711',{signal});
+ const response=await fetch((zl?'maps/zhuoliang/':['v27-v28','v28-v27','v28-v29','v29-v28','v29-v30','v30-v29','v30-v31','v31-v30'].includes(dataKey)?'maps/':'https://deeps-touch.github.io/splat-atlas/compare/maps/')+dataKey+'.bin?v=1711',{signal});
  if(!response.ok)throw Error('未能下载差异数据');
  const data=await response.arrayBuffer();
  if(data.byteLength!==stat.bytes)throw Error('数据长度不符');
@@ -132,10 +132,10 @@ function detail(side,k){
  const item=library[k],spec=parts[pieces[k]];
  const el=$('meta'+side);
  el.innerHTML='<div class="row"><span class="tag '+side.toLowerCase()+'">'+side+'</span><span></span>'+
- (k==='v30'||k==='back'?'<span class="pill">★ 推荐</span>':'')+'<a href="'+inspect(k)+'">单独看 ↗</a></div><p></p>';
+ (k==='v31'||k==='back'?'<span class="pill">★ 推荐</span>':'')+'<a href="'+inspect(k)+'">单独看 ↗</a></div><p></p>';
  el.querySelector('.tag+span').textContent=item.variant;
  el.querySelector('p').textContent=item.description.replace(/^★ 首选(?:试制|还原)。/,'');
- if(spec)el.insertAdjacentHTML('beforeend','<div class="metrics">'+metric('净体积',num(spec.cm3)+' cm³')+ (wall[k]?metric('面板设计薄区',wall[k]+' mm'):metric('三角面数',spec.faces.toLocaleString('zh-CN')))+'</div><p>外包尺寸 '+spec.size.map(v=>num(v,1)).join(' × ')+' mm</p>')
+ if(spec)el.insertAdjacentHTML('beforeend','<div class="metrics">'+metric('净体积',num(spec.cm3)+' cm³')+ (k==='v31'?metric('舌尖厚度 · 中央 / 两端','4.40 / 3.30 mm'):wall[k]?metric('面板设计薄区',wall[k]+' mm'):metric('三角面数',spec.faces.toLocaleString('zh-CN')))+'</div><p>外包尺寸 '+spec.size.map(v=>num(v,1)).join(' × ')+' mm</p>')
 }
 function explain(){
  const {a,b,mode}=state,sa=parts[pieces[a]],sb=parts[pieces[b]],stat=maps[mapKey()];
@@ -167,7 +167,7 @@ function explain(){
    if([a,b].includes('v26'))info+='<p>锋翼R 设有 74 个通风孔。面板设计厚度 2.14 mm。主筋设计厚度 5.40 mm。切换「内腔」比较筋条与开孔。请以实物试验评估承载和扣合。</p>';
    info+='<p>热图测量 B 壳各顶点到 A 壳表面的距离。孔洞、边缘等处在交换方向后可能有很大差异。体积变化不能直接换算成承载能力。</p>';
    if([a,b].includes('v23'))info+='<p>v2.3 使用 v2.2 的同一份打印裸壳，五金不计入比较。</p>';
-  }else if([a,b].includes('v30')){info+='<p>选择「装入方向」从舌顶看两侧台差，再用「前脸贴合面」和「锁舌侧看」检查舌片位置。舌片向内退，伸出长度保持不变。v2.7.4 与 v2.7.3 的热图按裸壳计算。<a href="../swap/">修订说明 ↗</a></p>'}else if([a,b].includes('v29')){info+='<p>选择「左台阶」「右台阶」或「台阶近看」，检查窄台面、第二道转折和外端渐收。选择「左孔缘」「右孔缘」和「舌顶弧线」复核细节。v2.7.3 与 v2.7.2 的热图按裸壳计算。<a href="/splat-atlas/docs/hoyo273.html">修订说明 ↗</a></p>'}else if([a,b].includes('v28')){info+='<p>选择「左舌根」「右舌根」查看直壁，选择「锁舌全貌」查看整体。v2.7.2 与 v2.7.1 的孔距均为 21 mm，热图按裸壳计算。<a href="/splat-atlas/docs/hoyo272.html">修订说明 ↗</a></p>'}else if([a,b].includes('v27')){info+='<p>v2.7.1 孔距统一为 21 mm，槽宽 3.6 mm。对比显示裸壳。</p>'}else if([a,b].includes('v23')){
+  }else if([a,b].includes('v31')){info+='<p>选择「舌尖厚度」观察舌背由中央向两端渐薄的形状，尺寸取圆角前的截面。沿「装入方向」检查贴合面，再近看「右侧凸棱」和「左侧凸棱」。v2.7.5 与 v2.7.4 的热图按裸壳计算。<a href="../swap/">修订说明 ↗</a></p>'}else if([a,b].includes('v30')){info+='<p>选择「装入方向」从舌顶看两侧台差，再用「前脸贴合面」和「锁舌侧看」检查舌片位置。舌片向内退，伸出长度保持不变。v2.7.4 与 v2.7.3 的热图按裸壳计算。<a href="/splat-atlas/docs/hoyo274.html">修订说明 ↗</a></p>'}else if([a,b].includes('v29')){info+='<p>选择「左台阶」「右台阶」或「台阶近看」，检查窄台面、第二道转折和外端渐收。选择「左孔缘」「右孔缘」和「舌顶弧线」复核细节。v2.7.3 与 v2.7.2 的热图按裸壳计算。<a href="/splat-atlas/docs/hoyo273.html">修订说明 ↗</a></p>'}else if([a,b].includes('v28')){info+='<p>选择「左舌根」「右舌根」查看直壁，选择「锁舌全貌」查看整体。v2.7.2 与 v2.7.1 的孔距均为 21 mm，热图按裸壳计算。<a href="/splat-atlas/docs/hoyo272.html">修订说明 ↗</a></p>'}else if([a,b].includes('v27')){info+='<p>v2.7.1 孔距统一为 21 mm，槽宽 3.6 mm。对比显示裸壳。</p>'}else if([a,b].includes('v23')){
    info+='<p>v2.3 是 v2.2 的无五金展示版。差异热图沿用同一份裸壳网格，金属件不计入体积或表面距离。可选「字牌」查看刻槽，或选「锁座」观察安装孔。</p>'
   }else if([a,b].includes('v22')){
    const other=a==='v22'?b:a;
@@ -235,7 +235,7 @@ function drag(e){const r=stage.getBoundingClientRect();slide(100*(e.clientX-r.le
 function init(){
  booth=lighting({parent:document.body,menu:document.querySelector('header'),getScenes:()=>[live(0),live(1)],compare:true});
  $('family').value=zl?'zhuoliang':'hoyo';
- $('family').onchange=()=>{location.search=$('family').value==='zhuoliang'?'?model=zhuoliang&a=back&b=v1710':'?model=hoyo&a=v29&b=v30'};
+ $('family').onchange=()=>{location.search=$('family').value==='zhuoliang'?'?model=zhuoliang&a=back&b=v1710':'?model=hoyo&a=v30&b=v31'};
  const blend=$('blend');
  const blendUpdate=()=>{stage.style.setProperty('--mix',+blend.value/100);blend.nextElementSibling.textContent='B '+blend.value+'%'};
  if(params.has('blend')&&Number.isFinite(+params.get('blend')))blend.value=params.get('blend');
@@ -253,7 +253,7 @@ function init(){
  all('button[data-mode]').forEach(btn=>btn.onclick=()=>{state.mode=btn.dataset.mode;render()});
  all('[data-pair]').forEach(btn=>btn.onclick=()=>{
   [state.a,state.b]=btn.dataset.pair.split(',').map(n=>zl?n:'v'+n);
-  if(!maps[mapKey()]&&state.mode==='heat')state.mode='wipe';if(zl)preset(btn.dataset.focus?+btn.dataset.focus:0);else if(btn.dataset.pair==='29,30')preset(16);else if(btn.dataset.pair==='28,29')preset(10);else if(btn.dataset.pair==='27,28')preset(7);else if(btn.dataset.pair==='22,23')preset(5);else if(['16,20','20,21','21,22'].includes(btn.dataset.pair))preset(4);else preset(0);render()
+  if(!maps[mapKey()]&&state.mode==='heat')state.mode='wipe';if(zl)preset(btn.dataset.focus?+btn.dataset.focus:0);else if(btn.dataset.pair==='30,31')preset(16);else if(btn.dataset.pair==='29,30')preset(16);else if(btn.dataset.pair==='28,29')preset(10);else if(btn.dataset.pair==='27,28')preset(7);else if(btn.dataset.pair==='22,23')preset(5);else if(['16,20','20,21','21,22'].includes(btn.dataset.pair))preset(4);else preset(0);render()
  });
  presets.forEach(([name],i)=>{const btn=document.createElement('button');btn.textContent=name;btn.onclick=()=>preset(i);$('presets').append(btn)});
  $('home').onclick=()=>preset(0);$('spin').onclick=()=>{mark(-1);spin(!state.spin)};
@@ -278,7 +278,7 @@ function init(){
   try{await navigator.clipboard.writeText(url.href);message('对比链接已复制')}catch{prompt('复制对比链接',url.href)}
  };
  const p=(params.get('view')||'').split(',').map(Number);
- if(!zl&&p.length===6&&Math.abs(p[1]+.0265)<.00001&&Math.abs(p[4]+.134848)<.00001)preset(4);else if(p.length===6&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<6)&&Math.hypot(...p.slice(0,3).map((v,i)=>v-p[i+3]))>.01)go(p);else preset(!zl&&['v29-v30','v30-v29'].includes(key())?16:!zl&&['v28-v29','v29-v28'].includes(key())?10:!zl&&['v27-v28','v28-v27'].includes(key())?7:zl&&['back-v1710','v1710-back','back-scan3','scan3-back'].includes(key())?7:zl&&[state.a,state.b].includes('back')&&[state.a,state.b].includes('v12')?1:fittingsPair()?5:['v21-v22','v22-v21'].includes(mapKey())?4:0);
+ if(!zl&&p.length===6&&Math.abs(p[1]+.0265)<.00001&&Math.abs(p[4]+.134848)<.00001)preset(4);else if(p.length===6&&p.every(v=>Number.isFinite(v)&&Math.abs(v)<6)&&Math.hypot(...p.slice(0,3).map((v,i)=>v-p[i+3]))>.01)go(p);else preset(!zl&&['v30-v31','v31-v30'].includes(key())?16:!zl&&['v29-v30','v30-v29'].includes(key())?16:!zl&&['v28-v29','v29-v28'].includes(key())?10:!zl&&['v27-v28','v28-v27'].includes(key())?7:zl&&['back-v1710','v1710-back','back-scan3','scan3-back'].includes(key())?7:zl&&[state.a,state.b].includes('back')&&[state.a,state.b].includes('v12')?1:fittingsPair()?5:['v21-v22','v22-v21'].includes(mapKey())?4:0);
  slide(params.has('at')&&Number.isFinite(+params.get('at'))?+params.get('at'):50);
  render();
  if(state.mode==='heat'&&Array.from($('maximum').options).some(o=>o.value===params.get('max'))){$('maximum').value=params.get('max');scale()}
@@ -336,9 +336,9 @@ async function zhuoliang(){
 async function json(path){const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 try{
  if(zl){await zhuoliang();init()}else{
- const [catalog,specs,summary]=await Promise.all([json('../catalog.json?v=hy274'),json('../print/models/parts.json?v=hy274'),json('maps/summary.json?v=1711')]);
- parts=specs;maps={...summary,...await json('maps/hoyo274.json?v=hy274'),...await json('maps/hoyo273.json?v=hy274'),...await json('maps/hoyo272.json?v=hy274')};
- for(const item of catalog.items)if(item.id.startsWith(prefix)&&Object.hasOwn(short,item.id.slice(prefix.length)))library[item.id.slice(prefix.length)]=item.detachable?{...item,detachable:false,lite:'viewer/files/'+(item.id.endsWith('v30')?'hoyo274':item.id.endsWith('v29')?'hoyo273':item.id.endsWith('v28')?'hoyo272':'hoyo27')+'bare.glb',src:'viewer/files/'+(item.id.endsWith('v30')?'hoyo274':item.id.endsWith('v29')?'hoyo273':item.id.endsWith('v28')?'hoyo272':'hoyo27')+'bare.glb'}:item;
+ const [catalog,specs,summary]=await Promise.all([json('../catalog.json?v=hy275'),json('../print/models/parts.json?v=hy275'),json('maps/summary.json?v=1711')]);
+ parts=specs;maps={...summary,...await json('maps/hoyo275.json?v=hy275'),...await json('maps/hoyo274.json?v=hy275'),...await json('maps/hoyo273.json?v=hy275'),...await json('maps/hoyo272.json?v=hy275')};
+ for(const item of catalog.items)if(item.id.startsWith(prefix)&&Object.hasOwn(short,item.id.slice(prefix.length)))library[item.id.slice(prefix.length)]=item.detachable?{...item,detachable:false,lite:'viewer/files/'+(item.id.endsWith('v31')?'hoyo275':item.id.endsWith('v30')?'hoyo274':item.id.endsWith('v29')?'hoyo273':item.id.endsWith('v28')?'hoyo272':'hoyo27')+'bare.glb',src:'viewer/files/'+(item.id.endsWith('v31')?'hoyo275':item.id.endsWith('v30')?'hoyo274':item.id.endsWith('v29')?'hoyo273':item.id.endsWith('v28')?'hoyo272':'hoyo27')+'bare.glb'}:item;
  // A newer catalog can arrive before the model or map files.
  // Keep optional versions out of the picker until the matching data exist.
  for(const k of ['v20','v21','v22','v23','v24','v25','v26']){
