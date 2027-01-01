@@ -264,5 +264,19 @@
     ],
     "cm3": 574.1328,
     "bytes": 5482128
+  },
+  "v10-back": {
+    "url": "../viewer/files/hoyo272.bin",
+    "hash": "d6c603ac4a06c7d60528add986a76c07fcac2a2cc9f302ebea582baaf03440f4",
+    "stl": "d59ff05bdff49647eafb5e80bdc6b64f7295bf7114b83327b7a3f3f09ea1984e",
+    "faces": 601794,
+    "vertices": 300753,
+    "size": [
+      231.7978515625,
+      292.7664031982422,
+      225.10857391357422
+    ],
+    "cm3": 575.088031,
+    "bytes": 5404734
   }
 }

@@ -1,9 +1,9 @@
 import {setupSplit} from './splitPanel.js?v=63';
 let splitLab;
 import {profiles,materialPanel,costingLines} from './materials.js?v=59';
-import {mountControls} from './mounts.js?v=173';
+import {mountControls} from './mounts.js?v=hy272';
 import {createViewport} from './viewport.js?v=59';
-import {orient,layerZ,loadMesh} from './geometry.js?v=173';
+import {orient,layerZ,loadMesh} from './geometry.js?v=hy272';
 import {slice,draw,svg} from './slicer.js';
 import {zip} from './export.js';
 const $=id=>document.getElementById(id), val=id=>$(id).value, set=(id,v)=>$(id).value=v, put=(id,v)=>$(id).textContent=v,
@@ -51,7 +51,7 @@ const engraved={
  v5:{label:'v2.2',pair:['v21','v22']},
  v6:{label:'v2.4',pair:['v23','v24']},
  v7:{label:'v2.5',pair:['v24','v25']},
- v9:{label:'v2.7.1',pair:['v23','v27']},v8:{label:'v2.6',pair:['v25','v26']}
+ v10:{label:'v2.7.2',pair:['v27','v28']},v9:{label:'v2.7.1',pair:['v23','v27']},v8:{label:'v2.6',pair:['v25','v26']}
 };
 function fromBare(){return series==='v5'&&(!params.has('origin')||params.get('origin')==='v23')}
 function label(){
@@ -65,7 +65,7 @@ function compareLink(){
  const [a,b]=fromBare()?['v22','v23']:engraved[series]?engraved[series].pair:series==='v2'?['v16',part==='light'?'v17':'v18']:['v12',part==='light'?'v14':'v16'];
  const offline=location.protocol==='file:'||!!globalThis.hoyoParts;
  const base=offline?'https://deeps-touch.github.io/splat-atlas/':'../';
- const version=v=>v.slice(0,2)+'.'+v.slice(2);
+ const version=v=>v==='v28'?'v2.7.2':v==='v27'?'v2.7.1':v.slice(0,2)+'.'+v.slice(2);
  const link=$('compare');
  link.href=base+(offline?'compare/?a=':'compare/?model=hoyo&a=')+a+'&b='+b;
  link.title='在线对比整壳 '+version(a)+' 与 '+version(b)+(offline?'（需联网）':'');
@@ -232,7 +232,7 @@ function updateShape(){
  if(part==='light'||part==='balance')pairs.push(['面板名义薄区',((part==='balance'?3.30:3.15)*scale).toFixed(2)+' mm']);
  if(!solid)pairs.push(...assemblyRows(g));
  $('fitData').innerHTML=txt(pairs);
- put('hardware',(solid?'锁座留实，请对照原件转印孔位。':'孔位按各侧锁座独立计算。原件孔位被五金遮挡，建议先用留实条转印。')+(engraved[series]?' 此版与复核版共用试条。':' 请用同版试条。')+(Math.abs(scale-1)>1e-6?' 改头围后，两侧锁座跨度和前脸接口会变化。':''));
+ put('hardware',(solid?'锁座留实，请对照原件转印孔位。':'孔位按各侧锁座独立计算。原件孔位被五金遮挡，建议先用留实条转印。')+(['v9','v10'].includes(series)?' 旧版试条只能核对围度。':engraved[series]?' 此版与复核版共用试条。':' 请用同版试条。')+(Math.abs(scale-1)>1e-6?' 改头围后，两侧锁座跨度和前脸接口会变化。':''));
  updateMachine();layers(true)
 }
 function updateMachine(){
@@ -248,7 +248,7 @@ function summarize(){
  if(!ready||pending)return;
  const vol=spec.cm3*scale**3,t=costing.estimate(vol);put('densityEcho',val('density'));
  $('summary').innerHTML=txt([['版本',label()],['零件',sel('part')],['头围',num(head,4)+' cm'],['壳体比例',num(scale*100,4)+'%'],...assemblyRows(geometryPlan),['尺寸 mm',line(ext,2)],['净体积',vol.toFixed(2)+' cm³'],['实心等效 · 单件',t.solidG.toFixed(1)+' g'],...costing.drawCost(t),['机型',sel('printer')],['材料',sel('material')],['层高与层数',num(layerHeight,4)+' mm · '+N+' 层'],...(range.distance!=null?[['选点距离',range.distance.toFixed(2)+' mm']]:[])]);
- $('warning').classList.toggle('good',allowed&&scale===1);put('warning',(allowed?'已满足设定余量，需另核支撑。':'当前摆放超出设定空间。可导出实体换机排版，切层需先调好空间。')+(series==='v9'?'请切取本版锁座试印，旧试条仅用于围度。':engraved[series]?'请先试印复核版试条。':'请先试印同版试条。')+'模型估重不含支撑。材料费按材料页设置试算。');
+ $('warning').classList.toggle('good',allowed&&scale===1);put('warning',(allowed?'已满足设定余量，需另核支撑。':'当前摆放超出设定空间。可导出实体换机排版，切层需先调好空间。')+(['v9','v10'].includes(series)?'请切取本版锁舌和锁座试印，旧试条仅用于围度。':engraved[series]?'请先试印复核版试条。':'请先试印同版试条。')+'模型估重不含支撑。材料费按材料页设置试算。');
 }
 function layers(reframe=false){
  if(!ready||pending)return;
@@ -283,7 +283,7 @@ async function changePart(){
  resetJobs();geometryPlan=null;geometryKey='';pendingState(true,'正在切换零件…');
  const id=++selection;ready=false;series=val('series');
  const requested=val('part');
- const design=series==='v9'?'原版｜锁扣修复':series==='v6'?'超轻版':series==='v7'?'锋翼':series==='v8'?'锋翼R':'原厚裸壳';
+ const design=series==='v10'?'锁舌直边':series==='v9'?'原版｜锁扣修复':series==='v6'?'超轻版':series==='v7'?'锋翼':series==='v8'?'锋翼R':'原厚裸壳';
  const optBack=$('part').querySelector('option[value="back"]');
  optBack.dataset.orig=optBack.textContent='★ '+design+' · 四槽';
  for(const opt of $('part').options)opt.hidden=opt.disabled=!items[series+'-'+opt.value];
@@ -293,15 +293,15 @@ async function changePart(){
    if(id>1||params.has('part'))toast('已选择'+design+'，可在装配孔页设置孔型')
   }else toast('当前版本没有均衡减薄壳，已切换至原厚四槽壳')
  }
- $('goTrial').lastChild.textContent=series==='v9'?'旧试条（仅核围度）':engraved[series]?'试印复核版留实条':'先试印留实条';
+ $('goTrial').lastChild.textContent=['v9','v10'].includes(series)?'旧试条（仅核围度）':engraved[series]?'试印复核版留实条':'先试印留实条';
  part=val('part');splitLab?.refresh(series==='v8'&&part==='back');spec=items[series+'-'+part];compareLink();
- $('back').href='../inspect/?model=hoyo&variant=v'+label().slice(1).replace('.','').split('.')[0];
+ $('back').href='../inspect/?model=hoyo&variant='+(series==='v10'?'v28':['v9','v10'].includes(series)?'v27':'v'+label().slice(1).replace('.','').split('.')[0]);
  $('busy').hidden=false;put('busy','载入 '+(spec.bytes/1048576).toFixed(1)+' MB 打印网格…');
  try{
   const data=await baseMesh(series+"-"+part);if(id!==selection)return;
   mesh=data;xyz=new Float64Array(mesh.P.length);viewer?.clear();toggle(false);$('distanceRow').hidden=true;set('goal','');
   viewer?.setMesh(mesh.P,mesh.I);mark=1;N=2;ready=true;geometryKey=series+'-'+part;viewer?.view('iso');inputPlan();
-  const a=new URL(location.href);a.searchParams.set('part',part);a.searchParams.set('series',series);history.replaceState(null,'',a);
+  const a=new URL(location.href);a.searchParams.set('part',part);a.searchParams.set('series',series);if(['v9','v10'].includes(series))a.searchParams.set('origin',series==='v10'?'v28':'v27');history.replaceState(null,'',a);
  }catch(err){if(id===selection){put('busy',err.message+' · 请刷新重试');console.error(err)}}
 }
 function save(file,n){
@@ -335,20 +335,20 @@ function job(op){
 }
 async function ticket(){
  if(!ready||pending)return;const q=info();
- let t=['河妖后壳　打印工单',q.title,'','零件　'+q.partName,'合戴头围参考　'+num(head,5)+' cm　/　基准 59 cm','已烘焙缩放　'+num(scale*100,5)+'%　导入请保留 100%','实际尺寸 mm　'+line(ext,3),'摆放角 X / Y / Z　'+rot.join(' / ')+'°　已应用，无需再次旋转','锁座中心参考跨度　'+(218.87*scale).toFixed(2)+' mm',...ticketSpecs(geometryPlan),'材料试算　'+q.material,...costingLines(q.budget),'设备空间 mm　'+line(size)+'　每侧余量 '+margin+' mm',allowed?'空间检查通过，支撑另计':'警告　此机型在当前摆放与预留量下不合适','层高　'+layerHeight+' mm　合计 '+N+' 层',q.mode==='fdm'?'FDM 建议　喷嘴 '+q.nozzle+' mm　墙数 '+q.walls+'　填充 '+q.infill+'%':'树脂　请在实际机型中复核曝光、支撑、排液和后固化。','净体积　'+q.referenceVolumeCC.toFixed(2)+' cm³　无支撑、耗损与填充修正',q.measurement?'选点弦长　'+q.measurement.distance.toFixed(3)+' mm':'',q.fitNote,engraved[series]?'先印同一比例的复核版留实试条，复测后再打印当前整壳。':'先印同版留实试条，复测后再开孔及打印整壳。','样件记录　设备____  材料____  养护时长____  轴距____  孔距 A/B____  翘曲____','前脸同时贴合____  自然开合____  日期____'].join('\r\n');
+ let t=['河妖后壳　打印工单',q.title,'','零件　'+q.partName,'合戴头围参考　'+num(head,5)+' cm　/　基准 59 cm','已烘焙缩放　'+num(scale*100,5)+'%　导入请保留 100%','实际尺寸 mm　'+line(ext,3),'摆放角 X / Y / Z　'+rot.join(' / ')+'°　已应用，无需再次旋转','锁座中心参考跨度　'+(218.87*scale).toFixed(2)+' mm',...ticketSpecs(geometryPlan),'材料试算　'+q.material,...costingLines(q.budget),'设备空间 mm　'+line(size)+'　每侧余量 '+margin+' mm',allowed?'空间检查通过，支撑另计':'警告　此机型在当前摆放与预留量下不合适','层高　'+layerHeight+' mm　合计 '+N+' 层',q.mode==='fdm'?'FDM 建议　喷嘴 '+q.nozzle+' mm　墙数 '+q.walls+'　填充 '+q.infill+'%':'树脂　请在实际机型中复核曝光、支撑、排液和后固化。','净体积　'+q.referenceVolumeCC.toFixed(2)+' cm³　无支撑、耗损与填充修正',q.measurement?'选点弦长　'+q.measurement.distance.toFixed(3)+' mm':'',q.fitNote,['v9','v10'].includes(series)?'先从本版整壳截取锁舌与锁座试印，核对贴合、开合和槽位。':engraved[series]?'先印同一比例的复核版留实试条，复测后再打印当前整壳。':'先印同版留实试条，复测后再开孔及打印整壳。','样件记录　设备____  材料____  养护时长____  轴距____  孔距 A/B____  翘曲____','前脸同时贴合____  自然开合____  日期____'].join('\r\n');
  save(await zip([{name:'job.txt',data:'\uFEFF'+t},{name:'settings.json',data:JSON.stringify(q,null,2)}]),q.title+'_job.zip')
 }
 async function main(){
  window.lucide?.createIcons();
  try{viewer=createViewport($('render'),{onMeasure,onError:e=>toast(e.message)})}catch(err){toast('3D 视窗需要 WebGL，仍可换算尺寸和导出。')}
- items=await(await fetch('models/parts.json?v=173')).json();
- calibration=await(await fetch('models/holes.json?v=173')).json();
+ items=await(await fetch('models/parts.json?v=hy272')).json();
+ calibration=await(await fetch('models/holes.json?v=hy272')).json();
  costing=materialPanel({refresh:draw=>{summarize();if(draw)renderLayer()},changeMaterial:material});
  workflow();
  fixture=mountControls(calibration,{changed:inputPlan,view:showSeat,choose:(s,p)=>{set('series',s);set('part',p);changePart()}});
  const next=$('mounts').querySelector('[data-go="layers"]');
  if(next){next.dataset.go='materials';next.textContent='选择材料与估算用量 →'}
- $('mounts').insertAdjacentHTML('afterbegin','<p class="simpleOnly simpleIntro">没有量过五金时先印留实条。已有尺寸可选槽孔或圆孔，按实测调整。</p>');
+ $('mounts').insertAdjacentHTML('afterbegin','<p class="simpleOnly simpleIntro">锁舌直边版与锁扣修复版请从本版整壳截取锁座试印。已有尺寸可选槽孔或圆孔，按实测调整。</p>');
  $('mounts').insertAdjacentHTML('beforeend','<button class="simpleOnly link unlock" data-advanced>专业模式可调补偿和单侧偏移 →</button>');
  for(const key of Object.keys(engraved)){
   const option=$('series').querySelector('option[value="'+key+'"]');
@@ -375,7 +375,7 @@ async function main(){
  $('fullSlice').onclick=()=>$('cross').classList.toggle('large');
  $('guide').onclick=()=>$('help').showModal();$('close').onclick=()=>$('help').close();
  $('exportTop').onclick=()=>tab('out');$('goTrial').onclick=async()=>{
-  if(engraved[series]){set('series',calibration.reference[series]);toast(series==='v9'?'已切换至旧版留实试条，仅可核对围度，贴边尺寸请用新版整壳切片。':'已切换至配套的复核版留实试条')}
+  if(engraved[series]){set('series',calibration.reference[series]);toast(['v9','v10'].includes(series)?'已切换至旧版留实试条，仅可核对围度，贴边尺寸请用新版整壳切片。':'已切换至配套的复核版留实试条')}
   set('part','mark');await changePart();tab('sizing')
  };
  for(const op of ['stl','mf','auto','all'])$(op).onclick=()=>job(op);
