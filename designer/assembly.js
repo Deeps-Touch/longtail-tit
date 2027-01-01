@@ -9,7 +9,7 @@ export function place(view,ref){
  view.orientation='local';view.toggleMap(false);
  camera.up.fromArray(v);view.controls.target.fromArray(ref.xyz);
  camera.position.fromArray(plus(ref.xyz,mul(z,-620)));
- camera.near=540;camera.zoom=ref.part==='tongue'?4.3:5.4;
+ camera.near=540;camera.far=4200;camera.zoom=ref.part==='tongue'?4.3:5.4;
  camera.updateProjectionMatrix();view.controls.update();view.request()
 }
 export function proposed(t){

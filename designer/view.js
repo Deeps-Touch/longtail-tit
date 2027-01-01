@@ -82,7 +82,7 @@ export class View {
   if(this.flat&&mode==='fit'){this.shift=[0,0];this.mapZoom=1;this.request();return}
   this.toggleMap?.(false);
   let a={inner:[.12,-.30,1],outer:[.03,.28,-1],side:[1,.01,.12],tail:[0,1,.34],top:[0,0,1]}[mode];
-  let c=this.camera;c.near=.1;
+  let c=this.camera;c.near=.1;c.far=4200;
   if(a){this.orientation=mode;c.up.set(0,1,0);if(mode==='side'||mode==='tail')c.up.set(0,0,1);c.position.copy(this.center).add(V3(a).normalize().multiplyScalar(780))}
   else c.position.sub(this.controls.target).normalize().multiplyScalar(780).add(this.center);
   this.controls.target.copy(this.center);c.zoom=1;c.updateProjectionMatrix();this.controls.update();this.request();
@@ -93,7 +93,7 @@ export class View {
   let p=V3(G.position(this.b,uv)),d=this.b.plane?V3(this.b.plane[2]):V3(G.dir(uv));
   this.camera.up.set(0,1,0);
   if(Math.abs(d.y)>.92)this.camera.up.set(0,0,Math.sign(d.y));
-  this.camera.position.copy(p).addScaledVector(d,-740);this.camera.near=679;this.controls.target.copy(p);this.camera.zoom=zoom;
+  this.camera.position.copy(p).addScaledVector(d,-740);this.camera.near=679;this.camera.far=4200;this.controls.target.copy(p);this.camera.zoom=zoom;
   this.camera.updateProjectionMatrix();this.controls.update();this.request();
  }
  request(){

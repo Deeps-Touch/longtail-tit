@@ -1,3 +1,4 @@
+import {keepouts,inKeepout} from './fittings.js?v=12';
 import {fromOriginal,sample,thick,inside,position,axes,outline,ribSections,holesOf,plus,mul,minus,mix,len,dist,clamp,segment} from './surface.js';
 export function fail(s){throw new Error(s)}
 export const types={hole:'轻量孔',rib:'加强筋',plate:'字牌',block:'禁开区',note:'批注',fit:'装配提案'};
@@ -50,7 +51,12 @@ export function assess(b,doc){
   }
   return false
  };
+ const reserved=keepouts(b,doc.mount);
  const safety=(s,points,avoidRibs=false)=>{
+  for(const w of s.world){
+   const reason=inKeepout(reserved,w);
+   if(reason)return '进入'+reason;
+  }
   for(const p of points){
    if(locked(p))return '触及锁座、转轴、口沿或未授权面';
    if(zones.some(z=>inside(p,z.g)))return '进入自设禁开区';

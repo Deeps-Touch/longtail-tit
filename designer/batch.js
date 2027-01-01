@@ -1,8 +1,8 @@
 // Selection is a transient draft. Commit converts only untouched openings to
 // independent features and records the whole edit as one undoable operation.
 import * as G from './surface.js';
-import {id} from './design.js';
-import {group,action,tip,note,num,row} from './panels.js?v=11';
+import {id} from './design.js?v=12';
+import {group,action,tip,note,num,row} from './panels.js?v=12';
 export function newBatch(b,doc){
  const claimed=new Set([...doc.hidden,...doc.items.map(t=>t.origin)]);
  const free=b.holes.map((h,i)=>i).filter(i=>!claimed.has('h:'+i));

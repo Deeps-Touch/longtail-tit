@@ -1,26 +1,33 @@
+import {drillSlots} from './drill.js?v=12';
+import {prepareFittings} from './mount-kernel.js?v=12';
 import {cleanup} from './repair.js';
 import {verifyTopology} from './check.js';
 import start from './lib/manifold.js';
 import {measure,fromPoint,sample} from './surface.js';
-import {assess,fail} from './constraints.js';
+import {assess,fail} from './constraints.js?v=12';
 import {makeFactory} from './tooling.js';
 let lib;
 export async function init(){
  if(!lib){lib=await start();lib.setup()}return lib;
 }
-export function patch(b,removed){
+export function patch(b,removed,edits=null){
  const minus=new Uint8Array(b.nf),fresh=[];
  let n=b.F.length;
+ if(edits){
+  b={...b,V:edits.V,nAll:edits.V.length/3};
+  for(let i of edits.drop){minus[i]=1;n-=3}
+  fresh.push(edits.faces);n+=edits.faces.length
+ }
  for(const key of removed){
   let [k,i]=key.split(':'),r=(k==='r'?b.originals:b.holes)[i];
   if(!r)fail('特征索引和基准模型不匹配');
   for(const j of b.topo.subarray(...r.drop)){
-   if(minus[j]||b.lock[j])fail('替换范围冲突或触及保护面');
+   if(minus[j]||b.lock[j]||edits?.allow[j])fail('替换范围冲突或触及保护面');
    minus[j]=1;n-=3
   }
   let f=b.topo.subarray(...r.faces);fresh.push(f);n+=f.length
  }
- if(!removed.size)return {V:b.V.subarray(0,3*b.n),F:b.F};
+ if(!removed.size&&!edits)return {V:b.V.subarray(0,3*b.n),F:b.F};
  const V=new Float32Array(b.V.length),F=new Uint32Array(n),idx=new Uint32Array(b.nAll);
  let i=0,j=0;
  function add(q){
@@ -129,8 +136,15 @@ export function run(b,doc,progress=()=>{}){
  const release=m=>{if(objects.delete(m))m.delete()};
  const plan=assess(b,doc);
  if(plan.issues.length)fail(plan.issues.join(' · '));
- const base=patch(b,plan.removed),raw=measure(b.V,b.F).volume;
+ const edits=prepareFittings(b,doc),guard=edits?.guard||b;
+ let base=patch(b,plan.removed,edits);const raw=measure(b.V,b.F).volume;
+ if(edits?.slots.length){progress('重开锁孔');base=drillSlots(b,base,edits.slots)}
  const stats={start:raw,patch:measure(base.V,base.F).volume-raw,holes:0,ribs:0,plates:0,thin:plan.thin,skipped:plan.skipped};
+ if(edits){
+  const ordinary=plan.removed.size?patch(b,plan.removed):null;
+  const delta=ordinary?measure(ordinary.V,ordinary.F).volume-raw:0;
+  stats.mount=stats.patch-delta;if(base.correction)stats.boreAdjustments=base.correction;stats.patch=delta;stats.partKeys=edits.keys;stats.approved=edits.budget;stats.seats=edits.support;
+ }
  let {V,F}=base;
  const mesh=(V,F)=>new Mesh64({numProp:3,triVerts:F,vertProperties:Float64Array.from(V),faceID:Uint32Array.from({length:F.length/3},(_,i)=>i)});
  try{
@@ -162,11 +176,11 @@ export function run(b,doc,progress=()=>{}){
   const parts=body.decompose();parts.forEach(keep);
   if(parts.length!==1)fail('存在独立碎片或悬空结构');
   if(Math.abs(body.volume()/1000-measure(V,F).volume)>.002)fail('浮点回读差异超限');
-  let {count,changed,freeze}=protect(b,V,F);
+  let {count,changed,freeze}=protect(guard,V,F);
   progress('检查编辑区自交');
   const cert=cleanup(V,F,changed,freeze);
   if(cert.hits.length)fail('导出精度下仍有 '+cert.hits.length+' 处自交，请微调控制点或尺寸');
-  if(cert.initial){stats.repair=cert;protect(b,V,F)}
+  if(cert.initial){stats.repair=cert;protect(guard,V,F)}
   protectVentRims(b,plan,V,F);
   verifyTopology(V,F,expected);
   let check=measure(V,F);

@@ -1,20 +1,28 @@
-import {newBatch,batchPanel,batchAction,batchItems,finishBox,drawBatch} from './batch.js';
+import {fitKeys,fitTitle,isSlot,neutral,activePart,rev276,isDifferent,kindOf,edgeFlags,station} from './fittings.js?v=12';
+import {atMount,mountTree,mountBlock,mountPanel,partDrawing,resetFields,settingsFor} from './mount-panel.js?v=12';
+import {mountCamera,drawMount,locateMount,dragFit} from './mount-view.js?v=12';
+import {newBatch,batchPanel,batchAction,batchItems,finishBox,drawBatch} from './batch.js?v=12';
 import * as G from './surface.js';
-import {fitState,place,mountLabels,fitDiagram} from './assembly.js';
+import {fitState,place,mountLabels,fitDiagram} from './assembly.js?v=12';
 import {attach} from './atlas.js';
-import {View} from './view.js';
-import {annotate,proposal} from './overlay.js';
-import {tools,tree,toolButtons,panel,esc,ic,fmt,action} from './panels.js?v=11';
+import {View} from './view.js?v=12';
+import {annotate,proposal} from './overlay.js?v=12';
+import {tools,tree,toolButtons,panel,esc,ic,fmt,action} from './panels.js?v=12';
 import {hash,known,windowAt} from './import.js';
 import {glyphs} from './text.js';
-import {assess,types,title} from './constraints.js';
-import {validate,example,fresh,id} from './design.js';
+import {assess,types,title} from './constraints.js?v=12';
+import {validate,example,fresh,id} from './design.js?v=12';
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
 const drawIcons=()=>window.lucide?.createIcons();
-let b,doc=fresh(),sel='home',mode='pick',index=0,stats,mesh,worker,open={r:true,h:false,new:true},undo=[],redo=[],timer,notice,rev=0,running=false,queued=false,ready=false,valid=false,error='',snap=null,compare=false,clean=false,shield=false,hover='',showAll=false,drag=null,pendingDoc,loadedAt=0;
+let permit='',fitPose='iso',lastFit='',sampling=false;
+const revisionHashes={'11fd476d85829a9755d1caa1953fa90a03f06332b79d5295fa441b6366f3be0f':rev276,'2f5beee40851059c015098a6865d7307135cd9c9afc90326e181474b2789a4f9':{...rev276,tongue:{...rev276.tongue,lower:.6,pitch:1,fall:.35,sides:3}},'e0760e0dcea238b26942c5308f4e9629fc78bf48d1cba55120667dded8136a1f':{...rev276,tongue:{...rev276.tongue,lower:1.1,pitch:1.8,fall:.65,sides:2.75}}};
+const doc276=(mount=rev276)=>({...fresh(),revision:'276',mount:structuredClone(mount)});
+const modelChoice=()=>doc?.revision==='276'?'hy276':b?.key;
+const editable=()=>!!atMount(sel)&&permit===sel.slice(6);
+let b,doc=fresh(),sel='home',mode='pick',index=0,stats,mesh,worker,open={r:true,h:false,new:true,fits:true},undo=[],redo=[],timer,notice,rev=0,running=false,queued=false,ready=false,valid=false,error='',snap=null,compare=false,clean=false,shield=false,hover='',showAll=false,drag=null,pendingDoc,loadedAt=0;
 const chosen=()=>doc.items.find(t=>t.id===sel);
 const clone=x=>structuredClone(x);
-const label=()=>G.names[b.key]+(b.key==='custom'?'':' v'+G.versions[b.key]+' · 59 cm');
+const label=()=>G.names[b.key]+(b.key==='custom'?'':' v'+(doc.revision==='276'?'2.7.6':G.versions[b.key])+' · 59 cm');
 const toast=(s,ms=3100)=>{clearTimeout(notice);$('#toast').textContent=s;notice=setTimeout(()=>$('#toast').textContent='',ms)};
 const download=(blob,name)=>{
  const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
@@ -28,14 +36,14 @@ const dialog=(h,body,ok='',fn)=>{
  const btn=$('[data-act="ok"]');btn.style.display=ok?'':'none';btn.textContent=ok;btn.onclick=()=>{$('#dialog').close();fn?.()};
  if(!$('#dialog').open)$('#dialog').showModal()
 };
-const confirmChange=(label,fn)=>{if(doc.items.length||doc.hidden.length)dialog(label,'<p>当前方案可先保存。切换模型会清空这次编辑的撤销记录。</p>','继续',fn);else fn()};
+const confirmChange=(label,fn)=>{if(doc.items.length||doc.hidden.length||JSON.stringify(doc.mount||{})!==JSON.stringify(doc.revision==='276'?rev276:{}))dialog(label,'<p>当前方案可先保存。切换模型会清空这次编辑的撤销记录。</p>','继续',fn);else fn()};
 let view;
-try{view=new View($('#view'),$('#overlay'),(view,c)=>{try{annotate(view,c,{b,doc,sel,mode,index,stats,showAll,clean,compare,hover,snap,shield});if(mode==='batch')drawBatch(view,c,b,view.batch)}catch(e){console.warn(e.message)}})}
+try{view=new View($('#view'),$('#overlay'),(view,c)=>{try{annotate(view,c,{b,doc,sel,mode,index,stats,showAll,clean,compare,hover,snap,shield});if(mode==='batch')drawBatch(view,c,b,view.batch);let k=atMount(sel);if(k&&!clean&&!compare&&!shield&&mode==='pick')drawMount(view,c,b,k,activePart(b,doc.mount,k),editable(),sel.endsWith(':safe'),fitPose)}catch(e){console.warn(e.message)}})}
 catch(e){$('#splash').innerHTML='<b>WebGL 2 不可用</b><span>请用支持硬件加速的 Edge 或 Chrome 打开。</span>';throw e}
 attach(view);
 function resetWorker(){
- worker?.terminate();ready=false;running=false;queued=false;clearTimeout(timer);rev++;
- worker=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
+ worker?.terminate();sampling=false;ready=false;running=false;queued=false;clearTimeout(timer);rev++;
+ worker=new Worker(new URL('./worker.js?v=12',import.meta.url),{type:'module'});
  worker.onerror=e=>{running=false;problem(e.message||'计算线程中断，请重新加载基准')};
  worker.onmessage=e=>{
   const r=e.data;
@@ -43,6 +51,14 @@ function resetWorker(){
   if(r.type==='custom'){activate(r.b);return}
   if(r.type==='ready'){ready=true;if(queued)calculate();return}
   if(r.type==='phase'){if(r.id===rev)pending(r.s+'…');return}
+  if(r.type==='sample'){
+   sampling=false;buttons();
+   if(r.id!==rev||!valid)return;
+   pending('');
+   if(r.issue){toast(r.issue,5800);return}
+   download(new Blob([r.buf],{type:'model/stl'}),filename()+'_'+r.label+'.stl');
+   toast(r.label+' · '+r.volume.toFixed(2)+' cm³ · 请按 100% 试印'+(r.offset?' · 裁切边界微调 '+r.offset+' mm':''),4200);return
+  }
   if(r.type==='file'){if(r.id===rev&&valid)download(new Blob([r.buf],{type:'model/stl'}),filename()+'.stl');return}
   running=false;
   if(r.id!==rev){if(queued)calculate();return}
@@ -54,6 +70,7 @@ function resetWorker(){
  }
 }
 async function load(k,project=null){
+ if(k==='hy276'){k='hy';project={sha:known.hy,doc:doc276()}}
  let token=++loadedAt;
  $('#splash').hidden=false;$('#splash b').textContent='正在载入 '+G.names[k];state('载入中','busy');
  try{
@@ -62,7 +79,7 @@ async function load(k,project=null){
   let stream=r.body.pipeThrough(new DecompressionStream('gzip'));
   const m=G.readBase(await new Response(stream).arrayBuffer());
   if(token!==loadedAt)return;
-  if(m.sha!==known[k])throw Error('基准指纹不符');
+  if(m.sha!==known[k]||!m.fittings)throw Error('基准指纹不符');
   activate(m,project)
  }catch(e){$('#splash b').textContent=e.message;$('#splash span').textContent='请使用本地启动程序或站点入口。';state('载入失败','error');if(b){$('#splash').hidden=true;toast(e.message)}}
 }
@@ -75,12 +92,14 @@ function activate(model,project=null){
   model=windowAt(model,center,normal,radius)
  }
  let next=project?validate(project.doc,model):fresh();
- resetWorker();b=model;doc=next;stats=mesh=snap=null;showAll=clean=compare=shield=false;undo=[];redo=[];sel='home';mode=b.key==='custom'&&!b.plane?'window':'pick';hover='';
+ resetWorker();b=model;doc=next;doc.mount||={};permit='';lastFit='';fitPose='iso';stats=mesh=snap=null;showAll=clean=compare=shield=false;undo=[];redo=[];sel='home';mode=b.key==='custom'&&!b.plane?'window':'pick';hover='';
  if(b.key==='custom'&&!$('#models option[value=custom]'))$('#models').add(new Option('本地 STL','custom'));
  if(b.key!=='custom')$('#models option[value=custom]')?.remove();
- $('#models').value=b.key;$('#meta').textContent=b.key==='custom'?'本机导入 · mm · '+b.sha.slice(0,8):'59 cm　·　四槽　·　mm';
+ $('#models').value=modelChoice();$('#meta').textContent=b.key==='custom'?'本机导入 · mm · '+b.sha.slice(0,8):'59 cm　·　四槽　·　mm';
  $('#splash').hidden=true;view.reset(b);worker.postMessage({type:'load',b});
- render();schedule(0);if(project?.camera)restoreCamera(project.camera)
+ render();schedule(0);
+ if(project?.camera)restoreCamera(project.camera);
+ else if(doc.revision==='276')selectFit('tongue')
 }
 function problem(s){
  valid=false;error=s;state('待调整','error');pending(s,true);buttons();numbers();
@@ -106,17 +125,22 @@ function updateView(){
  view.tint(shield);
  view.show(shield?view.base:compare?(snap?.mesh||view.base):mesh||view.base);view.request()
 }
+function sampleButton(){
+ const x=$('[data-act="trial"]');if(x)x.disabled=!valid||sampling||compare||shield
+}
 function buttons(){
+ sampleButton();
  for(const a of ['save','poster','export','undo','redo','restoreSnap','snap']){
   const e=$('[data-act="'+a+'"]');if(!e)continue;
   e.disabled=!b||(mode==='batch'&&['save','export','poster','snap','restoreSnap'].includes(a))||(!valid&&['export','snap'].includes(a))||(a==='undo'&&!undo.length)||(a==='redo'&&!redo.length)||(a==='restoreSnap'&&!snap)
  }
  $('#compareLabel').textContent=snap?'对照版':'原件';
  for(const a of ['protected','showCompare','clean'])$('[data-act="'+a+'"]').classList.toggle('active',a==='protected'?shield:a==='showCompare'?compare:clean);
- all('#tools button').forEach(btn=>btn.classList.toggle('active',btn.dataset.act==='tool:'+mode));
+ all('#tools button').forEach(btn=>btn.classList.toggle('active',atMount(sel)?btn.dataset.act==='mount:open':btn.dataset.act==='tool:'+mode));
  const hints={pick:'左键旋转　·　右键平移　·　滚轮缩放',hole:'点击壳面放置孔心　·　Esc 退出',rib:'点击内壁落点　·　Enter 完成筋线',fit:'点选装配部位　·　仅修改提案',window:'请点击确认安全的内壁区域',block:'点击放置禁开区',note:'点击任意位置添加标注',plate:'点击内壁放置字牌'};
  $('[data-act="map"]').disabled=!!b&&b.key==='custom';
  $('#hint').textContent=mode==='batch'?'拖框选孔 · 单击增减 · Shift 累加 · Esc 取消':compare?'正在查看'+(snap?'对照版':'只读原件')+' · 再按一次返回':shield?'橙色为原件锁定区 · 再点保护区返回':view.flat?'展开示意 · 橙色锁定 · 右键平移 · 滚轮缩放':hints[mode];
+ if(atMount(sel)&&!compare&&!shield&&!view.flat)$('#hint').textContent=editable()?'拖动彩色圆点修改 · 空格对照 · H 隐藏引导':'装配已锁定 · 右侧解锁当前部位 · 空格看原件';
  $('#view').style.cursor=mode==='pick'?'grab':'crosshair'
 }
 function renderForm(){
@@ -124,13 +148,17 @@ function renderForm(){
  const q=$('#form'),scroll=q.scrollTop,t=chosen();
  if(t?.kind==='rib')index=G.clamp(index,0,t.path.length-1);
  let dropped=stats?.skipped?.filter(r=>r.id===sel)||[];
- q.innerHTML=mode==='batch'?batchPanel(view.batch):panel({b,doc,sel,index,mode,stats,error,openings:dropped.length?'<div class="blocked">'+dropped.length+' 个未切割 · '+esc(dropped[0].why)+'</div>':''});
- q.scrollTop=scroll;drawIcons()
+ q.innerHTML=atMount(sel)?mountPanel(b,doc,sel,permit,error,stats):mode==='batch'?batchPanel(view.batch):panel({b,doc,sel,index,mode,stats,error,openings:dropped.length?'<div class="blocked">'+dropped.length+' 个未切割 · '+esc(dropped[0].why)+'</div>':''});
+ if($('#mountBlock'))$('#mountBlock').innerHTML=mountBlock(b,doc);
+ q.scrollTop=scroll;sampleButton();drawIcons()
+}
+function renderFitTree(){
+ const f=$('#fitTree');if(f)f.innerHTML=mountTree(b,doc,sel,permit,open.fits)
 }
 function render(){
  if(!b)return;
  const nav=$('#tree'),scroll=nav.scrollTop;
- nav.innerHTML=tree(b,doc,sel,open);
+ nav.innerHTML=tree(b,doc,sel,open);renderFitTree();
  nav.scrollTop=scroll;buttons();renderForm();numbers();view.request();
 }
 function numbers(){
@@ -138,18 +166,20 @@ function numbers(){
  if(!b||!stats){p.innerHTML='<span class="note">正在核对原始三角面和体积…</span>';return}
  const s=stats,w=s.volume*doc.rules.density,delta=(s.volume/s.start-1)*100;
  const metric=(text,n,unit)=>'<div class="metric">'+text+'<b>'+n+'<em> '+unit+'</em></b></div>';
- p.innerHTML=metric(valid?'实心估重':'上次有效估重',w.toFixed(1),'g')+metric('净体积',s.volume.toFixed(2),'cm³')+metric('相对原件',(delta>0?'+':'')+delta.toFixed(2),'%')+metric('加筋体积','+'+s.ribs.toFixed(2),'cm³')+metric('切孔体积',s.holes.toFixed(2),'cm³')+metric('基壁采样最薄',Number.isFinite(s.thin)?s.thin.toFixed(2):'—','mm')+metric('贯通数',s.genus,'')+
+ p.innerHTML=metric(valid?'实心估重':'上次有效估重',w.toFixed(1),'g')+metric('净体积',s.volume.toFixed(2),'cm³')+metric('相对原件',(delta>0?'+':'')+delta.toFixed(delta!==0&&Math.abs(delta)<.005?4:2),'%')+metric('加筋体积','+'+s.ribs.toFixed(2),'cm³')+metric('切孔体积',s.holes.toFixed(2),'cm³')+metric('基壁采样最薄',Number.isFinite(s.thin)?s.thin.toFixed(2):'—','mm')+metric('贯通数',s.genus,'')+
  '<button data-act="reportView" class="pass '+(valid?'':'bad')+'">'+ic(valid?'circle-check':'circle-alert')+(valid?'单体闭合 · 保护面一致':error?'检查未通过':'计算中')+'</button>';
  drawIcons()
 }
 function snapshot(){return {doc:clone(doc),sel,index}}
 function record(){undo.push(snapshot());if(undo.length>60)undo.shift();redo=[];compare=shield=clean=false;updateView()}
 function restore(x){
- doc=clone(x.doc);sel=x.sel;index=x.index;mode='pick';compare=shield=clean=false;
+ permit='';doc=clone(x.doc);sel=x.sel;$('#models').value=modelChoice();index=x.index;mode='pick';compare=shield=clean=false;
  render();updateView();schedule(0)
 }
 function change(fn){record();fn();render();schedule()}
 function choose(k,keepTool=false){
+ if(k!==sel)permit='';
+ if(atMount(sel)&&!atMount(k))view.preset('inner');
  if(k!==sel&&chosen()?.kind==='rib'&&chosen().path.length<2){doc.items=doc.items.filter(t=>t.id!==sel);sel='home';schedule(0)}
  sel=k;index=0;compare=clean=false;shield=k==='guard';
  if(!keepTool)mode='pick';hover='';$('#form').scrollTop=0;
@@ -158,23 +188,25 @@ function choose(k,keepTool=false){
 }
 function chooseWasMobile(){return innerWidth<=1000}
 function insert(t,tool='pick'){
+ permit='';
  t.id=id();t.name=t.name||types[t.kind]+' '+(doc.items.filter(r=>r.kind===t.kind).length+1);open.new=true;
  doc.items.push(t);mode=tool;sel=t.id;index=0;$('#form').scrollTop=0;
  if(chooseWasMobile()&&tool==='pick')$('#right').classList.add('show')
 }
 function setTool(k){
+ if(atMount(sel)&&k!=='pick'&&k!=='batch'&&!view.flat)view.preset('inner');permit='';
  if(b.key==='custom'&&!b.plane&&!['window','pick','fit','note'].includes(k)){toast('请先指定安全工作面');k='window'}
  if(chosen()?.kind==='rib'&&chosen().path.length<2){doc.items=doc.items.filter(t=>t.id!==sel);schedule(0)}
  sel='home';mode=k;hover='';clean=compare=shield=false;
  all('aside').forEach(e=>e.classList.remove('show'));render();updateView()
 }
-function cameraData(){return {flat:!!view.flat,shift:view.shift,mapZoom:view.mapZoom,p:view.camera.position.toArray(),up:view.camera.up.toArray(),target:view.controls.target.toArray(),near:view.camera.near,zoom:view.camera.zoom}}
+function cameraData(){return {flat:!!view.flat,shift:view.shift,mapZoom:view.mapZoom,p:view.camera.position.toArray(),up:view.camera.up.toArray(),target:view.controls.target.toArray(),near:view.camera.near,far:view.camera.far,zoom:view.camera.zoom}}
 function restoreCamera(c){
  if(![c.p,c.up,c.target].every(p=>Array.isArray(p)&&p.length===3&&p.every(q=>Number.isFinite(q)&&Math.abs(q)<20000))||!(c.zoom>=.2&&c.zoom<=40))return;
  if(c.flat&&b.key!=='custom'&&Array.isArray(c.shift)&&c.shift.length===2&&c.shift.every(x=>Number.isFinite(x)&&Math.abs(x)<100000)&&Number.isFinite(c.mapZoom)){
   view.shift=[...c.shift];view.mapZoom=G.clamp(c.mapZoom,.65,10);view.toggleMap(true);buttons()
  }
- view.camera.position.fromArray(c.p);view.camera.up.fromArray(c.up);view.camera.zoom=c.zoom;view.camera.near=[540,679].includes(c.near)?c.near:.1;view.camera.updateProjectionMatrix();view.controls.target.fromArray(c.target);view.controls.update();view.request()
+ view.camera.position.fromArray(c.p);view.camera.up.fromArray(c.up);view.camera.zoom=c.zoom;view.camera.near=Number.isFinite(c.near)&&c.near>=.1&&c.near<775?c.near:.1;view.camera.far=Number.isFinite(c.far)&&c.far>view.camera.near&&c.far<=4200?c.far:4200;view.camera.updateProjectionMatrix();view.controls.target.fromArray(c.target);view.controls.update();view.request()
 }
 function loadDoc(x){
  if(x?.schema!=='longtail-design/1')throw Error('请选择本工具导出的方案 JSON');
@@ -193,8 +225,9 @@ $('#file').onchange=async e=>{
   if(file.size>128*1024*1024)throw Error('请选择不超过 128 MB 的 STL');
   const buf=await file.arrayBuffer(),sha=await hash(buf),k=Object.keys(known).find(k=>known[k]===sha);
   if(pendingDoc&&pendingDoc.sha!==sha){pendingDoc=null;throw Error('指纹不匹配，原件未切换')}
+  if(revisionHashes[sha]){await load('hy',{sha:known.hy,doc:doc276(revisionHashes[sha])});toast('已识别河妖 v2.7.6 · 装配参数已锁定');return}
   if(k){await load(k);toast('识别为 '+G.names[k]+' 原始件，已关联可编辑特征');return}
-  const w=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
+  const w=new Worker(new URL('./worker.js?v=12',import.meta.url),{type:'module'});
   pending('正在检查 STL…');
   w.onmessage=e=>{
    let r=e.data;if(r.type==='phase'){pending(r.s+'…');return}
@@ -206,9 +239,73 @@ $('#file').onchange=async e=>{
   w.postMessage({type:'import',file:buf,sha},[buf])
  }catch(e){toast(e.message)}
 };
+function selectFit(k,safe=false){
+ const keys=fitKeys(b);
+ if(!keys.length){toast('通用 STL 缺少装配基准，请使用“提案”记录建议');return}
+ if(k==='open')k=keys.includes(lastFit)?lastFit:keys[0];
+ if(!keys.includes(k))return;
+ safe=safe&&isSlot(k);lastFit=k;open.fits=true;
+ const s='mount:'+k+(safe?':safe':'');
+ choose(s);fitPose='iso';
+ mountCamera(view,b,k,activePart(b,doc.mount,k),fitPose,safe);
+ buttons();$('#tree .hardware .active')?.scrollIntoView({block:'nearest'});
+}
+function applyFit(values){
+ if(!editable())return;
+ const k=atMount(sel),safe=sel.endsWith(':safe');
+ if(!Object.keys(values).every(a=>['safe','land'].includes(a)===safe))return;
+ const t={...activePart(b,doc.mount,k),...values};
+ if(isDifferent(b,k,t))doc.mount[k]=t;else delete doc.mount[k];
+ const drawing=$('#hardwareDiagram');
+ if(drawing)drawing.innerHTML=partDrawing(b,k,t,safe);
+ if(isSlot(k)&&$('#pitchReadout')){
+  const other=k.slice(0,-1)+(k.endsWith('1')?'0':'1'),q=activePart(b,doc.mount,other);
+  $('#pitchReadout').textContent=Math.hypot(station(k)+t.u-station(other)-q.u,t.v-q.v).toFixed(2)
+ }
+ for(let a of Object.keys(values))all('#form [data-part="'+a+'"]').forEach(e=>{if(e!==document.activeElement||e.type==='range')e.value=values[a]});
+ schedule(240)
+}
+function operateFit(action,key){
+ const k=atMount(sel);if(!k)return;
+ const p=activePart(b,doc.mount,k),safe=sel.endsWith(':safe');
+ if(action==='fitView'){
+  fitPose=key;compare=shield=clean=false;mountCamera(view,b,k,p,key,safe);buttons();updateView();return
+ }
+ if(action==='togglePermit'){
+  permit=editable()?'':sel.slice(6);
+  compare=shield=clean=false;
+  render();updateView();
+  toast(permit?'仅解锁 '+fitTitle[k]+(safe?' · 安全区':''):'已锁回，保留当前参数');return
+ }
+ if(!editable())return;
+ let values;
+ if(action==='edge'&&!safe&&edgeFlags[kindOf(k)].includes(key))values={[key]:!p[key]};
+ if(action==='resetPart')values=resetFields(b,doc,k,safe);
+ if(action==='fitPreset'&&!safe)values=settingsFor(k,key,p);
+ if(values){record();applyFit(values);render()}
+}
+let changingFit='';
+$('#form').addEventListener('input',e=>{
+ const t=e.target,a=t.dataset.part;
+ if(!a||t.disabled||!editable()||t.value===''||!Number.isFinite(+t.value))return;
+ let x=G.clamp(+t.value,+t.min,+t.max);
+ if(changingFit!==a){record();changingFit=a}
+ applyFit({[a]:x})
+});
+$('#form').addEventListener('change',e=>{
+ if(e.target.id==='partChoice'){selectFit(e.target.value);return}
+ if(!e.target.dataset.part||!editable())return;
+ const k=atMount(sel),t=activePart(b,doc.mount,k);
+ e.target.value=t[e.target.dataset.part];changingFit='';renderFitTree();drawIcons();
+ if(e.target.dataset.part==='safe'&&t.safe>10)mountCamera(view,b,k,t,fitPose,true);
+});
+$('#form').addEventListener('focusout',e=>{
+ changingFit='';
+ if(e.target.dataset.part&&atMount(sel))e.target.value=activePart(b,doc.mount,atMount(sel))[e.target.dataset.part]
+});
 function doAction(a){
  if(a==='close')return $('#dialog').close();
- if(a==='help')return dialog('从一条筋开始','<p>① 在左侧选择原筋，点「编辑筋线」。拖动圆点改变走向，双击线段加点。用「画筋」在内壁连续落点，按 Enter 完成。</p><p>② 点击已有孔修改，或在概览里点「框选原孔」调整一片区域。点「开孔」设置孔径、边长与阵列。Shift 点击可屏蔽阵列中的单孔。字牌需要在平缓内壁留出整块实面。</p><p>③ 右上角滑杆设置孔隙、留边和材料。橙色表示原件锁定区。锁舌、锁孔等在「装配提案」里画建议轮廓，用「方案图」导出。</p><p>④ 保存方案包含可编辑参数与字形，不包含本地原始 STL。按住空格看原件，H 隐藏引导，F 居中。正式打印前请用切片软件复核并先试印。</p>');
+ if(a==='help')return dialog('从一条筋开始','<p>① 在左侧选择原筋，点「编辑筋线」。拖动圆点改变走向，双击线段加点。用「画筋」在内壁连续落点，按 Enter 完成。</p><p>② 点击已有孔修改，或在概览里点「框选原孔」调整一片区域。点「开孔」设置孔径、边长与阵列。Shift 点击可屏蔽阵列中的单孔。字牌需要在平缓内壁留出整块实面。</p><p>③ 右上角滑杆设置孔隙、留边和材料。橙色表示原件锁定区。点「装配精修」选择锁舌、耳后或锁孔，点解锁后可以直接改实体。锁孔的「安全区」另行解锁。切换部位会锁回。旧的「提案」工具只绘制方案图。</p><p>④ 保存方案包含可编辑参数与字形，不包含本地原始 STL。按住空格看原件，H 隐藏引导，F 居中。正式打印前请用切片软件复核并先试印。</p>');
  if(!b)return;
  let [what,k,...more]=a.split(':'),t=chosen();
  if(a==='startBatch'&&b.key!=='custom'){
@@ -236,6 +333,9 @@ function doAction(a){
  if(mode==='batch'&&!['tool','select','fold','treeDrawer','formDrawer','fit','undo','redo','reset','rules','toggleHoles'].includes(what)){
   toast('请先应用或取消框选原孔');return
  }
+ if(what==='mount')return selectFit(k,more[0]==='safe');
+ if(what==='open276')return confirmChange('载入河妖 v2.7.6',()=>load('hy276'));
+ if(['togglePermit','fitPreset','fitView','edge','resetPart'].includes(what))return operateFit(what,k);
  if(what==='tool')return setTool(k);
  if(what==='anchor'&&b.anchors?.[k]){
   const ref=b.anchors[k];
@@ -249,10 +349,10 @@ function doAction(a){
  }
  if(what==='fold'){open[k]=!open[k];render();return}
  if(['inner','outer','side','tail','fit'].includes(a)){
-  view.preset(a);buttons();return
+  if(atMount(sel))choose('home');view.preset(a);buttons();return
  }
  switch(a){
- case 'map':view.toggleMap(!view.flat);buttons();break;
+ case 'map':if(atMount(sel)){choose('home');view.preset('inner')}view.toggleMap(!view.flat);buttons();break;
  case 'rules':choose('rules');break;
  case 'window':
   if(doc.items.length)dialog('更换工作面','<p>换面前请先保存当前方案。新工作面会清空已添加的特征。</p>','重新选面',()=>setTool('window'));else setTool('window');break;
@@ -264,6 +364,10 @@ function doAction(a){
   json({schema:'longtail-design/1',model:b.key,sha:b.sha,window:b.window,doc,camera:cameraData()},filename()+'.json');break;
  case 'import':case 'open':pendingDoc=null;confirmChange('打开其他工程',()=>openFile(a==='import'));break;
  case 'export':if(valid){if(shield||compare){shield=compare=false;buttons();updateView();toast('已返回当前设计，导出当前设计件')}worker.postMessage({type:'export',id:rev})}break;
+ case 'trial':{
+  if(!atMount(sel)||!valid||compare||shield||sampling)return;
+  sampling=true;sampleButton();worker.postMessage({type:'trial',id:rev,part:atMount(sel),settings:activePart(b,doc.mount,atMount(sel))});break
+ }
  case 'poster':{
   if(compare||shield){toast('请退出原件 / 保护区视图再导出');break}
   const old=clean;clean=false;view.render();let p=proposal(view,b,doc,stats,valid,label());clean=old;view.request();
@@ -271,11 +375,13 @@ function doAction(a){
  }
  case 'reportView':case 'report':{
   if(!valid)return toast(error||'请等待最新实体完成');
-  const h='<p>'+label()+' · '+stats.faces.toLocaleString()+' 面<br>单一闭合体 · '+stats.genus+' 个贯通结构<br>原始保护面 '+stats.protected.toLocaleString()+' 个，差异 0<br>编辑区自交 0，最小三角面面积 '+stats.areaMin.toExponential(2)+' mm²</p>'+
+  const h='<p>'+label()+' · '+stats.faces.toLocaleString()+' 面<br>单一闭合体 · '+stats.genus+' 个贯通结构<br>仍锁定的原始保护面 '+stats.protected.toLocaleString()+' 个，差异 0<br>编辑区自交 0，最小三角面面积 '+stats.areaMin.toExponential(2)+' mm²</p>'+
     '<p>原体积 '+stats.start.toFixed(3)+' cm³<br>局部补面 / 移除 '+stats.patch.toFixed(3)+' cm³<br>开孔 '+stats.holes.toFixed(3)+' cm³　加筋 +'+stats.ribs.toFixed(3)+' cm³<br>字牌净变化 '+stats.plates.toFixed(3)+' cm³</p>'+
+    (stats.approved!=null?'<p>装配精修 '+stats.partKeys.map(k=>fitTitle[k]).join('、')+'<br>局部范围涉及保护面 '+stats.approved.toLocaleString()+' 个<br>装配净变化 '+stats.mount.toFixed(4)+' cm³</p>':'')+
+    (stats.boreAdjustments?'<p>锁孔切割的最大数值补偿 '+Math.max(...Object.values(stats.boreAdjustments).map(d=>Math.hypot(...d))).toFixed(5)+' mm。孔边留料按孔外两层完整壳面复核。</p>':'')+
     (stats.repair?'<p>已复核接缝。局部换边 '+stats.repair.flips+' 次，新增点微调上限 '+stats.repair.moved.toFixed(5)+' mm。</p>':'')+
     '<p>基壁厚度只在编辑区采样，不能代表全壳最薄处。装配提案和标注不会写入 STL。实心估重不含五金和支撑，打印收缩、贴合和承载须另行验证。</p>';
-  dialog('几何复核',h,'导出报告',()=>json({model:label(),sha:b.sha,units:'mm',density:doc.rules.density,mass_g:stats.volume*doc.rules.density,geometry:stats,protectedDifference:0,checks:'closed, single solid, changed face intersections 0',structuralAnalysis:false,feaInput:{schema:'longtail-fea/1',geometry:'current binary STL',unitLength:'mm',unitDensity:'g/cm3',originalAssemblyFrames:b.anchors||{},loads:[],supports:[],materialElasticity:null,volumeMesh:null,solver:null}},filename()+'_几何复核.json'));break
+  dialog('几何复核',h,'导出报告',()=>json({model:label(),sha:b.sha,units:'mm',density:doc.rules.density,mass_g:stats.volume*doc.rules.density,geometry:stats,assembly:doc.mount,protectedDifference:0,checks:'closed, single solid, changed face intersections 0',structuralAnalysis:false,feaInput:{schema:'longtail-fea/1',geometry:'current binary STL',unitLength:'mm',unitDensity:'g/cm3',originalAssemblyFrames:b.anchors||{},loads:[],supports:[],materialElasticity:null,volumeMesh:null,solver:null}},filename()+'_几何复核.json'));break
  }
  case 'snap':if(valid){snap={...snapshot(),mesh,stats};toast('已存为本次对照版，按住空格查看');buttons()}break;
  case 'restoreSnap':if(snap){record();restore(snap)}break;
@@ -285,11 +391,11 @@ function doAction(a){
  case 'treeDrawer':case 'formDrawer':{
   let left=a==='treeDrawer';$(left?'#right':'#left').classList.remove('show');$(left?'#left':'#right').classList.toggle('show');break
  }
- case 'reset':change(()=>{doc=fresh();mode='pick';sel='home';showAll=false});break;
+ case 'reset':change(()=>{permit='';doc=doc.revision==='276'?doc276():fresh();view.preset('inner');mode='pick';sel='home';showAll=false});break;
  case 'light':change(()=>{
-   doc=fresh();let t=G.fromOriginal(b,['hy','hz'].includes(b.key)?'r:1':'r:0');t.width=Math.round(t.width*.64*10)/10;t.height=1.6;t.top=72;t.name='主筋 · 收窄试算';insert(t);index=4;view.preset('inner');
+   doc={...fresh(),mount:doc.mount,revision:doc.revision};let t=G.fromOriginal(b,['hy','hz'].includes(b.key)?'r:1':'r:0');t.width=Math.round(t.width*.64*10)/10;t.height=1.6;t.top=72;t.name='主筋 · 收窄试算';insert(t);index=4;view.preset('inner');
   });break;
- case 'example':change(()=>{doc=example(b);open.new=true;sel=doc.items[0].id;index=4;mode='pick';view.preset('inner')});break;
+ case 'example':change(()=>{permit='';doc={...example(b),mount:doc.mount,revision:doc.revision};open.new=true;sel=doc.items[0].id;index=4;mode='pick';view.preset('inner')});break;
  case 'toggleHoles':showAll=!showAll;open.h=showAll;render();break;
  case 'hideAll':{
   const restoreAll=b.holes.every((_,i)=>doc.hidden.includes('h:'+i));
@@ -348,11 +454,11 @@ function doAction(a){
  }
  }
 }
-$('#tools').innerHTML=toolButtons();drawIcons();
+$('#tools').innerHTML=toolButtons().replace('<button data-act="tool:note"',action('mount:open','装配精修','component','')+'<button data-act="tool:note"');drawIcons();
 document.addEventListener('click',e=>{let a=e.target.closest('[data-act]')?.dataset.act;if(a)try{doAction(a)}catch(err){toast(err.message)}});
 $('#models').onchange=e=>{
- let value=e.target.value;if(value===b?.key)return;
- if(b)e.target.value=b.key;confirmChange('切换基准模型',()=>load(value))
+ let value=e.target.value;if(value===modelChoice())return;
+ if(b)e.target.value=modelChoice();confirmChange('切换基准模型',()=>load(value))
 };
 let editing='';
 $('#form').addEventListener('input',e=>{
@@ -371,7 +477,7 @@ $('#form').addEventListener('input',e=>{
  else t[key]=x;
  if(['font','text','size','bold','tracking'].includes(key)&&t.kind==='plate'){delete t.glyphs;try{t.glyphs=glyphs(t)}catch{}}
  if(['cols','rows'].includes(key))t.skip=[];
- if(key==='name'){$('#tree').innerHTML=tree(b,doc,sel,open);drawIcons()}
+ if(key==='name'){$('#tree').innerHTML=tree(b,doc,sel,open);renderFitTree();drawIcons()}
  if(t.kind==='fit'&&$('#drawing'))$('#drawing').innerHTML=fitDiagram(t);
  if(t.kind==='fit'&&key!=='safe'&&key!=='name'){buttons();view.request();return}
  if(['density','name','memo','radius'].includes(key)){buttons();numbers();view.request();return}
@@ -420,6 +526,9 @@ function hitItem(p,e){
  }
  if(mode==='pick'){
   if(chosen()?.kind==='rib'&&chosen().path.slice(1).some((a,j)=>G.segment(u,chosen().path[j],a)<6))return;
+  const hardware=!view.flat&&locateMount(b,hit.xyz);
+  if(hardware){if(atMount(sel)!==hardware)selectFit(hardware);return}
+  if(atMount(sel))return;
   const found=findOriginal(u);
   choose(found);return
  }
@@ -463,6 +572,7 @@ canvas.addEventListener('pointermove',e=>{
  if(mode==='batch'&&view.batch.box){view.batch.box.z=view.local(e);view.request();return}
  if(!drag||!b)return;
  const p=view.local(e);if(!drag.moved&&G.dist(p,press)<3)return;
+ if(drag.part){if(!editable()||drag.part!==atMount(sel))return; if(!drag.moved){record();drag.moved=true}applyFit(dragFit(drag,G.minus(p,press)));return}
  const hit=view.pick(p);if(!hit)return;
  if(!drag.moved){record();drag.moved=true}
  const t=chosen(),u=hit.uv.map(x=>Math.round(x*100)/100);
@@ -477,7 +587,7 @@ canvas.addEventListener('pointerup',e=>{
   if(chooseWasMobile())$('#right').classList.add('show');
   return
  }
- if(drag){view.controls.enabled=!view.flat;if(drag.moved)schedule(40);drag=null;press=null;renderForm();return}
+ if(drag){view.controls.enabled=!view.flat;if(drag.moved)schedule(40);drag=null;press=null;renderFitTree();renderForm();return}
  if(press&&G.dist(p,press)<4&&e.button===0&&!shield&&!compare){try{hitItem(p,e)}catch(err){toast(err.message)}}
  press=null
 });
@@ -494,4 +604,5 @@ $('#tree').onpointerover=e=>{
 };
 $('#tree').onpointerleave=()=>{hover='';view.request()};
 const key=new URL(location.href).searchParams.get('model');
-load(Object.hasOwn(known,key)?key:'zl');
+const openKey=key==='hy276'||(key==='hy'&&new URL(location.href).searchParams.get('rev')==='276')?'hy276':Object.hasOwn(known,key)?key:'zl';
+load(openKey);

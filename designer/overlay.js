@@ -1,4 +1,5 @@
-import {proposed} from './assembly.js';
+import {fitTitle,activePart,isSlot,isEar,isBand} from './fittings.js?v=12';
+import {proposed} from './assembly.js?v=12';
 import {paint} from './atlas.js';
 import * as G from './surface.js';
 export function annotate(view,c,{b,doc,sel,mode,index,stats,showAll,clean,compare,hover,snap,shield}){
@@ -94,6 +95,14 @@ export function proposal(view,b,doc,stats,valid,label){
   const specs=t.kind==='fit'?' · '+t.angle+'° · '+t.w+' × '+t.h+' mm · R'+t.round+' · Δ '+[t.dx,t.dy,t.dz].join(' / ')+' mm'+(t.part==='slot'?' · 孔距 '+t.pitch+' · 留实 '+t.safe:t.part==='tongue'?' · 舌厚 '+t.tip+' · 肩高 '+t.shoulder:''):'';
   let str=(i+1)+'　'+t.name+'　'+t.memo+specs;return str.match(/.{1,72}/gu)||[]
  });
+ for(const k of Object.keys(doc.mount||{})){
+  const p=activePart(b,doc.mount,k);
+  const spec=k==='tongue'?'下移 '+p.lower+'　放平 '+p.pitch+'°　侧端下坡 '+p.fall+'　宽 '+p.width+'　中厚 '+p.center+'　端厚 '+p.sides:
+   isSlot(k)?'U '+p.u+'　V '+p.v+'　'+p.length+' × '+p.width+'　旋转 '+p.angle+'°　安全半径 '+p.safe+'　留料 '+p.land:
+   isEar(k)?'回缩 '+p.pull+'　内收 '+p.inset+'　中心 '+p.station+'　影响半长 '+p.span+(b.fittings[k].profile?'　外 R'+p.outer+'　内 R'+p.inner:''):
+   '区间 '+p.start+'% 至 '+p.finish+'%　外 R'+p.outer+'　内 R'+p.inner;
+  rows.push('装配　'+fitTitle[k]+'　·　'+spec)
+ }
  const c=document.createElement('canvas');c.width=1800;c.height=1230+52*rows.length;
  const p=c.getContext('2d');p.fillStyle='#fafaf6';p.fillRect(0,0,c.width,c.height);
  const text=(s,x,y,n=24,color='#28423c')=>{p.font='500 '+n+'px "Microsoft YaHei UI"';p.fillStyle=color;p.fillText(s,x,y)};
@@ -101,7 +110,7 @@ export function proposal(view,b,doc,stats,valid,label){
  p.fillStyle='#eaf0eb';p.fillRect(50,110,1700,965);
  const r=Math.min(1690/view.w,960/view.h),w=view.w*r,h=view.h*r;
  for(let img of view.flat?[view.ctx.canvas]:[view.canvas,view.ctx.canvas])p.drawImage(img,900-w/2,593-h/2,w,h);
- text('打印坐标 mm   ·   '+doc.items.length+' 项修改   ·   仅作修改沟通，装配提案不进入打印件',60,1140,24);
+ text('打印坐标 mm   ·   '+doc.items.length+' 项设计   ·   '+Object.keys(doc.mount||{}).length+' 处装配参数   ·   提案与批注仅用于沟通',60,1140,24);
  text('原件指纹  '+b.sha.slice(0,20)+(valid&&stats?'     净体积 '+stats.volume.toFixed(2)+' cm³     实心估重 '+(stats.volume*doc.rules.density).toFixed(1)+' g':''),60,1189,23,'#48665e');
  rows.forEach((s,i)=>text(s,60,1250+52*i,22));
  return c

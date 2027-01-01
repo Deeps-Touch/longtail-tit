@@ -1,6 +1,7 @@
+import {validateParts} from './fittings.js?v=12';
 import * as G from './surface.js';
-import {types} from './constraints.js';
-export const fresh=()=>({items:[],hidden:[],rules:{density:1.24,buffer:0,wall:2.4,gap:2,ribGap:1.2,radius:46}});
+import {types} from './constraints.js?v=12';
+export const fresh=()=>({items:[],hidden:[],mount:{},rules:{density:1.24,buffer:0,wall:2.4,gap:2,ribGap:1.2,radius:46}});
 export const id=()=>crypto.randomUUID();
 export function example(b){
  const doc=fresh(),k=b.key,h=['hy','hz'].includes(k);
@@ -19,6 +20,8 @@ export function validate(doc,b){
  const error=()=>{throw Error('方案数据不完整或参数不在允许范围')};
  const scalar=(x,a=-10000,z=10000)=>{if(!Number.isFinite(x)||x<a||x>z)error()};
  const vector=(v,size=2)=>{if(!Array.isArray(v)||v.length!==size)error();v.forEach(x=>scalar(x,size===2?-260:-10000,size===2?260:10000))};
+ if(doc.revision!=null&&(doc.revision!=='276'||b.key!=='hy'))error();
+ validateParts(b,doc.mount);
  const r=doc.rules;
  if(!r||!Array.isArray(doc.items)||doc.items.length>300||!Array.isArray(doc.hidden))error();
  scalar(r.density,.3,3);scalar(r.buffer,0,16);scalar(r.gap,.6,12);scalar(r.ribGap,.4,10);scalar(r.wall,.8,6);scalar(r.radius,12,90);

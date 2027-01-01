@@ -1,4 +1,5 @@
-import {init,run,stl} from './kernel.js';
+import {trial} from './trial.js?v=12';
+import {init,run,stl} from './kernel.js?v=12';
 import {readSTL,windowAt} from './import.js';
 import {intersections} from './check.js';
 let b,current,revision=-1;
@@ -19,6 +20,15 @@ onmessage=async e=>{
    current=result;revision=id;
    const {V,F,stats}=result;
    postMessage({type:'result',id,V,F,stats});return
+  }
+  if(type==='trial'){
+   try{
+    if(id!==revision||!current)throw Error('请等待当前方案计算完成');
+    progress('截取并检查试件');
+    const t=trial(await init(),b,current,e.data.part,e.data.settings),buf=stl(t.V,t.F);
+    postMessage({type:'sample',id,buf,label:t.label,volume:t.volume,offset:t.offset},[buf]);
+   }catch(err){postMessage({type:'sample',id,issue:err.message})}
+   return
   }
   if(type==='export'){
    if(id!==revision||!current)throw Error('请等待当前方案计算完成');

@@ -1,10 +1,10 @@
-import {fitDiagram,mountLabels} from './assembly.js';
+import {fitDiagram,mountLabels} from './assembly.js?v=12';
 import * as G from './surface.js';
-import {types,title} from './constraints.js';
+import {types,title} from './constraints.js?v=12';
 export const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const ic=x=>'<i data-lucide="'+x+'"></i>';
 export const action=(a,label,icon='',css='line',attr='')=>'<button data-act="'+a+'" class="'+css+'" '+attr+'>'+(icon?ic(icon):'')+label+'</button>';
-export const tools={pick:['选择','mouse-pointer-2'],rib:['画筋','spline'],hole:['开孔','triangle'],plate:['字牌','type'],block:['禁开区','shield-x'],note:['标注','pencil-line'],fit:['装配提案','drafting-compass']};
+export const tools={pick:['选择','mouse-pointer-2'],rib:['画筋','spline'],hole:['开孔','triangle'],plate:['字牌','type'],block:['禁开区','shield-x'],note:['标注','pencil-line'],fit:['提案','drafting-compass']};
 export const toolButtons=()=>Object.entries(tools).map(([k,[label,i]])=>action('tool:'+k,label,i,'')).join('');
 export const note=s=>'<p class="note">'+s+'</p>',tip=s=>'<div class="tip">'+s+'</div>',row=(...s)=>'<div class="row">'+s.join('')+'</div>';
 export const stat=(a,b)=>'<div class="cap"><span>'+a+'</span><b>'+b+'</b></div>';
@@ -17,7 +17,7 @@ export function tree(b,doc,sel,open){
  const header=(k,text,meta)=>action('fold:'+k,text+'<small>'+meta+'</small>',open[k]?'chevron-down':'chevron-right','treeRow');
  const status=id=>doc.hidden.includes(id)?'已移除':doc.items.some(t=>t.origin===id&&!t.off)?'已替换':'';
  const item=t=>entry(t.id,t.name||types[t.kind],names[t.kind],t.off?'隐藏':t.kind==='fit'||t.kind==='note'?'提案':'',t.off?'faint':'');
- return entry('home',G.names[b.key]+' · 原始件','box',ic('lock-keyhole'))+entry('guard','装配与外沿','shield-check',ic('lock-keyhole'))+
+ return entry('home',G.names[b.key]+' · 原始件','box',ic('lock-keyhole'))+entry('guard','固定保护面','shield-check',ic('lock-keyhole'))+'<div id="fitTree"></div>'+
  (b.originals.length?'<div class="folder">'+header('r','原筋与字牌',b.originals.length)+(open.r?b.originals.map((r,i)=>entry('r:'+i,r.name,names[r.kind],status('r:'+i),'indent')).join(''):'')+'</div>':'')+
  (b.holes.length?'<div class="folder">'+header('h','原轻量孔',b.holes.length)+(open.h?action('startBatch','框选原孔 · 批量调整','scan','line wide')+action('hideAll','批量封孔 / 还原','','text wide')+b.holes.map((r,i)=>entry('h:'+i,'轻量孔 '+String(i+1).padStart(2,'0'),'triangle',status('h:'+i),'indent')).join(''):'')+'</div>':'')+
  '<div class="folder">'+header('new','我的设计',doc.items.length)+(open.new?(doc.items.length?doc.items.map(item).join(''):'<div class="empty">从上方选择工具，在壳面落点。也可以直接选择已有的筋或孔。</div>'):'')+'</div>';
@@ -49,7 +49,7 @@ export function panel({b,doc,sel,index,mode,stats,error,openings,hit}){
     (k==='h'?act('hideAll','批量封孔 / 还原','','line wide'):'')+tip('未修改的特征沿用原始三角面。操作可撤销。'))
  }
  if(sel==='guard'||sel==='rules'){
-  return group('安全约束',tip('橙色为原始保护面。原件的接口、锁位、转轴及壳口禁止自动变形。附加留边只能扩大保护区。')+
+  return group('安全约束',tip('橙色为原始保护面。普通工具避开这些区域。装配精修需逐项解锁，转轴保留原位。附加留边可以扩大保护范围。')+
    num(rules,'buffer','附加留边 · 展开单位',0,16,.5)+num(rules,'gap','新孔净间距 mm',.6,12)+num(rules,'ribGap','孔到筋 / 牌 mm',.4,10)+num(rules,'wall','基壁采样下限 mm',.8,6)+note('安全检查按局部轮廓与采样壁厚执行。孔自身会切穿，强度和装配仍需试件验证。')+row(act('tool:block','画禁开区','shield-x'),act('tool:fit','装配提案','drafting-compass')),'shield-check')+
    group('材料估重',num(rules,'density','密度 g/cm³',.3,3,.01)+note('按封闭实体净体积估算。切片填充、支撑、五金和损耗不计入。'))+group('',act('select:home','回到概览','arrow-left','line wide'))
  }
@@ -57,8 +57,8 @@ export function panel({b,doc,sel,index,mode,stats,error,openings,hit}){
   const custom=b.key==='custom';
   return group('', '<div class="tag">'+ic('box')+(custom?'本机导入':'59 cm　/　四槽基准')+'</div><h2>'+G.names[b.key]+(custom?'':'后壳')+'</h2>'+
   (custom?note('未知 STL 的旧孔、原筋、锁舌无法自动关联。选择确认安全的局部内壁后，可在该区域新增结构。')+act('window','指定局部工作面','scan','primary wide'):note('点选孔或主筋即可编辑。用上方工具在内壁增加新结构。')+row(act('select:r:0','选择原筋','spline'),act('toggleHoles','查看原孔','triangle'))+act('startBatch','框选原孔 · 批量调整','scan','line wide')+act('example','孔阵与刻字示例','wand-sparkles','line wide')+act('light','收窄主筋示例','feather','line wide')+note('展开图适合从侧面选孔。按住空格对照，按 H 隐藏标记。')))+
-  group('装配保护',stat('锁定三角面',b.count.toLocaleString())+stat('原始网格',b.nf.toLocaleString()+' 面')+(custom?'':stat('原轻量孔',b.holes.length+' 个')+stat('基准壳壁',b.thickness.toFixed(1)+' mm'))+act('rules','材料与约束','sliders-horizontal','line wide'),'shield-check')+
-  group('体积变化 · cm³',stats?['patch','holes','ribs','plates'].map((k,i)=>stat(['局部补面 / 移除','切孔','加筋','字牌与刻字'][i],(stats[k]>0?'+':'')+stats[k].toFixed(3))).join('')+note('按加工顺序计算净变化。估重密度 '+rules.density.toFixed(2)+' g/cm³。'):'等待实体计算','scale')+
+  '<div id="mountBlock"></div>'+group('装配保护',stat('当前锁定三角面',(stats?.protected??b.count).toLocaleString())+stat('原始网格',b.nf.toLocaleString()+' 面')+(custom?'':stat('原轻量孔',b.holes.length+' 个')+stat('基准壳壁',b.thickness.toFixed(1)+' mm'))+act('rules','材料与约束','sliders-horizontal','line wide'),'shield-check')+
+  group('体积变化 · cm³',stats?['patch','holes','ribs','plates'].map((k,i)=>stat(['局部补面 / 移除','切孔','加筋','字牌与刻字'][i],(stats[k]>0?'+':'')+stats[k].toFixed(3))).join('')+(stats.mount!=null?stat('装配精修',stats.mount.toFixed(3)):'')+note('按加工顺序计算净变化。估重密度 '+rules.density.toFixed(2)+' g/cm³。'):'等待实体计算','scale')+
   group('检查范围',note('核对闭合、连通、贯通数、编辑区自交与保护面。壁厚为局部采样，未进行有限元分析或实物验证。')+act('report','导出几何报告','file-down','line wide'));
  }
  const n=(...a)=>num(t,...a);
