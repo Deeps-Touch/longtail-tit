@@ -21,7 +21,7 @@ const data=[
 ];
 const labels=v=>v.replace(/^★ /,'');
 export async function contents(){
- const [cat,meta]=await Promise.all(['../catalog.json?v=hy273',files+'meta.json?v=1711'].map(async p=>{const res=await fetch(p);if(!res.ok)throw Error('目录加载失败');return res.json()}));
+ const [cat,meta]=await Promise.all(['../catalog.json?v=hy274',files+'meta.json?v=1711'].map(async p=>{const res=await fetch(p);if(!res.ok)throw Error('目录加载失败');return res.json()}));
  const zl=data.map(([variant,file,label,description])=>{
   const scan=file.startsWith('scan'),band=file==='trial'||file==='band'||file==='strip';
   const ext=scan?'.ply':'.glb',src=files+file+ext,lite=files+file+'_lite'+ext;
@@ -29,7 +29,7 @@ export async function contents(){
   return {id,variant,detachable:["back","v1710","v179"].includes(variant),model:'zhuoliang',file,isZL:true,band,scan,type:scan?'splat':'model',meta:meta[file],src,lite,label,name:labels(label),family:'灼凉后壳',description,bg:'#21312f',up:[0,0,-1],fov:scan?41:35,light:2.35,sun:1.5,clip:.006}
  });
  const hy=cat.items.filter(i=>i.id.startsWith('hoyo-backshell-')).reverse().map(item=>{
-  const v=item.id.slice(-3),label=v==='v29'?'★ v2.7.3 锁舌双阶':item.variant;
+  const v=item.id.slice(-3),label=v==='v30'?'★ v2.7.4 锁舌内退':item.variant;
   return {...item,variant:v,model:'hoyo',isZL:false,scan:item.type==='splat',family:'河妖后壳',label,name:labels(label),src:old(item.src),lite:'../'+item.lite}
  });
  return [...zl,...hy]
@@ -53,7 +53,7 @@ export function comparison(item){
   const b=({back:'v1710',v1710:'back',v179:'v1710',v16:'back',solid:'v13',strip:'v14b',v14:'back',v13:'solid',v14b:'strip',v12:'back',v11:'solid',v10b:'strip'})[v];
   return '../compare/?model=zhuoliang&a='+v+'&b='+b
  }
- return '../compare/?a='+(v==='v29'?'v28':v==='v28'?'v27':v==='v27'?'v23':'v29')+'&b='+v
+ return '../compare/?a='+(v==='v30'?'v29':v==='v29'?'v28':v==='v28'?'v27':v==='v27'?'v23':'v30')+'&b='+v
 }
 export function viewsFor(item,scaled){
  if(!item.isZL)return item.views;
