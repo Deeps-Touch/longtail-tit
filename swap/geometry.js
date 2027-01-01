@@ -13,7 +13,7 @@ export async function loadMesh(variant, low, meta) {
   const fixed = new Float32Array(n*3);
   // Local displacement relative to each assembly anchor is invariant inside
   // its protected radius. The transition to global scaling is C1 continuous.
-  for (const [center,r0,r1] of [[meta.ear,24,53], ...meta.locks.map(p=>[p,19,42])]) {
+  for (const [center,r0,r1] of [[meta.ear,...(meta.earProtection??[24,53])], ...meta.locks.map(p=>[p,19,42])]) {
     for (let i=0; i<vertices.length; i+=3) {
       const x=vertices[i]-center[0], y=vertices[i+1]-center[1], z=vertices[i+2]-center[2];
       const d2=x*x+y*y+z*z;

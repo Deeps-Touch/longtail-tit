@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {fit,loadMesh,retainDatum} from './geometry.js?v=176';
+import {fit,loadMesh,retainDatum} from './geometry.js?v=1601';
 
 export async function scaledInfo(item,head){
  if(item.scan||!item.isZL)return null;
@@ -20,7 +20,7 @@ export function configure(node,item,head){
    vertices[3*i]=attr.getX(i)*1000;vertices[3*i+1]=attr.getY(i)*1000;vertices[3*i+2]=attr.getZ(i)*1000
  }
  const meta=item.meta;
- for(const [pos,inner,outer] of [[meta.ear,24,53],...meta.locks.map(a=>[a,19,42])]){
+ for(const [pos,inner,outer] of [[meta.ear,...(meta.earProtection??[24,53])],...meta.locks.map(a=>[a,19,42])]){
   for(let i=0;i<n;i+=3){
    const x=vertices[i]-pos[0],y=vertices[i+1]-pos[1],z=vertices[i+2]-pos[2];
    const d=x*x+y*y+z*z;if(d>=outer*outer)continue;
