@@ -130,3 +130,19 @@ svg.drawing{width:100%;height:124px;background:#f3f7f4;border-radius:8px;margin:
 @media(max-height:720px){.mountTop{position:static}.mountTop .miniLabel{display:none}}
 @media(max-width:1420px){#tools button{padding-left:6px;padding-right:6px}}
 @media(max-width:540px){#tools{justify-content:start}.mountTop{position:relative}.mountTop .miniLabel{display:none}}
+
+/* Independent shell-to-tongue seams. Zoom remains available while locked. */
+header .bookLink{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 9px;border-radius:7px;color:#205e50;font-weight:600;text-decoration:none;font-size:13px;white-space:nowrap}
+header .bookLink svg,.seatCard svg{width:16px;height:16px;flex:none}
+header .bookLink:hover,.seatCard button:hover:enabled{background:#eaf2ec}
+.seatCard{border:1px solid #dce6df;border-radius:11px;margin:10px 0;padding:10px 12px;background:#f9fbf9}
+.seatCard h3{margin:0 0 8px;font-size:12px;font-weight:650}
+.seatCard>div{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0}
+.seatCard button{font-size:12px;gap:6px;min-width:0;padding:4px;min-height:32px;background:white;border:1px solid #dce4de}
+.seatCard button.seatZoom{background:transparent;border-color:transparent;justify-content:flex-start;color:#30564b}
+.seatCard button[aria-pressed=true]{color:#155941;background:#e4f2e8;border-color:#bfdbcc}
+.seatCard button:disabled{opacity:.83;cursor:default}
+.seatCard small{display:block;font-size:11px;color:#60716c;line-height:1.55}
+@media(max-width:1120px){header .bookLink span{display:none}header .bookLink{padding:4px 6px}}
+@media(max-width:560px){header h1{display:none}header .bookLink{padding:4px 5px}}
+@media(max-width:365px){header{padding:0 3px}header button,header button.primary{padding:5px}header button.square{width:24px}}

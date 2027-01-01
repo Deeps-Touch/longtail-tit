@@ -1,5 +1,6 @@
-import {fittingFrame,smooth} from './fittings.js?v=12';
+import {fittingFrame,smooth} from './fittings.js?v=13';
 import {clamp,minus,len,mix,plus,mul} from './surface.js';
+import {shoulder,restoreLip} from './shoulder.js?v=13';
 const W=24.05,K=2.25226;
 const tx=[0,4,8,12,16,18,21.5,W],tz=[4.40,4.396,4.335,4.10,3.72,3.54,3.36,3.30];
 function h(i){return tx[i+1]-tx[i]}
@@ -93,9 +94,10 @@ function zipper(A,B,q){
 export function changeBlade(b,p,q){
  const aux=b.fittings.tongue,F=fittingFrame(b,'tongue'),m=bladeShape(b,p),{w}=m;
  for(const id of aux.zone){
-  let c=m.warp(F.local(q.get(id)));
-  if(c)q.move(id,F.global(c))
+  const base=F.local(q.get(id)),c=m.warp(base);
+  if(c){restoreLip(base,c,p);q.move(id,F.global(c))}
  }
+ shoulder(b,p,q,F,m);
  for(const i of aux.drop)q.drop(i);
  let root=aux.root;
  if(aux.cut){

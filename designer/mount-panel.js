@@ -1,10 +1,10 @@
-import {fitTitle,fitKeys,activePart,isEar,isSlot,isBand,kindOf,numberRanges,edgeFlags,station,slotShape,neutral,rev276} from './fittings.js?v=12';
-import {bladeShape} from './blade.js?v=12';
-import {esc,ic,action as act,group,note,row,stat} from './panels.js?v=12';
+import {fitTitle,fitKeys,activePart,isEar,isSlot,isBand,kindOf,numberRanges,edgeFlags,station,slotShape,neutral,rev276,revisionData} from './fittings.js?v=13';
+import {bladeShape} from './blade.js?v=13';
+import {esc,ic,action as act,group,note,row,stat} from './panels.js?v=13';
 const icons=k=>isSlot(k)?'rectangle-horizontal':(isEar(k)||isBand(k))?'spline':'component';
 export const atMount=s=>s.startsWith('mount:')?s.split(':')[1]:'';
-const initial=(b,doc,k)=>activePart(b,doc.revision==='276'?rev276:{},k);
-export const listTitle=(b,doc)=>doc.revision==='276'?'河妖 v2.7.6':'';
+const initial=(b,doc,k)=>activePart(b,revisionData(doc)||{},k);
+export const listTitle=(b,doc)=>revisionData(doc)?'河妖 v'+doc.revision.split('').join('.'):'';
 export const slotLabel=k=>k.startsWith('right')?'A 侧 · X+':'B 侧 · X−';
 export function mountTree(b,doc,sel,permit,expand){
  const keys=fitKeys(b);if(!keys.length)return '';
@@ -16,8 +16,9 @@ export function mountBlock(b,doc){
  if(!fitKeys(b).length)return '';
  return group('装配精修',note(b.fittings.tongue?'锁舌、耳后、锁孔和安全区可按部位解锁。通过复核后直接导出 STL。':'四个锁孔和各自的安全区可逐个解锁。转轴筒保留原件。')+
  act('mount:open','选择装配部位','component','primary wide')+
+ (b.key==='hy'&&doc.revision!=='277'?act('open277','打开河妖 v2.7.7 · 直角','corner-up-right','line wide'):'')+
  (b.key==='hy'&&doc.revision!=='276'?act('open276','打开河妖 v2.7.6','corner-up-right','line wide'):'')+
- (doc.revision==='276'?'<div class="revisionNote">已载入 2.7.6 试装版。按空格看 2.7.5 原件。</div>':''),'settings-2')
+ (revisionData(doc)?'<div class="revisionNote">已载入 '+(doc.revision==='277'?'2.7.7 舌根直角版':'2.7.6 试装版')+'。按空格看 2.7.5 原件。</div>':''),'settings-2')
 }
 const labels={start:'从整段的 %',finish:'到整段的 %',blend:'两端渐变 mm',lower:'整体下移 mm',pitch:'放平角度 °',shift:'横向偏移 mm',width:'总宽 mm',reach:'中央伸出 mm',shoulder:'侧肩高度 mm',center:'中央厚度 mm',sides:'侧端厚度 mm',fall:'端部下坡 mm',band:'下坡宽度 mm',bow:'横向拱高 mm',planR:'平面转角 R',edgeR:'纵向棱边 R',noseR:'前缘圆角 R',pull:'沿接缝回缩 mm',inset:'向壳内收 mm',station:'弧段中心 mm',span:'影响半长 mm',feather:'渐变比例',depth:'向壳身过渡 mm',outer:'外侧边 R',inner:'贴头边 R',u:'沿孔排 U mm',v:'向壳内 V mm',angle:'旋转角 °',length:'槽总长 mm',r:'角部 R 上限',safe:'安全半径 mm',land:'最少留料 mm'};
 const edgeName={planL:'轮廓 −X',planH:'轮廓 +X',topL:'贴合面 −X',topH:'贴合面 +X',backL:'舌背 −X',backH:'舌背 +X',noseTop:'前缘 · 正面',noseBack:'前缘 · 背面',c0:'① 右上',c1:'② 左上',c2:'③ 左下',c3:'④ 右下'};
@@ -53,11 +54,20 @@ export function mountPanel(b,doc,sel,permit,error,stats){
  const edges=()=>'<div class="edgeSwitch">'+edgeFlags[kind].map(a=>'<button data-act="edge:'+a+'" class="'+(p[a]?'rounded':'')+'" aria-pressed="'+p[a]+'">'+edgeName[a]+'<b>'+(p[a]?'圆':'直')+'</b></button>').join('')+'</div>';
  const comp=fitKeys(b).map(j=>'<option value="'+j+'" '+(k===j?'selected':'')+'>'+fitTitle[j]+(j==='tongue'?' · 中央':j==='neck'?' · A 至 B':j.startsWith('right')?' · X+':' · X−')+'</option>').join('');
  const sub=isSlot(k)?row(chip('mount:'+k,'孔形与位置',safe?'':'selected'),chip('mount:'+k+':safe','安全区',safe?'selected':'')):'';
- const initialText=doc.revision==='276'?'2.7.6 初始':'原件';
+ const initialText=revisionData(doc)?doc.revision.split('').join('.')+' 初始':'原件';
  const title=safe?'安全区':fitTitle[k];
  let result='<div class="mountTop"><div class="miniLabel">'+ic('component')+'装配精修　·　'+(safe?'加工约束':'写入 STL')+'</div><select id="partChoice" aria-label="选择装配部位">'+comp+'</select>'+sub+
  '<div class="permitRow">'+act('togglePermit',edit?'锁定并保留':'解锁'+title,edit?'lock-keyhole-open':'lock-keyhole',edit?'unlock':'primary')+act('trial','导出试件','download','line','title="按当前参数导出局部 STL"')+'</div>'+
  '<div class="localViews">'+(k==='tongue'?[['iso','斜看'],['plane','俯视'],['profile','侧视'],['end','端面']]:(isEar(k)||isBand(k))?[['iso','内侧'],['outer','外侧'],['profile','顺边']]:[['iso','正视'],['inside','反面'],['pair','双孔']]).map(([a,n])=>chip('fitView:'+a,n)).join('')+'</div></div>';
+ if(k==='tongue'&&b.key==='hy'){
+  result+='<section class="seatCard"><h3>舌根与壳口</h3>'+
+   [['L','−X'],['H','+X']].map(([s,side])=>{
+    const a='hard'+s,v=p[a];
+    return '<div><button class="seatZoom" data-act="fitView:seat'+s+'" title="放大舌根 '+side+'">'+ic('zoom-in')+side+' 侧近看</button>'+
+     '<button data-act="shoulder:'+a+'" aria-pressed="'+v+'" aria-label="'+side+' 侧舌根硬直角" '+(edit?'':'disabled')+' title="'+(edit?'切换硬直角和斜面':'先解锁锁舌')+'">'+
+     '<svg viewBox="0 0 24 18" aria-hidden="true"><path d="'+(v?'M2 16H10V3H22':'M2 16H10V11L18 3H22')+'" fill="none" stroke="currentColor" stroke-width="2"/></svg>'+(v?'硬直角':'斜面过渡')+'</button></div>'
+   }).join('')+'<small>'+(edit?'点右侧按钮切换。只改对应侧的舌根。':'可先近看。解锁锁舌后可分别切换。')+'</small></section>'
+ }
  result+='<div class="mountSketch" id="hardwareDiagram">'+partDrawing(b,k,p,safe)+'</div>'+
  '<div id="mountNote">'+note(k==='tongue'?'舌尖截面 · 虚线为原件，实线为当前轮廓。':isSlot(k)?'橙线为孔边留料，绿线为当前孔形。':'示意截面 · 上侧为外壁，下侧为贴头面。')+'</div>';
  if(!edit)result+='<div class="partInfo">'+ic('lock-keyhole')+'仅查看。切换部位会自动锁回。</div>';

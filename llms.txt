@@ -1,3 +1,10 @@
+## 河妖 v2.7.7 舌根硬直角与头壳设计台 1.3 · 2027.01.02
+河妖 59 cm 四槽主版。v2.7.6 试装版在 v2.7.5 上把锁舌根部下移 0.85 mm、放平 1.4°，A 侧耳后回缩 1.05 mm、内收 0.35 mm。v2.7.7 保留以上参数，仅将两侧舌根与壳口间的过渡面改为硬直角。
+- [v2.7.7 近看](https://deeps-touch.github.io/longtail-tit/inspect/?model=hoyo&variant=v33&quality=high&view=2) · [试装版记录](https://deeps-touch.github.io/longtail-tit/records/hoyo-backshell/run-hoyo-backshell-v32.txt) · [直角版记录](https://deeps-touch.github.io/longtail-tit/records/hoyo-backshell/run-hoyo-backshell-v33.txt)
+- [同角度对照](https://deeps-touch.github.io/longtail-tit/designer/change/) · [三维版本对比](https://deeps-touch.github.io/longtail-tit/compare/?model=hoyo&a=v32&b=v33) · [毫米热图](https://deeps-touch.github.io/longtail-tit/compare/?model=hoyo&a=v32&b=v33&m=heat)
+- [设计台](https://deeps-touch.github.io/longtail-tit/designer/?model=hy&rev=277) · [使用图解](https://deeps-touch.github.io/longtail-tit/designer/guide/) · [打印工作台](https://deeps-touch.github.io/longtail-tit/print/?series=v15&part=back&origin=v33)
+设计台计算在浏览器内完成。部位默认锁定，−X 侧与 +X 侧可以单独切换舌根形状。通过数字几何检查不等同于实物装配或强度验证。下载请先进入站点，解锁后从作品页选择原件。
+
 ## 河妖 v2.7.6 装配试样与头壳设计台 1.2 · 2027.01.02
 59 cm 版以 v2.7.5 壳体为基准。锁舌根部下移 0.85 mm，放平 1.4°，两端另做下坡。A 侧耳后沿接缝局部回缩最多 1.05 mm，同时内收 0.35 mm。四个锁孔保持原位。这些数值用于试装，未实测前脸间隙。
 - [打开试装版](https://deeps-touch.github.io/longtail-tit/designer/?model=hy&rev=276) 可逐个解锁锁舌、耳后、口沿、四个锁孔及各自安全区，复核后导出整壳或单独试件 STL。建议先实际试装。

@@ -12,11 +12,12 @@
   const items = [
     ['gallery','作品库','#gallery','M3 10 12 3l9 7v10H3z M9 20v-7h6v7'],
     ['zhuoliang','灼凉后壳','inspect/?model=zhuoliang&variant=back','M3 7 12 2l9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10','★ v1.7.9'],
-    ['hoyo','河妖后壳','inspect/?model=hoyo&variant=v31','M3 7 12 2l9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10','★ v2.7.5'],
+    ['hoyo','河妖后壳','inspect/?model=hoyo&variant=v33','M3 7 12 2l9 5v10l-9 5-9-5z M3 7l9 5 9-5 M12 12v10','★ v2.7.7'],
     ['compare','版本对比','compare/?model=zhuoliang&a=back&b=v16','M12 2v20 M8 5H5Q3 5 3 7v10q0 2 2 2h3 M16 5h3q2 0 2 2v10q0 2-2 2h-3'],
     ['gscompare','实拍高斯对比','gscompare/','M2 12Q12 -3 22 12Q12 27 2 12Z M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0'],
     ['capture','拍摄助手','#capture','M3 7h4l2-3h6l2 3h4v13H3z M8 13a4 4 0 1 0 8 0 4 4 0 1 0-8 0'],
     ['designer','头壳设计台','designer/','M4 18C4 4 20 20 20 6 M2 16h4v4H2zM18 4h4v4h-4z'],
+    ['guide','使用图解','designer/guide/','M12 6C8 3 5 4 2 4v15q6-1 10 1 4-2 10-1V4c-3 0-6-1-10 2v14'],
     ['workbench','打印工作台','#workbench','M6 8V3h12v5 M6 17H3V8h18v9h-3 M6 14h12v7H6z M17 11h1'],
     ['photos','实物相册','#photos','M3 4h18v16H3z M3 17l5-5 4 4 4-6 5 7 M8 8h.1'],
     ['docs','报告与提示词','#docs','M12 6C8 3 5 4 2 4v15q6-1 10 1 4-2 10-1V4c-3 0-6-1-10 2v14'],
@@ -123,7 +124,7 @@
       : ['inspect','viewer'].includes(page) ? (isHoyo?'hoyo':'zhuoliang')
       : ['report','reportGS'].includes(page) ? 'docs'
       : ({angles:'capture',print:'workbench',prepare:'ai'}[page]||page);
-    list.querySelector('[data-key=compare]').href = url(isHoyo?'compare/?model=hoyo&a=v30&b=v31':'compare/?model=zhuoliang&a=back&b=v16');
+    list.querySelector('[data-key=compare]').href = url(isHoyo?'compare/?model=hoyo&a=v32&b=v33':'compare/?model=zhuoliang&a=back&b=v16');
     for (const a of list.querySelectorAll('a')) {
       if (a.dataset.key===active) a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');

@@ -1,5 +1,11 @@
 # 长尾山雀 · Longtail Tit
 
+## 河妖后壳与头壳设计台
+
+[头壳设计台 1.3](https://deeps-touch.github.io/longtail-tit/designer/) · [使用图解](https://deeps-touch.github.io/longtail-tit/designer/guide/) · [v2.7.7 舌根近看](https://deeps-touch.github.io/longtail-tit/inspect/?model=hoyo&variant=v33&quality=high&view=2) · [与 v2.7.6 对比](https://deeps-touch.github.io/longtail-tit/designer/change/)
+
+在「装配精修」中选择锁舌，先近看两侧，再按需解锁。主版、少退和多退均提供整壳及局部试件。v2.7.7 保持 v2.7.6 的放平角和耳后让位量，只把舌根两侧与壳口的交接改成直角。请在网站内下载，仓库中的受保护资源需通过站点打开。
+
 [作品库](https://deeps-touch.github.io/longtail-tit/) · [AI 资料索引](https://deeps-touch.github.io/longtail-tit/llms.txt) · [旧版浮光图册](https://deeps-touch.github.io/splat-atlas/#gallery)
 
 ## 本机预览

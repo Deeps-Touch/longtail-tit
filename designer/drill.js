@@ -1,7 +1,7 @@
 // Based on the owner's original local cutter in inputs/hy/build/drill.mjs.
 // For each selected slot only, clip the two sheets and explicitly stitch
 // the complete vertical ring. The tool never touches the other side of the shell.
-import {fittingFrame,slotShape,station} from './fittings.js?v=12';
+import {fittingFrame,slotShape,station} from './fittings.js?v=13';
 import {mul} from './surface.js';
 /*
  * Local through-slot CSG on a closed shell. Input and output are in the

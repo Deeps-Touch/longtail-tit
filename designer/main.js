@@ -1,28 +1,39 @@
-import {fitKeys,fitTitle,isSlot,neutral,activePart,rev276,isDifferent,kindOf,edgeFlags,station} from './fittings.js?v=12';
-import {atMount,mountTree,mountBlock,mountPanel,partDrawing,resetFields,settingsFor} from './mount-panel.js?v=12';
-import {mountCamera,drawMount,locateMount,dragFit} from './mount-view.js?v=12';
-import {newBatch,batchPanel,batchAction,batchItems,finishBox,drawBatch} from './batch.js?v=12';
+import {fitKeys,fitTitle,isSlot,neutral,activePart,revisionData,isDifferent,kindOf,edgeFlags,station} from './fittings.js?v=13';
+import {atMount,mountTree,mountBlock,mountPanel,partDrawing,resetFields,settingsFor} from './mount-panel.js?v=13';
+import {mountCamera,drawMount,locateMount,dragFit} from './mount-view.js?v=13';
+import {newBatch,batchPanel,batchAction,batchItems,finishBox,drawBatch} from './batch.js?v=13';
 import * as G from './surface.js';
-import {fitState,place,mountLabels,fitDiagram} from './assembly.js?v=12';
+import {fitState,place,mountLabels,fitDiagram} from './assembly.js?v=13';
 import {attach} from './atlas.js';
-import {View} from './view.js?v=12';
-import {annotate,proposal} from './overlay.js?v=12';
-import {tools,tree,toolButtons,panel,esc,ic,fmt,action} from './panels.js?v=12';
+import {View} from './view.js?v=13';
+import {annotate,proposal} from './overlay.js?v=13';
+import {tools,tree,toolButtons,panel,esc,ic,fmt,action} from './panels.js?v=13';
 import {hash,known,windowAt} from './import.js';
 import {glyphs} from './text.js';
-import {assess,types,title} from './constraints.js?v=12';
-import {validate,example,fresh,id} from './design.js?v=12';
+import {assess,types,title} from './constraints.js?v=13';
+import {validate,example,fresh,id} from './design.js?v=13';
 const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
 const drawIcons=()=>window.lucide?.createIcons();
 let permit='',fitPose='iso',lastFit='',sampling=false;
-const revisionHashes={'11fd476d85829a9755d1caa1953fa90a03f06332b79d5295fa441b6366f3be0f':rev276,'2f5beee40851059c015098a6865d7307135cd9c9afc90326e181474b2789a4f9':{...rev276,tongue:{...rev276.tongue,lower:.6,pitch:1,fall:.35,sides:3}},'e0760e0dcea238b26942c5308f4e9629fc78bf48d1cba55120667dded8136a1f':{...rev276,tongue:{...rev276.tongue,lower:1.1,pitch:1.8,fall:.65,sides:2.75}}};
-const doc276=(mount=rev276)=>({...fresh(),revision:'276',mount:structuredClone(mount)});
-const modelChoice=()=>doc?.revision==='276'?'hy276':b?.key;
+const revisionHashes={
+ "11fd476d85829a9755d1caa1953fa90a03f06332b79d5295fa441b6366f3be0f": ["276",1],
+ "2f5beee40851059c015098a6865d7307135cd9c9afc90326e181474b2789a4f9": ["276",0],
+ "e0760e0dcea238b26942c5308f4e9629fc78bf48d1cba55120667dded8136a1f": ["276",2],
+ "36277d63b7efc077e085cea5638435f61b030b7147a3ea516a252749944aeaca": ["277",1],
+ "f34146ea5532e0299c36a62a9a2129ba75e996ea2394162b03fa0983b0f8d4d8": ["277",0],
+ "44a4cbc1e3f5086142d443972acaa634c484615d70251b2dbf1ad182950209d7": ["277",2]
+};
+function revisionDoc(revision,variant=1){
+ const mount=structuredClone(revisionData({revision}));
+ if(variant!==1)Object.assign(mount.tongue,settingsFor('tongue',variant,mount.tongue));
+ return {...fresh(),revision,mount}
+}
+const modelChoice=()=>revisionData(doc)?'hy'+doc.revision:b?.key;
 const editable=()=>!!atMount(sel)&&permit===sel.slice(6);
 let b,doc=fresh(),sel='home',mode='pick',index=0,stats,mesh,worker,open={r:true,h:false,new:true,fits:true},undo=[],redo=[],timer,notice,rev=0,running=false,queued=false,ready=false,valid=false,error='',snap=null,compare=false,clean=false,shield=false,hover='',showAll=false,drag=null,pendingDoc,loadedAt=0;
 const chosen=()=>doc.items.find(t=>t.id===sel);
 const clone=x=>structuredClone(x);
-const label=()=>G.names[b.key]+(b.key==='custom'?'':' v'+(doc.revision==='276'?'2.7.6':G.versions[b.key])+' · 59 cm');
+const label=()=>G.names[b.key]+(b.key==='custom'?'':' v'+(revisionData(doc)?doc.revision.split('').join('.'):G.versions[b.key])+' · 59 cm');
 const toast=(s,ms=3100)=>{clearTimeout(notice);$('#toast').textContent=s;notice=setTimeout(()=>$('#toast').textContent='',ms)};
 const download=(blob,name)=>{
  const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
@@ -36,14 +47,14 @@ const dialog=(h,body,ok='',fn)=>{
  const btn=$('[data-act="ok"]');btn.style.display=ok?'':'none';btn.textContent=ok;btn.onclick=()=>{$('#dialog').close();fn?.()};
  if(!$('#dialog').open)$('#dialog').showModal()
 };
-const confirmChange=(label,fn)=>{if(doc.items.length||doc.hidden.length||JSON.stringify(doc.mount||{})!==JSON.stringify(doc.revision==='276'?rev276:{}))dialog(label,'<p>当前方案可先保存。切换模型会清空这次编辑的撤销记录。</p>','继续',fn);else fn()};
+const confirmChange=(label,fn)=>{if(doc.items.length||doc.hidden.length||JSON.stringify(doc.mount||{})!==JSON.stringify(revisionData(doc)||{}))dialog(label,'<p>当前方案可先保存。切换模型会清空这次编辑的撤销记录。</p>','继续',fn);else fn()};
 let view;
 try{view=new View($('#view'),$('#overlay'),(view,c)=>{try{annotate(view,c,{b,doc,sel,mode,index,stats,showAll,clean,compare,hover,snap,shield});if(mode==='batch')drawBatch(view,c,b,view.batch);let k=atMount(sel);if(k&&!clean&&!compare&&!shield&&mode==='pick')drawMount(view,c,b,k,activePart(b,doc.mount,k),editable(),sel.endsWith(':safe'),fitPose)}catch(e){console.warn(e.message)}})}
 catch(e){$('#splash').innerHTML='<b>WebGL 2 不可用</b><span>请用支持硬件加速的 Edge 或 Chrome 打开。</span>';throw e}
 attach(view);
 function resetWorker(){
  worker?.terminate();sampling=false;ready=false;running=false;queued=false;clearTimeout(timer);rev++;
- worker=new Worker(new URL('./worker.js?v=12',import.meta.url),{type:'module'});
+ worker=new Worker(new URL('./worker.js?v=13',import.meta.url),{type:'module'});
  worker.onerror=e=>{running=false;problem(e.message||'计算线程中断，请重新加载基准')};
  worker.onmessage=e=>{
   const r=e.data;
@@ -70,7 +81,7 @@ function resetWorker(){
  }
 }
 async function load(k,project=null){
- if(k==='hy276'){k='hy';project={sha:known.hy,doc:doc276()}}
+ if(k==='hy276'||k==='hy277'){project={sha:known.hy,doc:revisionDoc(k.slice(2))};k='hy'}
  let token=++loadedAt;
  $('#splash').hidden=false;$('#splash b').textContent='正在载入 '+G.names[k];state('载入中','busy');
  try{
@@ -99,7 +110,11 @@ function activate(model,project=null){
  $('#splash').hidden=true;view.reset(b);worker.postMessage({type:'load',b});
  render();schedule(0);
  if(project?.camera)restoreCamera(project.camera);
- else if(doc.revision==='276')selectFit('tongue')
+ else if(revisionData(doc)){
+  selectFit('tongue');
+  const detail=new URL(location.href).searchParams.get('view');
+  if(detail==='seatL'||detail==='seatH')operateFit('fitView',detail)
+ }
 }
 function problem(s){
  valid=false;error=s;state('待调整','error');pending(s,true);buttons();numbers();
@@ -225,9 +240,9 @@ $('#file').onchange=async e=>{
   if(file.size>128*1024*1024)throw Error('请选择不超过 128 MB 的 STL');
   const buf=await file.arrayBuffer(),sha=await hash(buf),k=Object.keys(known).find(k=>known[k]===sha);
   if(pendingDoc&&pendingDoc.sha!==sha){pendingDoc=null;throw Error('指纹不匹配，原件未切换')}
-  if(revisionHashes[sha]){await load('hy',{sha:known.hy,doc:doc276(revisionHashes[sha])});toast('已识别河妖 v2.7.6 · 装配参数已锁定');return}
+  if(Object.hasOwn(revisionHashes,sha)){const [version,variant]=revisionHashes[sha];await load('hy',{sha:known.hy,doc:revisionDoc(version,variant)});toast('已识别河妖 v'+version.split('').join('.')+' · 装配参数已锁定');return}
   if(k){await load(k);toast('识别为 '+G.names[k]+' 原始件，已关联可编辑特征');return}
-  const w=new Worker(new URL('./worker.js?v=12',import.meta.url),{type:'module'});
+  const w=new Worker(new URL('./worker.js?v=13',import.meta.url),{type:'module'});
   pending('正在检查 STL…');
   w.onmessage=e=>{
    let r=e.data;if(r.type==='phase'){pending(r.s+'…');return}
@@ -279,6 +294,11 @@ function operateFit(action,key){
  }
  if(!editable())return;
  let values;
+ if(action==='shoulder'&&!safe&&b.key==='hy'&&k==='tongue'&&['hardL','hardH'].includes(key)){
+  values={[key]:!p[key]};
+  const pose=key==='hardL'?'seatL':'seatH';
+  if(fitPose!==pose){fitPose=pose;mountCamera(view,b,k,p,pose,false);clean=compare=shield=false;updateView()}
+ }
  if(action==='edge'&&!safe&&edgeFlags[kindOf(k)].includes(key))values={[key]:!p[key]};
  if(action==='resetPart')values=resetFields(b,doc,k,safe);
  if(action==='fitPreset'&&!safe)values=settingsFor(k,key,p);
@@ -334,8 +354,9 @@ function doAction(a){
   toast('请先应用或取消框选原孔');return
  }
  if(what==='mount')return selectFit(k,more[0]==='safe');
+ if(what==='open277')return confirmChange('载入河妖 v2.7.7',()=>load('hy277'));
  if(what==='open276')return confirmChange('载入河妖 v2.7.6',()=>load('hy276'));
- if(['togglePermit','fitPreset','fitView','edge','resetPart'].includes(what))return operateFit(what,k);
+ if(['togglePermit','fitPreset','fitView','edge','shoulder','resetPart'].includes(what))return operateFit(what,k);
  if(what==='tool')return setTool(k);
  if(what==='anchor'&&b.anchors?.[k]){
   const ref=b.anchors[k];
@@ -391,7 +412,7 @@ function doAction(a){
  case 'treeDrawer':case 'formDrawer':{
   let left=a==='treeDrawer';$(left?'#right':'#left').classList.remove('show');$(left?'#left':'#right').classList.toggle('show');break
  }
- case 'reset':change(()=>{permit='';doc=doc.revision==='276'?doc276():fresh();view.preset('inner');mode='pick';sel='home';showAll=false});break;
+ case 'reset':change(()=>{permit='';doc=revisionData(doc)?revisionDoc(doc.revision):fresh();view.preset('inner');mode='pick';sel='home';showAll=false});break;
  case 'light':change(()=>{
    doc={...fresh(),mount:doc.mount,revision:doc.revision};let t=G.fromOriginal(b,['hy','hz'].includes(b.key)?'r:1':'r:0');t.width=Math.round(t.width*.64*10)/10;t.height=1.6;t.top=72;t.name='主筋 · 收窄试算';insert(t);index=4;view.preset('inner');
   });break;
@@ -604,5 +625,10 @@ $('#tree').onpointerover=e=>{
 };
 $('#tree').onpointerleave=()=>{hover='';view.request()};
 const key=new URL(location.href).searchParams.get('model');
-const openKey=key==='hy276'||(key==='hy'&&new URL(location.href).searchParams.get('rev')==='276')?'hy276':Object.hasOwn(known,key)?key:'zl';
+const openKey=(()=>{const rev=new URL(location.href).searchParams.get('rev');
+ if(!key)return 'hy277';
+ if(key==='hy276'||key==='hy277')return key;
+ if(key==='hy'&&['276','277'].includes(rev))return 'hy'+rev;
+ return Object.hasOwn(known,key)?key:'hy277'
+})();
 load(openKey);

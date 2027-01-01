@@ -1,12 +1,12 @@
 import * as G from './surface.js';
-import {fitKeys,fitTitle,neutral,activePart,isEar,isSlot,isBand,bandFrame,slotShape,fittingFrame,station,earLine,side,numberRanges,kindOf} from './fittings.js?v=12';
-import {bladeShape} from './blade.js?v=12';
+import {fitKeys,fitTitle,neutral,activePart,isEar,isSlot,isBand,bandFrame,slotShape,fittingFrame,station,earLine,side,numberRanges,kindOf} from './fittings.js?v=13';
+import {bladeShape} from './blade.js?v=13';
 const {plus,minus,mul,unit,cross,dist,dot,clamp}=G;
 export function locateMount(b,xyz){
  if(!b.fittings||!xyz)return '';
  for(const k of fitKeys(b)){
   const f=fittingFrame(b,k),[x,y,z]=f.local(xyz);
-  if(k==='tongue'&&Math.abs(x)<27&&y>-.55&&y<21&&Math.abs(z)<7)return k;
+  if(k==='tongue'&&Math.abs(x)<27&&y>(b.key==='hy'?-3.2:-.55)&&y<21&&Math.abs(z)<7)return k;
   if(isSlot(k)&&Math.hypot(x-station(k),y)<7.5&&Math.abs(z)<8)return k;
   if(((isEar(k)&&Math.abs(z)<32&&x>23)||isBand(k))&&b.fittings[k].rail.some(e=>dist(xyz,e.slice(1,4))<6))return k
  }
@@ -20,6 +20,11 @@ export function mountCamera(view,b,k,p,preset='iso',safe=false){
   const sets={plane:[z,v,78],profile:[mul(u,-1),z,43],end:[plus(v,mul(z,.08)),z,77],iso:[plus(plus(mul(u,-.58),mul(v,.97)),mul(z,1.15)),z,86]};
   [axis,up,span]=sets[preset]||sets.iso;
   if(preset==='profile')cut=25.8;
+  if(preset==='seatL'||preset==='seatH'){
+   const sign=preset==='seatH'?1:-1;
+   target=global([p.shift+sign*p.width/2,-.64,-.56]);
+   axis=plus(plus(mul(u,sign*.095),v),mul(z,.125));up=z;span=29;cut=30
+  }
  }else if(isBand(k)){
   const basis=bandFrame(b,k,p);target=basis.center;
   span=clamp((p.finish-p.start)*b.fittings[k].rail.at(-1)[0]*.0135,88,255);
@@ -39,7 +44,7 @@ export function mountCamera(view,b,k,p,preset='iso',safe=false){
   span=preset==='pair'?61:safe?Math.max(30,p.safe*2.75):31;
   cut=18
  }
- view.orientation='local';view.toggleMap(false);
+ view.orientation='local';view.mat.uniforms.keySide.value=preset==='seatH'?1:-1;view.toggleMap(false);
  axis=unit(axis);up=unit(minus(up,mul(axis,dot(up,axis))));
  P.up.fromArray(up);P.position.fromArray(plus(target,mul(axis,740)));
  view.controls.target.fromArray(target);P.near=740-cut;P.far=740+(isSlot(k)?18:isEar(k)?100:87);
@@ -47,7 +52,7 @@ export function mountCamera(view,b,k,p,preset='iso',safe=false){
  P.updateProjectionMatrix();view.controls.update();view.request()
 }
 export function drawMount(view,c,b,k,p,editable,safe,pose){
- if(!b.fittings?.[k]||view.flat)return;
+ if(!b.fittings?.[k]||view.flat||k==='tongue'&&(pose==='seatL'||pose==='seatH'))return;
  c.save();c.lineCap='round';c.lineJoin='round';
  const frame=fittingFrame(b,k),{global}=frame;
  const blue='#096958',gray='#737D7E',amber='#bd551d',iris='#3167a6';

@@ -16,16 +16,17 @@ export class View {
   this.ray=new THREE.Raycaster();
   scene.add(camera);
   // Camera-relative studio light, with a cool fill on the inner slopes.
-  this.mat=new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexColors:true,vertexShader:`
+  this.mat=new THREE.ShaderMaterial({uniforms:{keySide:{value:-1}},side:THREE.DoubleSide,vertexColors:true,vertexShader:`
     varying vec3 n;varying vec3 v;varying vec3 tint;
     void main(){ n=normalMatrix*normal;vec4 p=modelViewMatrix*vec4(position,1.);v=p.xyz;tint=color;gl_Position=projectionMatrix*p; }
   `,fragmentShader:`
+    uniform float keySide;
     varying vec3 n;varying vec3 v;varying vec3 tint;
     void main(){
      vec3 face=normalize(cross(dFdx(v),dFdy(v)));
      vec3 N=normalize(n);if(!gl_FrontFacing)N=-N;
      float g=dot(N,face);N=normalize(mix(face,N,smoothstep(.48,.91,g)));
-     vec3 key=normalize(vec3(-.55,.76,.60)), fill=normalize(vec3(.72,-.52,.29));
+     vec3 key=normalize(vec3(keySide*.55,.76,.60)), fill=normalize(vec3(.72,-.52,.29));
      float light=dot(N,key),edge=pow(1.-max(0.,N.z),2.);
      vec3 base=mix(vec3(.071,.125,.123),vec3(.965,.955,.876),smoothstep(-.49,1.,light));
      base+=vec3(.072,.082,.095)*max(0.,dot(N,fill));
@@ -79,6 +80,7 @@ export class View {
   attr.needsUpdate=true;this.request()
  }
  preset(mode){
+  this.mat.uniforms.keySide.value=-1;
   if(this.flat&&mode==='fit'){this.shift=[0,0];this.mapZoom=1;this.request();return}
   this.toggleMap?.(false);
   let a={inner:[.12,-.30,1],outer:[.03,.28,-1],side:[1,.01,.12],tail:[0,1,.34],top:[0,0,1]}[mode];
@@ -89,7 +91,7 @@ export class View {
  }
  focus(uv,zoom=3){
   this.toggleMap?.(false);
-  this.orientation='local';
+  this.mat.uniforms.keySide.value=-1;this.orientation='local';
   let p=V3(G.position(this.b,uv)),d=this.b.plane?V3(this.b.plane[2]):V3(G.dir(uv));
   this.camera.up.set(0,1,0);
   if(Math.abs(d.y)>.92)this.camera.up.set(0,0,Math.sign(d.y));

@@ -1,5 +1,5 @@
-import {fitTitle,activePart,isSlot,isEar,isBand} from './fittings.js?v=12';
-import {proposed} from './assembly.js?v=12';
+import {fitTitle,activePart,isSlot,isEar,isBand} from './fittings.js?v=13';
+import {proposed} from './assembly.js?v=13';
 import {paint} from './atlas.js';
 import * as G from './surface.js';
 export function annotate(view,c,{b,doc,sel,mode,index,stats,showAll,clean,compare,hover,snap,shield}){
