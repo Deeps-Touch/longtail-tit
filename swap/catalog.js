@@ -1,5 +1,6 @@
-import {meta} from './meta.js?v=160';
+import {meta} from './meta.js?v=170';
 export const descriptions={
+ zh17:"以灼凉 v1.7.11 为参照，调整尾筋弧度与两侧过渡。保留河妖外形、四槽锁座、v2.7.3 双阶锁舌和 53 个三角孔。",
  hz16:"四槽锁台从边筋向壳口延伸。修顺轴筒两侧肩部和铭牌上沿，保留灼凉接口及 69 孔。",
  zh16:"沿用河妖的外形和四槽锁座。移植河妖 v2.7.3 双阶锁舌，对照灼凉 v1.7.11 调整尾弧与边筋留边，保留 53 孔。",
 
@@ -17,15 +18,15 @@ export const descriptions={
  zh10:'灼河首版。河妖壳体配灼凉单拱筋与 53 孔，保留原始孔位以便对照。'
 };
 export async function contents(){
- return ["hz16","hz15","hz14","hz13","hz12", "hz11", "hz10", "zh16", "zh15", "zh13", "zh12", "zh11", "zh10"].map(id=>{
-  const m=meta[id],label=m.version+' '+({hz16:"半岛锁台与轴肩收边",zh16:"双阶锁舌与尾弧留边",hz15:"宽筋交汇与四区布孔",zh15:"单拱筋与两侧孔阵",hz14:'全壳宽筋与四区孔阵',zh13:'单拱筋与壳口留边',hz13:'字牌筋线与孔阵',hz12:'尾部单宽筋',zh12:'内收边筋与孔阵',hz11:'字牌与孔位精修',zh11:'孔阵间距精修',hz10:'宽筋初版',zh10:'单拱筋初版'})[id];
+ return ["hz16","hz15","hz14","hz13","hz12", "hz11", "hz10", "zh17", "zh16", "zh15", "zh13", "zh12", "zh11", "zh10"].map(id=>{
+  const m=meta[id],label=m.version+' '+({zh17:"尾筋弧度与两侧过渡",hz16:"半岛锁台与轴肩收边",zh16:"双阶锁舌与尾弧留边",hz15:"宽筋交汇与四区布孔",zh15:"单拱筋与两侧孔阵",hz14:'全壳宽筋与四区孔阵',zh13:'单拱筋与壳口留边',hz13:'字牌筋线与孔阵',hz12:'尾部单宽筋',zh12:'内收边筋与孔阵',hz11:'字牌与孔位精修',zh11:'孔阵间距精修',hz10:'宽筋初版',zh10:'单拱筋初版'})[id];
   return {id,model:id.slice(0,2),variant:id,family:m.name,label,name:label,meta:m,description:descriptions[id],type:'model',file:id,detachable:true,isZL:true,scan:false,src:id+'.glb',lite:id+'_lite.glb',bg:'#21312f',up:[0,0,-1],fov:35,light:2.35,sun:1.5}
  })
 }
 export function link(item,head,tool='fit'){
  return 'print.html?model='+item.model+'&variant='+item.id+'&head='+head+'&tool='+tool+(['slice','measure'].includes(tool)?'&quality=high':'')
 }
-export const comparison=item=>(item.id==='zh16'?'comparezh16':item.id==='hz16'?'compare16':item.id==='zh15'?'comparezh15':item.id==='hz15'?'compare15':item.id==='zh13'?'comparezh13':item.id==='hz14'?'compare14':item.id==='hz13'?'compare13':item.id.endsWith('10')?'compare11':'compare')+'.html?model='+item.model+'&variant='+item.id;
+export const comparison=item=>(item.id==='zh17'?'comparezh17':item.id==='zh16'?'comparezh16':item.id==='hz16'?'compare16':item.id==='zh15'?'comparezh15':item.id==='hz15'?'compare15':item.id==='zh13'?'comparezh13':item.id==='hz14'?'compare14':item.id==='hz13'?'compare13':item.id.endsWith('10')?'compare11':'compare')+'.html?model='+item.model+'&variant='+item.id;
 export function filesFor(item){
  return ['3mf','stl','glb'].map(ext=>({label:(ext==='glb'?'裸壳预览':'打印件')+' · '+ext.toUpperCase(),href:'#asset-'+item.id+'.'+ext,download:item.meta.name+'_'+item.meta.version+'_59cm.'+ext,bytes:item.meta[ext]})).concat(item.meta.coupons||[])
 }
@@ -34,7 +35,7 @@ export function viewsFor(item,info){
  const v=(name,dir,t=center,close=false)=>({name,eye:dir.map((x,i)=>(x+t[i])/1000),target:t.map(x=>x/1000),close});
  const view=(n,e,t)=>v(n,e,t.map((x,i)=>ear[i]+x*s),true);
  const common=[v('整体',[-250,-210,520]),v('内腔',[0,-1,590]),v('外壁',[320,-390,-365]),v('壳顶',[0,1,-570]),v('侧面',[540,0,0])];
- const detailViews=({"hz16": [["锁扣 A", [-115, -18, 44], [119.8, -13.4, 141.73]], ["锁扣 B", [115, -18, 44], [-120.59, -13.4, 141.73]], ["轴筒", [0, 152, 67], [0, -138, 148]], ["左轴肩", [54, 90, 50], [-64, -126, 149]], ["右轴肩", [-54, 90, 50], [64, -126, 149]], ["铭牌上沿", [0, -145, 98], [0, 122, 86]]], "zh16": [["锁扣 A", [-115, -18, 44], [109.43, 0, 163.694]], ["锁扣 B", [115, -18, 44], [-109.43, 0, 163.694]], ["双阶锁舌", [0, 174, 59], [0, -135, 174.694]], ["左台阶", [-21, 52, 58], [-29, -132, 169.694]], ["右台阶", [21, 52, 58], [29, -132, 169.694]], ["左尾弧", [120, -88, 83], [-71, 115, 169.694]], ["右尾弧", [-120, -88, 83], [71, 115, 169.694]]]})[item.id]||[];
+ const detailViews=({"zh17":[["尾弧斜视", [0.0, -262.15, 181.9], [0, 137, 168.694]], ["弧高正视", [0.0, -278.2, 102.72], [0, 136, 182.694]], ["壳口俯视", [0.0, -100.58, 261.08], [0, 137, 154.694]], ["左侧肩", [138.0, -101.2, 95.45], [-68, 109, 187.694]], ["右侧肩", [-138.0, -101.2, 95.45], [68, 109, 187.694]], ["锁扣 A", [-115, -18, 44], [109.43, 0, 163.694]], ["锁扣 B", [115, -18, 44], [-109.43, 0, 163.694]], ["双阶锁舌", [0, 174, 59], [0, -135, 174.694]], ["左台阶", [-21, 52, 58], [-29, -132, 169.694]], ["右台阶", [21, 52, 58], [29, -132, 169.694]]],"hz16": [["锁扣 A", [-115, -18, 44], [119.8, -13.4, 141.73]], ["锁扣 B", [115, -18, 44], [-120.59, -13.4, 141.73]], ["轴筒", [0, 152, 67], [0, -138, 148]], ["左轴肩", [54, 90, 50], [-64, -126, 149]], ["右轴肩", [-54, 90, 50], [64, -126, 149]], ["铭牌上沿", [0, -145, 98], [0, 122, 86]]], "zh16": [["锁扣 A", [-115, -18, 44], [109.43, 0, 163.694]], ["锁扣 B", [115, -18, 44], [-109.43, 0, 163.694]], ["双阶锁舌", [0, 174, 59], [0, -135, 174.694]], ["左台阶", [-21, 52, 58], [-29, -132, 169.694]], ["右台阶", [21, 52, 58], [29, -132, 169.694]], ["左尾弧", [120, -88, 83], [-71, 115, 169.694]], ["右尾弧", [-120, -88, 83], [71, 115, 169.694]]]})[item.id]||[];
  for(const [name,dir,pos] of detailViews)common.push(v(name,dir.map(a=>a*s),pos.map(a=>a*s),true));
  const locks=[v('锁座 A',[111,0,5],info.locks[0],true),v('锁座 B',[-111,0,5],info.locks[1],true),v('锁座 A 内侧',[-105,0,43],info.locks[0],true),v('锁座 B 内侧',[105,0,43],info.locks[1],true)];
  if(!hz)return [...common,view('单拱筋',[0,32,245],[0,155,-160]),view('左侧孔阵',[141,-48,110],[-89,195,-113]),view('右侧孔阵',[-141,-48,110],[89,195,-113]),view('尾部孔阵',[0,-206,149],[0,265,-67]),view('头顶凸台',[0,150,68],[0,13,-56]),view('舌片',[0,-96,45],[0,0,0]),...locks,v('右侧边筋',[-236,-75,180],[80*s,71*s,179.694*s],true),v('左侧边筋',[236,-75,180],[-80*s,71*s,179.694*s],true)];

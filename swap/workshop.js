@@ -1,4 +1,4 @@
-import {meta as models} from './meta.js?v=160';
+import {meta as models} from './meta.js?v=170';
 import {loadMesh,fit,squareBed} from './geometry.js?v=1601';
 import {meshView} from '../viewer/viewport.js?v=16';
 import {slice,svg,draw} from '../print/slicer.js';
@@ -10,7 +10,7 @@ const labels=Object.fromEntries(Object.entries(models).map(([k,v])=>[k,v.name+' 
 const file=Object.fromEntries(Object.keys(models).map(k=>[k,k]));
 const other={hz11:'hz10',hz10:'hz11',zh11:'zh10',zh10:'zh11'};
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-let variant=Object.hasOwn(labels,params.get('variant'))?params.get('variant'):(params.get('model')==='zh'?'zh16':'hz16');
+let variant=Object.hasOwn(labels,params.get('variant'))?params.get('variant'):(params.get('model')==='zh'?'zh17':'hz16');
 let tool=['fit','measure','slice','save'].includes(params.get('tool'))?params.get('tool'):'fit';
 let high=params.get('quality')==='high'||(params.get('variant')==='scan3'&&!params.has('quality')&&(matchMedia('(min-width: 980px) and (pointer: fine)').matches && !navigator.connection?.saveData)),pure=params.get('pure')==='1';
 let head=clamp(Math.round((Number(params.get('head'))||59)*10)/10,52,66);
@@ -35,14 +35,14 @@ function saveURL(){
 function updateUI(){
   $('variant').value=variant;
   $('inspect').href='inspect.html?variant='+variant+'&quality='+(high?'high':'low')+(scan()?'':'&head='+head);
-  $('diff').href=(variant==='zh16'?'comparezh16':variant==='hz16'?'compare16':variant==='zh15'?'comparezh15':variant==='hz15'?'compare15':variant==='zh13'?'comparezh13':variant==='hz14'?'compare14':variant==='hz13'?'compare13':variant.endsWith('10')?'compare11':'compare')+'.html?model='+variant.slice(0,2)+'&variant='+variant;
+  $('diff').href=(variant==='zh17'?'comparezh17':variant==='zh16'?'comparezh16':variant==='hz16'?'compare16':variant==='zh15'?'comparezh15':variant==='hz15'?'compare15':variant==='zh13'?'comparezh13':variant==='hz14'?'compare14':variant==='hz13'?'compare13':variant.endsWith('10')?'compare11':'compare')+'.html?model='+variant.slice(0,2)+'&variant='+variant;
   $('scanFile').href='./files/'+file[variant]+'.ply';
   $('scanFile').textContent='下载'+labels[variant]+' PLY';
   const m=models[variant],hz=variant.startsWith('hz');
   $('thickness').textContent='常规壳面约 '+(m.skin*head/59).toFixed(2)+' mm。'+(hz?'69 个三角孔，多道宽筋，弧面字牌。':'53 个三角孔，单拱筋，头顶凸台。');
-  $('joint').textContent=variant==='zh16'?'双阶锁舌直肩间距 48.10 mm，锁槽 5.8 × 3.6 mm。调尺后请先核对前脸。':hz?'筒耳长 29.48 mm，轴孔约 5.2 mm。另配 M3 × 75 双头螺杆。':'河妖舌片与头顶凸台，锁槽 5.8 × 3.6 mm，同排孔距 21 mm。';
+  $('joint').textContent=['zh16','zh17'].includes(variant)?'河妖 v2.7.3 双阶锁舌直肩间距 48.10 mm，锁槽 5.8 × 3.6 mm。调尺后请先核对前脸。':hz?'筒耳长 29.48 mm，轴孔约 5.2 mm。另配 M3 × 75 双头螺杆。':'河妖舌片与头顶凸台，锁槽 5.8 × 3.6 mm，同排孔距 21 mm。';
   document.querySelector('h1').textContent=m.name;document.title=m.name+' '+m.version+' · 打印工作台';
-  $('report').href=(variant.endsWith('16')?'report16.html#':variant.endsWith('15')?'report15.html#':'report.html#')+variant;document.querySelectorAll('a.kit[href^="report"]').forEach(a=>a.href=$('report').href);document.querySelector('[data-v="4"]').textContent=hz?'筒耳':'舌片';
+  $('report').href=(variant==='zh17'?'report17.html#':variant.endsWith('16')?'report16.html#':variant.endsWith('15')?'report15.html#':'report.html#')+variant;document.querySelectorAll('a.kit[href^="report"]').forEach(a=>a.href=$('report').href);document.querySelector('[data-v="4"]').textContent=hz?'筒耳':'舌片';
   $('meshPanel').hidden=scan(); $('scanPanel').hidden=!scan();
   $('support').hidden=['strip','v14b','v10b'].includes(variant);
   $('tag').textContent=scan()?'高斯泼溅':'FDM / 光固化';
