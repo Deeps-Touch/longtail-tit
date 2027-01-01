@@ -19,7 +19,7 @@ export function tree(b,doc,sel,open){
  const item=t=>entry(t.id,t.name||types[t.kind],names[t.kind],t.off?'隐藏':t.kind==='fit'||t.kind==='note'?'提案':'',t.off?'faint':'');
  return entry('home',G.names[b.key]+' · 原始件','box',ic('lock-keyhole'))+entry('guard','装配与外沿','shield-check',ic('lock-keyhole'))+
  (b.originals.length?'<div class="folder">'+header('r','原筋与字牌',b.originals.length)+(open.r?b.originals.map((r,i)=>entry('r:'+i,r.name,names[r.kind],status('r:'+i),'indent')).join(''):'')+'</div>':'')+
- (b.holes.length?'<div class="folder">'+header('h','原轻量孔',b.holes.length)+(open.h?action('hideAll','批量封孔 / 还原','','text wide')+b.holes.map((r,i)=>entry('h:'+i,'轻量孔 '+String(i+1).padStart(2,'0'),'triangle',status('h:'+i),'indent')).join(''):'')+'</div>':'')+
+ (b.holes.length?'<div class="folder">'+header('h','原轻量孔',b.holes.length)+(open.h?action('startBatch','框选原孔 · 批量调整','scan','line wide')+action('hideAll','批量封孔 / 还原','','text wide')+b.holes.map((r,i)=>entry('h:'+i,'轻量孔 '+String(i+1).padStart(2,'0'),'triangle',status('h:'+i),'indent')).join(''):'')+'</div>':'')+
  '<div class="folder">'+header('new','我的设计',doc.items.length)+(open.new?(doc.items.length?doc.items.map(item).join(''):'<div class="empty">从上方选择工具，在壳面落点。也可以直接选择已有的筋或孔。</div>'):'')+'</div>';
 }
 const check=(t,key,label)=>'<label class="row"><span>'+label+'</span><input type="checkbox" data-key="'+key+'" '+(t[key]?'checked':'')+'></label>';
@@ -56,7 +56,7 @@ export function panel({b,doc,sel,index,mode,stats,error,openings,hit}){
  if(!t){
   const custom=b.key==='custom';
   return group('', '<div class="tag">'+ic('box')+(custom?'本机导入':'59 cm　/　四槽基准')+'</div><h2>'+G.names[b.key]+(custom?'':'后壳')+'</h2>'+
-  (custom?note('未知 STL 的旧孔、原筋、锁舌无法自动关联。选择确认安全的局部内壁后，可在该区域新增结构。')+act('window','指定局部工作面','scan','primary wide'):note('点选孔或主筋即可编辑。用上方工具在内壁增加新结构。')+row(act('select:r:0','选择原筋','spline'),act('toggleHoles','查看原孔','triangle'))+act('example','孔阵与刻字示例','wand-sparkles','line wide')+act('light','收窄主筋示例','feather','line wide')+note('展开图适合从侧面选孔。按住空格对照，按 H 隐藏标记。')))+
+  (custom?note('未知 STL 的旧孔、原筋、锁舌无法自动关联。选择确认安全的局部内壁后，可在该区域新增结构。')+act('window','指定局部工作面','scan','primary wide'):note('点选孔或主筋即可编辑。用上方工具在内壁增加新结构。')+row(act('select:r:0','选择原筋','spline'),act('toggleHoles','查看原孔','triangle'))+act('startBatch','框选原孔 · 批量调整','scan','line wide')+act('example','孔阵与刻字示例','wand-sparkles','line wide')+act('light','收窄主筋示例','feather','line wide')+note('展开图适合从侧面选孔。按住空格对照，按 H 隐藏标记。')))+
   group('装配保护',stat('锁定三角面',b.count.toLocaleString())+stat('原始网格',b.nf.toLocaleString()+' 面')+(custom?'':stat('原轻量孔',b.holes.length+' 个')+stat('基准壳壁',b.thickness.toFixed(1)+' mm'))+act('rules','材料与约束','sliders-horizontal','line wide'),'shield-check')+
   group('体积变化 · cm³',stats?['patch','holes','ribs','plates'].map((k,i)=>stat(['局部补面 / 移除','切孔','加筋','字牌与刻字'][i],(stats[k]>0?'+':'')+stats[k].toFixed(3))).join('')+note('按加工顺序计算净变化。估重密度 '+rules.density.toFixed(2)+' g/cm³。'):'等待实体计算','scale')+
   group('检查范围',note('核对闭合、连通、贯通数、编辑区自交与保护面。壁厚为局部采样，未进行有限元分析或实物验证。')+act('report','导出几何报告','file-down','line wide'));

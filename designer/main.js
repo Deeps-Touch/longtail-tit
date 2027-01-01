@@ -1,9 +1,10 @@
+import {newBatch,batchPanel,batchAction,batchItems,finishBox,drawBatch} from './batch.js';
 import * as G from './surface.js';
 import {fitState,place,mountLabels,fitDiagram} from './assembly.js';
 import {attach} from './atlas.js';
 import {View} from './view.js';
 import {annotate,proposal} from './overlay.js';
-import {tools,tree,toolButtons,panel,esc,ic,fmt,action} from './panels.js';
+import {tools,tree,toolButtons,panel,esc,ic,fmt,action} from './panels.js?v=11';
 import {hash,known,windowAt} from './import.js';
 import {glyphs} from './text.js';
 import {assess,types,title} from './constraints.js';
@@ -29,7 +30,7 @@ const dialog=(h,body,ok='',fn)=>{
 };
 const confirmChange=(label,fn)=>{if(doc.items.length||doc.hidden.length)dialog(label,'<p>当前方案可先保存。切换模型会清空这次编辑的撤销记录。</p>','继续',fn);else fn()};
 let view;
-try{view=new View($('#view'),$('#overlay'),(view,c)=>{try{annotate(view,c,{b,doc,sel,mode,index,stats,showAll,clean,compare,hover,snap,shield})}catch(e){console.warn(e.message)}})}
+try{view=new View($('#view'),$('#overlay'),(view,c)=>{try{annotate(view,c,{b,doc,sel,mode,index,stats,showAll,clean,compare,hover,snap,shield});if(mode==='batch')drawBatch(view,c,b,view.batch)}catch(e){console.warn(e.message)}})}
 catch(e){$('#splash').innerHTML='<b>WebGL 2 不可用</b><span>请用支持硬件加速的 Edge 或 Chrome 打开。</span>';throw e}
 attach(view);
 function resetWorker(){
@@ -108,14 +109,14 @@ function updateView(){
 function buttons(){
  for(const a of ['save','poster','export','undo','redo','restoreSnap','snap']){
   const e=$('[data-act="'+a+'"]');if(!e)continue;
-  e.disabled=!b||(!valid&&['export','snap'].includes(a))||(a==='undo'&&!undo.length)||(a==='redo'&&!redo.length)||(a==='restoreSnap'&&!snap)
+  e.disabled=!b||(mode==='batch'&&['save','export','poster','snap','restoreSnap'].includes(a))||(!valid&&['export','snap'].includes(a))||(a==='undo'&&!undo.length)||(a==='redo'&&!redo.length)||(a==='restoreSnap'&&!snap)
  }
  $('#compareLabel').textContent=snap?'对照版':'原件';
  for(const a of ['protected','showCompare','clean'])$('[data-act="'+a+'"]').classList.toggle('active',a==='protected'?shield:a==='showCompare'?compare:clean);
  all('#tools button').forEach(btn=>btn.classList.toggle('active',btn.dataset.act==='tool:'+mode));
  const hints={pick:'左键旋转　·　右键平移　·　滚轮缩放',hole:'点击壳面放置孔心　·　Esc 退出',rib:'点击内壁落点　·　Enter 完成筋线',fit:'点选装配部位　·　仅修改提案',window:'请点击确认安全的内壁区域',block:'点击放置禁开区',note:'点击任意位置添加标注',plate:'点击内壁放置字牌'};
  $('[data-act="map"]').disabled=!!b&&b.key==='custom';
- $('#hint').textContent=compare?'正在查看'+(snap?'对照版':'只读原件')+' · 再按一次返回':shield?'橙色为原件锁定区 · 再点保护区返回':view.flat?'展开示意 · 橙色锁定 · 右键平移 · 滚轮缩放':hints[mode];
+ $('#hint').textContent=mode==='batch'?'拖框选孔 · 单击增减 · Shift 累加 · Esc 取消':compare?'正在查看'+(snap?'对照版':'只读原件')+' · 再按一次返回':shield?'橙色为原件锁定区 · 再点保护区返回':view.flat?'展开示意 · 橙色锁定 · 右键平移 · 滚轮缩放':hints[mode];
  $('#view').style.cursor=mode==='pick'?'grab':'crosshair'
 }
 function renderForm(){
@@ -123,7 +124,7 @@ function renderForm(){
  const q=$('#form'),scroll=q.scrollTop,t=chosen();
  if(t?.kind==='rib')index=G.clamp(index,0,t.path.length-1);
  let dropped=stats?.skipped?.filter(r=>r.id===sel)||[];
- q.innerHTML=panel({b,doc,sel,index,mode,stats,error,openings:dropped.length?'<div class="blocked">'+dropped.length+' 个未切割 · '+esc(dropped[0].why)+'</div>':''});
+ q.innerHTML=mode==='batch'?batchPanel(view.batch):panel({b,doc,sel,index,mode,stats,error,openings:dropped.length?'<div class="blocked">'+dropped.length+' 个未切割 · '+esc(dropped[0].why)+'</div>':''});
  q.scrollTop=scroll;drawIcons()
 }
 function render(){
@@ -207,9 +208,34 @@ $('#file').onchange=async e=>{
 };
 function doAction(a){
  if(a==='close')return $('#dialog').close();
- if(a==='help')return dialog('从一条筋开始','<p>① 在左侧选择原筋，点「编辑筋线」。拖动圆点改变走向，双击线段加点。用「画筋」在内壁连续落点，按 Enter 完成。</p><p>② 点击已有孔修改，或点「开孔」设置孔径、边长与阵列。Shift 点击可屏蔽阵列中的单孔。字牌需要在平缓内壁留出整块实面。</p><p>③ 右上角滑杆设置孔隙、留边和材料。橙色表示原件锁定区。锁舌、锁孔等在「装配提案」里画建议轮廓，用「方案图」导出。</p><p>④ 保存方案包含可编辑参数与字形，不包含本地原始 STL。按住空格看原件，H 隐藏引导，F 居中。正式打印前请用切片软件复核并先试印。</p>');
+ if(a==='help')return dialog('从一条筋开始','<p>① 在左侧选择原筋，点「编辑筋线」。拖动圆点改变走向，双击线段加点。用「画筋」在内壁连续落点，按 Enter 完成。</p><p>② 点击已有孔修改，或在概览里点「框选原孔」调整一片区域。点「开孔」设置孔径、边长与阵列。Shift 点击可屏蔽阵列中的单孔。字牌需要在平缓内壁留出整块实面。</p><p>③ 右上角滑杆设置孔隙、留边和材料。橙色表示原件锁定区。锁舌、锁孔等在「装配提案」里画建议轮廓，用「方案图」导出。</p><p>④ 保存方案包含可编辑参数与字形，不包含本地原始 STL。按住空格看原件，H 隐藏引导，F 居中。正式打印前请用切片软件复核并先试印。</p>');
  if(!b)return;
  let [what,k,...more]=a.split(':'),t=chosen();
+ if(a==='startBatch'&&b.key!=='custom'){
+  view.batch=newBatch(b,doc);
+  if(!view.batch.free.length)return toast('没有未修改的原孔，请先还原原孔');
+  view.toggleMap(true);showAll=false;$('#form').scrollTop=0;setTool('batch');return
+ }
+ if(mode==='batch'&&what==='batch'){
+  const d=view.batch;
+  if(k==='close')return setTool('pick');
+  if(k==='apply'||k==='fill'){
+   if(!d.picked.size)return toast('先在展开图框选一组原孔');
+   const items=k==='apply'?batchItems(b,d):[];
+   if(doc.items.length+items.length>300)return toast('特征数量超出 300 项，请缩小选区');
+   if(k==='apply'&&d.scale===100&&!d.du&&!d.dv&&!d.angle)return toast('请先调整尺寸、位移或旋转');
+   change(()=>{
+    if(k==='fill')doc.hidden.push(...[...d.picked].map(i=>'h:'+i));
+    else {doc.items.push(...items);open.new=true}
+    mode='pick';sel=items[0]?.id||'home';index=0;$('#form').scrollTop=0
+   });
+   toast('已提交 '+d.picked.size+' 个孔，正在复核');return
+  }
+  batchAction(d,b,k);renderForm();view.request();return
+ }
+ if(mode==='batch'&&!['tool','select','fold','treeDrawer','formDrawer','fit','undo','redo','reset','rules','toggleHoles'].includes(what)){
+  toast('请先应用或取消框选原孔');return
+ }
  if(what==='tool')return setTool(k);
  if(what==='anchor'&&b.anchors?.[k]){
   const ref=b.anchors[k];
@@ -312,7 +338,9 @@ function doAction(a){
  case 'engrave':case 'emboss':change(()=>t.engrave=a==='engrave');break;
  case 'split':{
   if(!valid)return toast('请先完成阵列复核');
-  let list=assess(b,doc).holes.filter(q=>q.t.id===sel);if(!list.length)return toast('没有可拆分的有效孔');
+  let list=assess(b,doc).holes.filter(q=>q.g.id===sel);if(!list.length)return toast('没有可拆分的有效孔');
+  if(doc.items.length+list.length-1>300)return toast('拆分会超过 300 项，请先减少行列');
+  if(list.some(({t})=>t.size<3||t.size>45))return toast('拆分后单孔尺寸需在 3 至 45 mm 之间，请减小渐变');
   change(()=>{doc.items=doc.items.filter(r=>r.id!==sel);list.forEach(({t:x},j)=>{
    let q={...x,rows:1,cols:1,flip:false,stagger:false,skip:[],grad:0,name:t.name+' · '+(j+1)};
    delete q.poly;if(j)delete q.origin;q.angle=((q.angle+540)%360)-180;insert(q)
@@ -336,6 +364,7 @@ $('#form').addEventListener('input',e=>{
   x=G.clamp(+x,+target.min,+target.max);
   all('#form [data-key="'+key+'"]').forEach(r=>{if(r!==target)r.value=x})
  }
+ if(mode==='batch'){view.batch[key]=x;view.request();return}
  if(editing!==key){record();editing=key}
  if(key.startsWith('uv'))t.uv[+key[2]]=x;
  else if(key.startsWith('pt'))t.path[index][+key[2]]=x;
@@ -360,6 +389,7 @@ window.addEventListener('keydown',e=>{
  const k=e.key.toLowerCase(),cmd=e.ctrlKey||e.metaKey;
  const name=cmd?({s:'save',o:'open',z:e.shiftKey?'redo':'undo',y:'redo',d:'duplicate'})[k]:({f:'fit',h:'clean',escape:'tool:pick',delete:'delete',enter:mode==='rib'?'continue':''})[k];
  if(name){e.preventDefault();doAction(name)}
+ if(e.code==='Space'&&mode==='batch'){e.preventDefault();return}
  if(e.code==='Space'&&!e.repeat){e.preventDefault();compare=true;shield=false;buttons();updateView()}
 });
 window.addEventListener('keyup',e=>{if(e.code==='Space'&&compare){compare=false;buttons();updateView()}});
@@ -419,6 +449,10 @@ canvas.addEventListener('pointerdown',e=>{
  if(!b||e.button!==0)return;
  all('aside').forEach(x=>x.classList.remove('show'));
  const p=view.local(e);press=p;
+ if(mode==='batch'){
+  e.stopImmediatePropagation();canvas.setPointerCapture(e.pointerId);
+  view.batch.box={a:p,z:p,add:e.shiftKey};view.request();return
+ }
  const knob=near(view.handles,p);
  if(knob&&knob.id===sel&&!compare&&!shield&&!e.shiftKey){
   e.stopImmediatePropagation();canvas.setPointerCapture(e.pointerId);view.controls.enabled=false;
@@ -426,6 +460,7 @@ canvas.addEventListener('pointerdown',e=>{
  }
 },true);
 canvas.addEventListener('pointermove',e=>{
+ if(mode==='batch'&&view.batch.box){view.batch.box.z=view.local(e);view.request();return}
  if(!drag||!b)return;
  const p=view.local(e);if(!drag.moved&&G.dist(p,press)<3)return;
  const hit=view.pick(p);if(!hit)return;
@@ -437,11 +472,16 @@ canvas.addEventListener('pointermove',e=>{
 });
 canvas.addEventListener('pointerup',e=>{
  const p=view.local(e);
+ if(mode==='batch'&&view.batch.box){
+  view.batch.box.z=p;finishBox(view,b,view.batch);press=null;renderForm();view.request();
+  if(chooseWasMobile())$('#right').classList.add('show');
+  return
+ }
  if(drag){view.controls.enabled=!view.flat;if(drag.moved)schedule(40);drag=null;press=null;renderForm();return}
  if(press&&G.dist(p,press)<4&&e.button===0&&!shield&&!compare){try{hitItem(p,e)}catch(err){toast(err.message)}}
  press=null
 });
-canvas.addEventListener('pointercancel',()=>{press=drag=null;view.controls.enabled=!view.flat});
+canvas.addEventListener('pointercancel',()=>{if(view.batch)view.batch.box=null;press=drag=null;view.controls.enabled=!view.flat});
 canvas.addEventListener('dblclick',e=>{
  const t=chosen();if(!t?.path||mode!=='pick')return;
  const p=view.local(e),q=view.pick(p);if(!q)return;
